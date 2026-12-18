@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dispo-Meister</title>
-<meta name="claude:search" content="Ein Lernspiel zur Disposition im Transportbetonwerk und Kieswerk: Fahrmischer, Kipper und Betonpumpe anmelden, Fuhren im Takt auf Baustellen verteilen, Silostand und 90-Minuten-Regel im Blick behalten. Mit Leitstand und einer OpenStreetMap-Ortungskarte des Kreises Soest, auf der die Fahrzeuge über echte Straßen zu echten Orten fahren, sechs Arbeitstagen, freiem Spiel, Lieferscheinen, Fuhrpark-Shop und einer Lernecke zur Störungssuche, wenn LKW rot angezeigt werden. Erinnert an eine Dispo-Software als Simulator.">
+<meta name="claude:search" content="Ein Lernspiel zur Disposition im Transportbetonwerk und Kieswerk: Fahrmischer, Kipper und Betonpumpe anmelden, Fuhren im Takt auf Baustellen verteilen, Silostand und 90-Minuten-Regel im Blick behalten. Mit Leitstand und einer OpenStreetMap-Ortungskarte des Kreises Soest, auf der die Fahrzeuge über echte Straßen zu echten Orten fahren, sechs Arbeitstagen, freiem Spiel, Lieferscheinen, Fuhrpark-Shop und einer Eigene Lernecke mit Dispo-Wissen und Lieferschein-Prüfung sowie ein Prüfungssimulator. Erinnert an eine Dispo-Software als Simulator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
@@ -31,7 +31,7 @@ header{background:var(--hdr);color:#f1f2f3;display:flex;flex-wrap:wrap;align-ite
 .brand{display:flex;align-items:center;gap:10px;font:700 27px/1 'Inter Tight',sans-serif}
 .brand svg{width:48px;height:28px}
 nav{display:flex;gap:2px;flex-wrap:wrap}
-nav button{background:none;border:0;color:#c6cad0;min-height:44px;padding:0 13px;border-radius:8px;font-weight:600}
+nav button,nav a{display:inline-grid;place-items:center;text-decoration:none;background:none;border:0;color:#c6cad0;min-height:44px;padding:0 13px;border-radius:8px;font-weight:600}
 nav button[aria-current=true]{background:#34383d;color:#fff;box-shadow:inset 0 -3px 0 #ff8a33}
 .stats{margin-left:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 #money{font:700 26px/1 'Inter Tight',sans-serif;color:#fff}
@@ -45,7 +45,8 @@ nav button[aria-current=true]{background:#34383d;color:#fff;box-shadow:inset 0 -
     <button data-v="leit">Leitstand</button>
     <button data-v="buch">Auftragsbuch</button>
     <button data-v="fuhr">Fuhrpark</button>
-    <button data-v="lern">Lernecke</button>
+    <a href="lernecke.html">Lernecke</a>
+    <a href="pruefung.html">Prüfung</a>
   </nav>
   <div class="stats">
     <span id="money">5.000 €</span>
@@ -318,13 +319,6 @@ th{font-size:14px;color:var(--mut)}
 .lc .sh{min-height:160px}
 .prog{color:var(--mut);font-weight:600}
 </style>
-<section class="view pg" id="v-lern" hidden>
-  <h1>Lernecke</h1>
-  <p>Übungen ohne Zeitdruck und ein Prüfungssimulator. Für jede Antwort, die beim ersten Versuch stimmt, gibt es Erfahrung und ein kleines Trinkgeld.</p>
-  <div class="lc" id="lcards"></div>
-  <div id="quiz"></div>
-  <p class="prog" style="font-size:14px;margin-top:14px">Störungssuche und Lieferschein-Prüfung zeigen die allgemeine Logik von Dispo-Systemen. Sie stammt nicht aus dem Handbuch eines bestimmten Herstellers. Was die Farben in eurem Programm genau bedeuten, steht in dessen Legende.</p>
-</section>
 </main>
 
 <style>
@@ -403,57 +397,14 @@ const DAYS=[
 ];
 const FREE={id:7,title:'Freies Spiel',sub:'Zufällige Aufträge mit deinem ganzen Fuhrpark',free:true};
 
-/* ---------- Lernecke ---------- */
-const TROUBLE=[
- {s:'Freitag, 21:40 Uhr. Du schaust noch einmal in die Dispo. Alle LKW sind rot.',o:['Die Telematik-Schnittstelle ist kaputt, sofort die IT anrufen.','Das ist normal: Die Schicht ist vorbei, die Fahrzeuge sind abgemeldet.','Alle Fahrzeuge haben eine Störung gemeldet.'],r:1,e:'Nach Feierabend melden sich die Fahrer ab. Viele Dispo-Programme zeigen abgemeldete Fahrzeuge rot oder grau. Erst wenn sie morgens nach der Anmeldung noch rot sind, lohnt sich die Fehlersuche.'},
- {s:'Montag, 06:05 Uhr. Die Fahrer stehen schon auf dem Hof, aber in der Fahrzeugleiste sind alle LKW rot.',o:['Für heute ist noch kein Fahrzeug angemeldet bzw. keinem ist ein Fahrer zugeordnet.','Das Zementsilo ist leer.','Die Fahrzeuge sind in den Stammdaten gelöscht.'],r:0,e:'Jeder Tag beginnt mit der Anmeldung: Fahrer zum Fahrzeug, Fahrzeug anmelden. Ohne das gilt ein LKW als nicht einsatzbereit. Je nach System melden sich die Fahrer auch selbst am Bordgerät an.'},
- {s:'09:30 Uhr. Bei dir sind alle LKW rot, dein Kollege am Nachbarplatz sieht sie grün.',o:['Alle Fahrzeuge sind gleichzeitig ausgefallen.','Der Kollege hat ein anderes Programm.','Es liegt an deiner Ansicht: falsches Datum, falsches Werk oder ein Filter. Ansicht aktualisieren oder das Programm neu starten.'],r:2,e:'Wenn nur ein Arbeitsplatz etwas anderes sieht, liegt die Ursache dort. Häufig steht oben ein anderer Tag oder ein anderes Werk.'},
- {s:'10:15 Uhr. An allen Arbeitsplätzen sind alle LKW rot. Die letzte Positionsmeldung ist bei jedem Fahrzeug von 09:12 Uhr.',o:['Die Schnittstelle zur Telematik bzw. der Server-Dienst steht. IT oder Software-Support informieren.','Alle Fahrer haben gleichzeitig Pause.','Das ist die Mittagspause des Systems.'],r:0,e:'Bleiben die Meldungen bei allen Fahrzeugen zur selben Minute stehen, kommt zentral nichts mehr an. Bis es behoben ist, per Funk oder Telefon disponieren und die Zeiten von Hand festhalten.'},
- {s:'Nur FM 4 ist rot. Beim Anmelden erscheint „Fahrzeug gesperrt".',o:['Einfach einen anderen Fahrer nehmen.','In den Stammdaten nachsehen, warum er gesperrt ist, z. B. weil die HU abgelaufen ist. Nicht selbst entsperren.','Das Programm neu installieren.'],r:1,e:'Eine Sperre in den Stammdaten hat meist einen Grund: Prüftermin überfällig, Werkstatt, Unfall. Wer entsperren darf, regelt euer Betrieb.'},
- {s:'FM 2 steht rot mit Warnzeichen. Der Fahrer meldet einen Hydraulikschaden.',o:['Weiter einplanen, das wird schon.','Fahrzeug aus der Planung nehmen, seine Fuhren auf andere LKW verteilen und die Werkstatt informieren.','Den Kunden absagen.'],r:1,e:'Eine Störung ist eine echte Rotmeldung. Jetzt zählt das Umplanen: Wer ist frei, wer kommt als Nächstes zurück, braucht es einen Fremd-Fahrmischer?'}
-];
-TROUBLE.push(
- {s:'Der Fahrer steht beladen an der Ausfahrt, aber der Lieferschein druckt nicht.',o:['Ohne Lieferschein losfahren, wird schon passen.','Drucker prüfen (Papier, Verbindung) und den Lieferschein aus dem Auftrag erneut drucken. Ohne Lieferschein fährt niemand los.','Den Auftrag löschen und neu anlegen.'],r:1,e:'Der Lieferschein ist Pflicht: Er belegt Sorte, Menge und Beladezeit. Erst das Naheliegende prüfen, dann neu drucken. Hilft das nicht, den Ersatzweg eures Werks nutzen.'},
- {s:'Der Vertrieb hat einen Auftrag angelegt, in der Dispo taucht er aber nicht auf.',o:['Im Vertriebs- bzw. ERP-System prüfen, ob der Auftrag freigegeben und übertragen wurde. Sonst Schnittstelle melden.','Den Auftrag einfach selbst noch einmal in der Dispo anlegen.','Warten, bis der Kunde anruft.'],r:0,e:'Aufträge kommen meist über eine Schnittstelle aus dem ERP. Fehlt die Freigabe oder hängt die Übertragung, kommt nichts an. Doppelt anlegen führt zu doppelten Lieferungen und Rechnungen.'},
- {s:'Die Waage zeigt kein Gewicht an, ein Kipper wartet auf den Wiegeschein.',o:['Gewicht schätzen und von Hand eintragen.','Waage bzw. Waagenterminal prüfen und den Fehler melden. Ohne geeichtes Wiegen kein Wiegeschein.','Den Kipper ohne Wiegeschein losschicken.'],r:1,e:'Wird nach Gewicht abgerechnet, muss die Waage geeicht sein und das Gewicht wirklich messen. Geschätzte Gewichte sind kein Wiegeschein.'},
- {s:'FM 3 steht seit 40 Minuten auf „entlädt“, obwohl der Fahrer schon wieder auf dem Hof ist.',o:['Das Fahrzeug hat eine Störung.','Der Fahrer hat den Status am Bordgerät nicht weitergeschaltet. Status nachtragen und den Fahrer daran erinnern.','Die Baustelle hat zu viel Beton bekommen.'],r:1,e:'Viele Status setzt der Fahrer selbst per Knopfdruck. Vergisst er das, stimmt die Plantafel nicht mehr und die nächste Tour wird falsch geplant.'},
- {s:'Auf einem LKW sind zwei Fahrer angemeldet.',o:['Der Fahrer der Frühschicht hat sich nicht abgemeldet. Die alte Anmeldung beenden.','Zwei Fahrer auf einem LKW sind normal.','Den LKW sperren.'],r:0,e:'Typisch beim Schichtwechsel: Die alte Anmeldung bleibt hängen. Dann stimmen Lenkzeiten und Zuordnung nicht mehr.'},
- {s:'Nach der Zeitumstellung stehen auf allen Lieferscheinen die Uhrzeiten eine Stunde falsch.',o:['Egal, merkt keiner.','Die Uhrzeit von Server oder Arbeitsplatz ist falsch. Sofort die IT informieren, denn die Beladezeit auf dem Lieferschein muss stimmen.','Die Lieferscheine von Hand korrigieren und weitermachen.'],r:1,e:'Ab der Beladezeit wird die Verarbeitungszeit gerechnet. Eine falsche Uhrzeit kann zu falschen Entscheidungen auf der Baustelle führen.'});
-const LSB={no:'4815',dat:'18.12.2026',t:'07:12',arr:'07:38',fz:'FM 2 · KW-B 102',cust:'Wohnbau Kaiser',site:'Bodenplatte Haus 4, Lippstadt',amt:'8,0 m³',fk:'C25/30',xk:'XC2',ks:'F3',gk:'16 mm',cem:'CEM I 42,5 R',cl:'Cl 0,40',pump:'Fahrmischer, Schurre'};
-const LSF=[['no','Lieferschein-Nr.'],['dat','Datum'],['t','Beladen (Wasserzugabe)'],['arr','Ankunft Baustelle'],['fz','Fahrzeug'],['cust','Kunde'],['site','Bauteil / Baustelle'],['amt','Menge'],['fk','Festigkeitsklasse'],['xk','Expositionsklassen'],['ks','Konsistenz'],['gk','Größtkorn'],['cem','Zement'],['cl','Chloridgehalt'],['pump','Förderung']];
-const LSX=[
- {set:{amt:'9,5 m³'},bad:['amt'],e:'Ein Fahrmischer mit 8-m³-Trommel kann keine 9,5 m³ laden.'},
- {set:{fk:'C25/35'},bad:['fk'],e:'Festigkeitsklassen gibt es nur als feste Paare (Zylinder/Würfel): C20/25, C25/30, C30/37 … Eine Klasse C25/35 gibt es nicht.'},
- {set:{ks:'F8'},bad:['ks'],e:'Die Ausbreitmaßklassen reichen nur von F1 bis F6.'},
- {set:{t:'07:45'},bad:['t','arr'],e:'Die Beladung kann nicht nach der Ankunft auf der Baustelle liegen.'},
- {set:{fz:'Kipper 1 · KW-K 201'},bad:['fz'],e:'Transportbeton kommt im Fahrmischer, nicht im Kipper. Im Kipper würde er sich entmischen.'},
- {set:{site:'Außentreppe mit Tausalz, Soest',xk:'XC1'},bad:['xk'],e:'Eine Außentreppe mit Frost und Tausalz braucht eine Frost-Tausalz-Klasse (XF2 oder XF4). XC1 passt nur zu trockenen Innenbauteilen oder ständig nassen.'},
- {set:{site:'Stahlbetondecke, Werl',cl:'Cl 1,0'},bad:['cl'],e:'Cl 1,0 ist nur für unbewehrten Beton zugelassen. Stahlbeton braucht Cl 0,40, Spannbeton Cl 0,20.'},
- {set:{no:'—'},bad:['no'],e:'Jeder Lieferschein braucht eine eindeutige Nummer, sonst lässt er sich nicht zuordnen und nicht abrechnen.'},
- {set:{gk:'63 mm',pump:'Autobetonpumpe 36 m'},bad:['gk'],e:'Für Pumpbeton ist ein Größtkorn von 63 mm viel zu grob, üblich sind höchstens 32 mm. Grobes Korn verstopft die Leitung.'},
- {set:{t:'07:05',arr:'08:50'},bad:['t','arr'],e:'Zwischen Beladung (07:05) und Ankunft (08:50) liegen 105 Minuten. Das ist mehr als die üblichen 90 Minuten bis zum Entladen.'},
- {set:{dat:'31.12.2025'},bad:['dat'],e:'Das Datum passt nicht zum Liefertag. Ein falsches Datum macht den Lieferschein als Nachweis wertlos.'}];
-const KNOW=[
- {s:'Für eine Güllegrube (Expositionsklasse XA3) liefert das Werk Beton mit welchem Zement?',o:['CEM I 42,5 R','CEM III/B 42,5 N-LH/SR','CEM II/A-LL 42,5 R'],r:1,e:'CEM III/B hat einen hohen Sulfatwiderstand (SR) und entwickelt wenig Wärme (LH). Deshalb wird er bei starkem chemischem Angriff eingesetzt.'},
- {s:'Eine Geschossdecke soll schon am nächsten Tag ausgeschalt werden, es ist kalt. Welcher Zement passt am besten?',o:['CEM I 42,5 R','CEM III/A 42,5 N','CEM III/B 42,5 N-LH/SR'],r:0,e:'CEM I 42,5 R erhärtet am schnellsten. Das „R“ steht für hohe Anfangsfestigkeit (rapid), das „N“ für normale.'},
- {s:'Wofür steht „LL“ in CEM II/A-LL?',o:['Leichter Lastbeton','Kalkstein als Hauptbestandteil neben Portlandzementklinker','Lange Lagerzeit'],r:1,e:'CEM II/A-LL ist ein Portlandkalksteinzement. Er ist heute im Hochbau weit verbreitet, weil er weniger Klinker und damit weniger CO₂ braucht.'},
- {s:'Der Fahrmischer soll um 08:00 Uhr an der Baustelle sein. Die Fahrzeit beträgt 25 Minuten, das Beladen dauert 6 Minuten. Wann muss das Beladen spätestens beginnen?',o:['07:35 Uhr','07:29 Uhr','07:54 Uhr'],r:1,e:'Rückwärts rechnen: 08:00 − 25 min Fahrt = 07:35 Abfahrt, minus 6 min Beladen = 07:29 Uhr.'},
- {s:'Wie lange darf Transportbeton im Fahrmischer in der Regel unterwegs sein, bis er entladen ist (ohne Verzögerer)?',o:['30 Minuten','90 Minuten','4 Stunden'],r:1,e:'Faustregel nach DIN 1045-3: spätestens 90 Minuten nach der ersten Wasserzugabe entladen. Mit Verzögerer kann eine längere Zeit vereinbart werden.'},
- {s:'Eine Baustelle bekommt alle 15 Minuten einen Fahrmischer. Ein Umlauf (laden, hin, entladen, zurück) dauert 60 Minuten. Wie viele Fahrmischer brauchst du mindestens?',o:['2','4','8'],r:1,e:'Umlaufzeit geteilt durch Takt: 60 / 15 = 4. Mit weniger Fahrzeugen reißt der Takt ab.'},
- {s:'Welche Uhrzeit ist auf dem Lieferschein für Transportbeton besonders wichtig?',o:['Wann der Kunde angerufen hat','Wann der Fahrer Feierabend hat','Wann beladen wurde, also die erste Wasserzugabe'],r:2,e:'Von der Beladezeit aus wird die Verarbeitungszeit gerechnet. Deshalb steht sie auf jedem Lieferschein.'},
- {s:'Wann muss die Autobetonpumpe an der Baustelle sein?',o:['Vor dem ersten Fahrmischer, mit genug Zeit zum Aufbauen','Gleichzeitig mit dem letzten Fahrmischer','Das ist egal'],r:0,e:'Ohne aufgebaute Pumpe kann kein Fahrmischer entladen. Im Spiel braucht der Aufbau 15 Minuten.'},
- {s:'Was bedeutet die Konsistenzklasse F3?',o:['Festigkeit 3 N/mm²','Ausbreitmaß 420 bis 480 mm, also weicher Beton','Frostbeständig Stufe 3'],r:1,e:'F steht für das Ausbreitmaß. F3 ist weich (420 bis 480 mm), F4 sehr weich (490 bis 550 mm).'},
- {s:'Für 24 m³ Beton mit 300 kg Zement je m³: Wie viel Zement braucht das Werk?',o:['0,72 t','7,2 t','72 t'],r:1,e:'24 × 300 kg = 7.200 kg = 7,2 t.'},
- {s:'Ein Kunde verschiebt seine Baustelle um 30 Minuten. Ein Fahrmischer ist schon beladen unterwegs. Was ist das Risiko?',o:['Gar keins','Der Beton wird älter und erreicht vielleicht die 90-Minuten-Grenze','Der Fahrmischer verbraucht weniger Diesel'],r:1,e:'Wartezeit zählt zur Verarbeitungszeit. Wird es zu knapp, muss der Beton als Rückbeton zurück.'}
-];
-
 /* ---------- Zustand ---------- */
 const KEY='dispo-meister-v1';
 const P0=()=>({money:5000,xp:0,best:{},unlocked:1,sound:true,buy:{fm:0,kip:0,pump:0},quiz:{},free:0,kz:{},wear:{},hu:{},hire:0,kw2:false,rank:{},season:{week:1,day:0,sum:0,stars:0,log:[]}});
-let P=P0(), G=null, view='leit', quizState=null, acc=0, last=performance.now(), sig='', fired=0;
+let P=P0(), G=null, view='leit', acc=0, last=performance.now(), sig='', fired=0;
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')P=Object.assign(P0(),s,{buy:Object.assign({fm:0,kip:0,pump:0},s.buy||{}),season:Object.assign(P0().season,s.season||{})})}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 const hot=window.claude?.hot;
+addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const n=JSON.parse(e.newValue);['xp','money','quiz','lsBest'].forEach(k=>{if(n[k]!=null)P[k]=n[k]});renderAll()}catch(x){}});
 
 /* ---------- Ton ---------- */
 let AC=null;
@@ -655,8 +606,8 @@ function endDay(forced){if(!G||G.ended)return;G.ended=true;G.speed=0;
 const ST={off:['nicht angemeldet','#d93025'],defect:['Störung','#9b1c1c'],free:['frei im Werk','#1f9d55'],plan:['eingeplant','#7c4dff'],queue:['wartet an Anlage','#0e9aa7'],load:['wird beladen','#0e9aa7'],out:['Hinfahrt','#d99a00'],site:['an Baustelle','#2563eb'],unl:['entlädt','#2563eb'],back:['Rückfahrt','#64748b'],coming:['Anfahrt zum Werk','#64748b'],pause:['Pause (Lenkzeit)','#0891b2']};
 const RANKS=['Azubi','Junior-Disponent','Disponent','Schichtleiter Dispo','Leitstand-Chef','Dispo-Meister'];
 function hdr(){const lvl=Math.floor(P.xp/200);$('#money').textContent=eur(P.money);$('#rank').textContent=RANKS[Math.min(lvl,5)]+' · Stufe '+(lvl+1);$('#xpbar').style.width=(P.xp%200)/2+'%';$('#snd').textContent=P.sound?'Ton an':'Ton aus'}
-function show(v){view=v;['leit','buch','fuhr','lern'].forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));renderAll();window.scrollTo(0,0)}
-function renderAll(){hdr();sig='';if(view==='leit')leit();if(view==='buch')buch();if(view==='fuhr')fuhr();if(view==='lern')lern()}
+function show(v){view=v;['leit','buch','fuhr'].forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));renderAll();window.scrollTo(0,0)}
+function renderAll(){hdr();sig='';if(view==='leit')leit();if(view==='buch')buch();if(view==='fuhr')fuhr()}
 function leit(){$('#start').hidden=!!G;$('#game').hidden=!G;if(!G){days();return}
  tb();panels();scene()}
 function days(){$('#days').innerHTML=DAYS.concat([FREE]).map(d=>{const lock=d.free?!(P.unlocked>6||P.freeOpen):d.id>P.unlocked;const s=P.best[d.id]||0;
@@ -948,27 +899,6 @@ function fuhr(){const list=Object.entries(BASE).map(([id,v])=>({id,...v})).conca
  const ic={fm:'<ellipse cx="60" cy="30" rx="34" ry="18" fill="#ff8a33" transform="rotate(-12 60 30)"/>',kip:'<path d="M26 18h64l-6 24H32z" fill="#e0b000"/>',pump:'<path d="M30 40l80-30" stroke="#c42b1c" stroke-width="7" stroke-linecap="round"/>'};
  $('#shop').innerHTML=`<div class="sh"><svg viewBox="0 0 160 70" aria-hidden="true"><rect x="4" y="40" width="152" height="26" fill="#9cc7e6"/><path d="M20 40l30-28 30 28zM70 40l24-20 24 20z" fill="#c9b28a"/><rect x="118" y="20" width="34" height="20" fill="#b7791f"/></svg><h3>Kieswerk Lippstadt</h3><p>Eigenes Kieswerk an der Lippe. Kipper laden dann dort und fahren kürzere Wege in den Norden und Osten des Kreises.</p><p>${P.kw2?'<b>In Betrieb</b>':'Noch nicht gekauft'}</p><span class="pr">${eur(20000)}</span><button class="pri" data-kw2="1" ${P.kw2||P.money<20000?'disabled':''}>${P.kw2?'Gekauft':'Kaufen'}</button></div>`+SHOP.map(s=>`<div class="sh"><svg viewBox="0 0 160 70" aria-hidden="true">${ic[s.t]}<rect x="18" y="44" width="96" height="10" fill="#4a4f55"/><rect x="112" y="22" width="28" height="32" rx="4" fill="#1f9d55"/><circle cx="40" cy="58" r="8" fill="#1e2124"/><circle cx="124" cy="58" r="8" fill="#1e2124"/></svg><h3>${s.name}</h3><p>${s.txt}</p><p>Im Bestand gekauft: ${P.buy[s.t]}</p><span class="pr">${eur(s.price)}</span><button class="pri" data-buy="${s.t}" ${P.money<s.price?'disabled':''}>Kaufen</button></div>`).join('')}
 
-/* ---------- Lernecke ---------- */
-function lern(){const sets={t:TROUBLE,k:KNOW};const done=k=>Object.keys(P.quiz).filter(x=>x.startsWith(k)).length;
- $('#lcards').innerHTML=`<div class="sh"><h3>Störungssuche: Warum ist mein LKW rot?</h3><p>Zwölf Situationen aus dem Leitstand. Finde die wahrscheinlichste Ursache.</p><p class="prog">${done('t')} / ${TROUBLE.length} richtig gelöst</p><button class="pri" data-quiz="t">Starten</button></div>
- <div class="sh"><h3>Dispo-Wissen</h3><p>Beladezeit rückwärts rechnen, Takt, 90-Minuten-Regel, Lieferschein, Pumpe, Silo.</p><p class="prog">${done('k')} / ${KNOW.length} richtig gelöst</p><button class="pri" data-quiz="k">Starten</button></div>
- <div class="sh"><h3>Lieferschein prüfen</h3><p>Acht Lieferscheine, in jedem steckt ein Fehler. Klick auf das falsche Feld.</p><p class="prog">Bestwert: ${P.lsBest||0} / 8</p><button class="pri" data-lsq="1">Starten</button></div>
- <div class="sh"><h3>Prüfungssimulator</h3><p>25 Fragen in 45 Minuten zu Disposition, Beton, Lenkzeiten, Ladung und Lieferschein, mit Note nach IHK-Schlüssel.</p><p class="prog">Läuft als eigene Seite.</p><a class="pri" style="display:grid;place-items:center;text-decoration:none" href="https://quvisan.github.io/dispo-meister/pruefung.html">Prüfung starten</a></div>`;
- const q=$('#quiz');if(!quizState){q.innerHTML='';return}
- if(quizState.k==='l')return lsRender(q);
- const S=sets[quizState.k],i=quizState.i;if(i>=S.length){q.innerHTML=`<div class="qz"><h3>Geschafft</h3><p>${quizState.ok} von ${S.length} beim ersten Versuch richtig.</p><button class="pri" data-qend>Zurück</button></div>`;return}
- const it=S[i],a=quizState.a;
- q.innerHTML=`<div class="qz"><span class="prog">${quizState.k==='t'?'Störungssuche':'Dispo-Wissen'} · ${i+1} von ${S.length}</span><p class="sit">${esc(it.s)}</p><div class="opts">${it.o.map((o,j)=>`<button data-ans="${j}" class="${a!=null?(j===it.r?'r':j===a?'f':''):''}" ${a!=null?'disabled':''}>${esc(o)}</button>`).join('')}</div>
- ${a!=null?`<div class="ex"><b>${a===it.r?'Richtig.':'Nicht ganz.'}</b> ${esc(it.e)}</div><div class="acts" style="margin-top:10px"><button class="pri" data-qnext>Weiter</button></div>`:''}</div>`}
-function lsNew(){const pool=LSX.slice().sort(()=>Math.random()-.5).slice(0,8);quizState={k:'l',i:0,a:null,ok:0,pool}}
-function lsRender(q){const S=quizState,i=S.i;if(i>=S.pool.length){if(S.ok>(P.lsBest||0)){P.lsBest=S.ok;save()}q.innerHTML=`<div class="qz"><h3>Geschafft</h3><p>${S.ok} von ${S.pool.length} Fehlern beim ersten Klick gefunden.</p><button class="pri" data-qend>Zurück</button></div>`;return}
- const x=S.pool[i],L=Object.assign({},LSB,x.set),a=S.a;
- q.innerHTML=`<div class="qz"><span class="prog">Lieferschein prüfen · ${i+1} von ${S.pool.length}</span><h3 style="margin-top:6px">Lieferschein Transportbeton</h3><p class="prog" style="margin:0 0 8px">Werk Soest · Klick auf das Feld mit dem Fehler.</p>
- <div class="opts" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${LSF.map(([k,lab])=>`<button data-lsf="${k}" class="${a!=null?(x.bad.includes(k)?'r':k===a?'f':''):''}" ${a!=null?'disabled':''}><span style="display:block;font-size:13px;color:var(--mut);font-weight:500">${lab}</span>${esc(L[k])}</button>`).join('')}</div>
- ${a!=null?`<div class="ex"><b>${x.bad.includes(a)?'Gefunden.':'Nicht ganz.'}</b> ${esc(x.e)}</div><div class="acts" style="margin-top:10px"><button class="pri" data-lsn="1">Weiter</button></div>`:''}</div>`}
-function answer(j){const S=quizState.k==='t'?TROUBLE:KNOW,it=S[quizState.i];if(quizState.a!=null)return;quizState.a=j;
- if(j===it.r){quizState.ok++;const key=quizState.k+quizState.i;if(!P.quiz[key]){P.quiz[key]=1;P.xp+=15;P.money+=50;save()}beep(880,.1)}else alarm();renderAll()}
-
 /* ---------- Handbuch & Dialog ---------- */
 const dl=$('#dlg');
 function dlg(h){$('#dlgb').innerHTML=h;if(!dl.open)try{dl.showModal()}catch(e){dl.setAttribute('open','')}}
@@ -1004,13 +934,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.buy){const s=SHOP.find(x=>x.t===d.buy);if(s&&P.money>=s.price){P.money-=s.price;P.buy[s.t]++;save();beep(880,.1);renderAll()}return}
  if(d.silo){closeD();siloOrder(d.silo);return}
  if(d.cheat){cheat(d.cheat);b.disabled=true;b.style.opacity=.55;return}
- if(d.lsq){lsNew();return renderAll()}
- if(d.lsf){if(quizState&&quizState.a==null){quizState.a=d.lsf;const ok=quizState.pool[quizState.i].bad.includes(d.lsf);if(ok){quizState.ok++;P.xp+=10;P.money+=30;save();beep(880,.1)}else alarm()}return renderAll()}
- if(d.lsn){quizState.i++;quizState.a=null;return renderAll()}
- if(d.quiz){quizState={k:d.quiz,i:0,a:null,ok:0};return renderAll()}
- if(d.ans!=null)return answer(+d.ans);
- if(d.qnext!=null){quizState.i++;quizState.a=null;return renderAll()}
- if(d.qend!=null){quizState=null;return renderAll()}
 });
 document.addEventListener('click',e=>{const r=e.target.closest('[data-vrow]');if(!r||!G||e.target.closest('button,select,a'))return;mapFocus(r.dataset.vrow);sig='';panels();gantt()});
 document.addEventListener('change',e=>{const s=e.target.closest('select[data-sel]');if(s&&G){G.sel[s.dataset.sel]=s.value}});

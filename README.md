@@ -15,7 +15,7 @@ Lernspiel zur Disposition im Transportbeton- und Kieswerk.
 - Tagesauswertung mit Ursachen und Tipps, Bestenliste pro Tag
 - Sechs Arbeitstage und eine Saison im freien Spiel mit Kundenzufriedenheit, Stammkunden und Großaufträgen
 - Fuhrpark: Verschleiß und Wartung, HU-Termine, Fahrer einstellen, Fahrzeuge kaufen, eigenes Kieswerk in Lippstadt
-- Lernecke: Störungssuche „Warum ist mein LKW rot?“, Dispo-Wissen, Lieferschein prüfen
+- Lernecke als eigene Seite (`lernecke.html`): Dispo-Wissen und Lieferschein prüfen mit Ausgangssituation und Bestellung; XP und Trinkgeld gehen in den Spielstand
 - Prüfungssimulator: 25 Fragen in 45 Minuten mit Note nach IHK-Schlüssel (`pruefung.html`)
 
 ## Ortungskarte

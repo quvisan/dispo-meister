@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dispo-Meister – Lernecke</title>
+<meta name="claude:search" content="Lernecke zum Lernspiel Dispo-Meister: Übungen ohne Zeitdruck zur Disposition im Transportbetonwerk. Dispo-Wissen mit Rechenaufgaben zu Beladezeit, Takt, 90-Minuten-Regel und Zementsorten sowie Lieferscheine prüfen: Zu jeder Aufgabe gibt es eine kurze Ausgangssituation, auf dem Lieferschein steckt ein Fehler.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9ebee,#121416);--pan:light-dark(#fff,#1c1f22);--ink:light-dark(#17191b,#eceef0);--mut:light-dark(#5a5f66,#a4aab1);--line:light-dark(#d5d8dc,#31353a);--acc:light-dark(#d9600b,#ff8a33);--ok:#1f9d55;--bad:#d93025;--chip:light-dark(#eef0f2,#2a2e32)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Inter Tight',Inter,sans-serif;line-height:1.15;margin:0}
+button,a{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+header{background:#1e2124;color:#f1f2f3;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(16px,2vw)}
+header b{font:700 22px 'Inter Tight',sans-serif}header nav{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}header a{color:#ffb27a;font-weight:600}
+main{max-width:920px;margin:0 auto;padding:18px 16px 48px}
+.intro{margin:6px 0 16px}.intro p{margin:6px 0 0;color:var(--mut)}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.stat span{background:var(--pan);border:1px solid var(--line);border-radius:9px;padding:6px 12px;font-weight:600}
+.lc{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:16px}
+.sh{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.sh p{margin:0}.sh .pri{margin-top:auto}
+.pri{background:var(--acc);color:#fff;border:0;border-radius:9px;min-height:46px;padding:0 20px;font-weight:700;font-size:17px;display:grid;place-items:center;text-decoration:none}
+.sec{background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:9px;min-height:44px;padding:0 16px;font-weight:600}
+.prog{color:var(--mut);font-weight:600}
+.qz{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:18px}
+.qz .sit{font-size:18px;font-weight:600;margin:6px 0 14px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;min-height:50px;padding:10px 14px;border:1px solid var(--line);background:var(--pan);color:var(--ink);border-radius:10px;font-weight:500}
+.opts button.r{border-color:var(--ok);background:light-dark(#e3f5ea,#163223)}
+.opts button.f{border-color:var(--bad);background:light-dark(#fde8e6,#3a1714)}
+.opts button:disabled{cursor:default;color:var(--ink)}
+.ex{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--chip)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.lage{border-left:5px solid var(--acc);background:var(--chip);border-radius:8px;padding:12px 14px;margin:10px 0 12px}
+.lage h4{margin:0 0 4px;font:700 15px 'Inter Tight',sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.lage p{margin:0}
+.best{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr));gap:4px 14px;margin:8px 0 0;font-size:15px}
+.best span{color:var(--mut)}
+.ls{border:1px solid var(--line);border-radius:10px;padding:12px}
+.ls .opts{grid-template-columns:repeat(auto-fill,minmax(min(130px,100%),1fr))}
+.ls .opts button{hyphens:auto}
+.ls .opts small{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.foot{color:var(--mut);font-size:14px;margin-top:18px}
+</style>
+</head>
+<body>
+<header><b>Dispo-Meister · Lernecke</b><nav><a href="./">Zum Spiel</a><a href="pruefung.html">Prüfungssimulator</a></nav></header>
+<main>
+ <div class="intro">
+  <h1>Lernecke</h1>
+  <p>Übungen ohne Zeitdruck. Jede Antwort, die beim ersten Versuch stimmt, bringt Erfahrung und ein kleines Trinkgeld. Beides landet im selben Browser direkt in deinem Spielstand.</p>
+  <div class="stat" id="stat"></div>
+ </div>
+ <div class="lc" id="lcards"></div>
+ <div id="quiz"></div>
+ <p class="foot">Die Lieferschein-Prüfung zeigt die allgemeine Logik von Lieferscheinen für Transportbeton. Alle Firmen, Baustellen und Nummern sind ausgedacht. Im Zweifel gelten die Normen und die Vorgaben deines Betriebs.</p>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const eur=n=>Math.round(n).toLocaleString('de-DE')+' €';
+const KEY='dispo-meister-v1';
+const load=()=>{let p={};try{p=JSON.parse(localStorage.getItem(KEY)||'null')||{}}catch(e){}if(typeof p!=='object')p={};
+ p.money=p.money??5000;p.xp=p.xp||0;p.quiz=p.quiz||{};p.lsBest=p.lsBest||0;return p};
+const save=f=>{const p=load();f(p);try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}return p};
+let AC=null;
+function beep(f=660,d=.12,type='sine',v=.08){const p=load();if(p.sound===false)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);const t=AC.currentTime;g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
+const alarm=()=>{beep(440,.18,'square',.05);setTimeout(()=>beep(330,.25,'square',.05),180)};
+
+const KNOW=[
+ {s:'Für eine Güllegrube (Expositionsklasse XA3) liefert das Werk Beton mit welchem Zement?',o:['CEM I 42,5 R','CEM III/B 42,5 N-LH/SR','CEM II/A-LL 42,5 R'],r:1,e:'CEM III/B hat einen hohen Sulfatwiderstand (SR) und entwickelt wenig Wärme (LH). Deshalb wird er bei starkem chemischem Angriff eingesetzt.'},
+ {s:'Eine Geschossdecke soll schon am nächsten Tag ausgeschalt werden, es ist kalt. Welcher Zement passt am besten?',o:['CEM I 42,5 R','CEM III/A 42,5 N','CEM III/B 42,5 N-LH/SR'],r:0,e:'CEM I 42,5 R erhärtet am schnellsten. Das „R“ steht für hohe Anfangsfestigkeit (rapid), das „N“ für normale.'},
+ {s:'Wofür steht „LL“ in CEM II/A-LL?',o:['Leichter Lastbeton','Kalkstein als Hauptbestandteil neben Portlandzementklinker','Lange Lagerzeit'],r:1,e:'CEM II/A-LL ist ein Portlandkalksteinzement. Er ist heute im Hochbau weit verbreitet, weil er weniger Klinker und damit weniger CO₂ braucht.'},
+ {s:'Der Fahrmischer soll um 08:00 Uhr an der Baustelle sein. Die Fahrzeit beträgt 25 Minuten, das Beladen dauert 6 Minuten. Wann muss das Beladen spätestens beginnen?',o:['07:35 Uhr','07:29 Uhr','07:54 Uhr'],r:1,e:'Rückwärts rechnen: 08:00 − 25 min Fahrt = 07:35 Abfahrt, minus 6 min Beladen = 07:29 Uhr.'},
+ {s:'Wie lange darf Transportbeton im Fahrmischer in der Regel unterwegs sein, bis er entladen ist (ohne Verzögerer)?',o:['30 Minuten','90 Minuten','4 Stunden'],r:1,e:'Faustregel nach DIN 1045-3: spätestens 90 Minuten nach der ersten Wasserzugabe entladen. Mit Verzögerer kann eine längere Zeit vereinbart werden.'},
+ {s:'Eine Baustelle bekommt alle 15 Minuten einen Fahrmischer. Ein Umlauf (laden, hin, entladen, zurück) dauert 60 Minuten. Wie viele Fahrmischer brauchst du mindestens?',o:['2','4','8'],r:1,e:'Umlaufzeit geteilt durch Takt: 60 / 15 = 4. Mit weniger Fahrzeugen reißt der Takt ab.'},
+ {s:'Welche Uhrzeit ist auf dem Lieferschein für Transportbeton besonders wichtig?',o:['Wann der Kunde angerufen hat','Wann der Fahrer Feierabend hat','Wann beladen wurde, also die erste Wasserzugabe'],r:2,e:'Von der Beladezeit aus wird die Verarbeitungszeit gerechnet. Deshalb steht sie auf jedem Lieferschein.'},
+ {s:'Wann muss die Autobetonpumpe an der Baustelle sein?',o:['Vor dem ersten Fahrmischer, mit genug Zeit zum Aufbauen','Gleichzeitig mit dem letzten Fahrmischer','Das ist egal'],r:0,e:'Ohne aufgebaute Pumpe kann kein Fahrmischer entladen. Im Spiel braucht der Aufbau 15 Minuten.'},
+ {s:'Was bedeutet die Konsistenzklasse F3?',o:['Festigkeit 3 N/mm²','Ausbreitmaß 420 bis 480 mm, also weicher Beton','Frostbeständig Stufe 3'],r:1,e:'F steht für das Ausbreitmaß. F3 ist weich (420 bis 480 mm), F4 sehr weich (490 bis 550 mm).'},
+ {s:'Für 24 m³ Beton mit 300 kg Zement je m³: Wie viel Zement braucht das Werk?',o:['0,72 t','7,2 t','72 t'],r:1,e:'24 × 300 kg = 7.200 kg = 7,2 t.'},
+ {s:'Ein Kunde verschiebt seine Baustelle um 30 Minuten. Ein Fahrmischer ist schon beladen unterwegs. Was ist das Risiko?',o:['Gar keins','Der Beton wird älter und erreicht vielleicht die 90-Minuten-Grenze','Der Fahrmischer verbraucht weniger Diesel'],r:1,e:'Wartezeit zählt zur Verarbeitungszeit. Wird es zu knapp, muss der Beton als Rückbeton zurück.'}
+];
+
+/* Lieferschein: Grundbestellung */
+const LSB={no:'4815',dat:'18.12.2026',t:'07:12',arr:'07:38',fz:'FM 2 · KW-B 102',cust:'Wohnbau Kaiser',site:'Bodenplatte Haus 4, Lippstadt',amt:'8,0 m³',fk:'C25/30',xk:'XC2',ks:'F3',gk:'16 mm',cem:'CEM II/A-LL 42,5 R',cl:'Cl 0,40',pump:'Fahrmischer, Schurre'};
+const LSF=[['no','Lieferschein-Nr.'],['dat','Datum'],['t','Beladen (Wasserzugabe)'],['arr','Ankunft Baustelle'],['fz','Fahrzeug'],['cust','Kunde'],['site','Bauteil / Baustelle'],['amt','Menge'],['fk','Festigkeitsklasse'],['xk','Exposition'],['ks','Konsistenz'],['gk','Größtkorn'],['cem','Zement'],['cl','Chloridgehalt'],['pump','Förderung']];
+/* Bestellung, wie sie im Auftrag steht (Standard: wie LSB) */
+const BEST=[['cust','Kunde'],['site','Baustelle'],['amt','Menge je Fuhre'],['fk','Festigkeit'],['xk','Exposition'],['ks','Konsistenz'],['gk','Größtkorn'],['pump','Förderung']];
+const LSX=[
+ {sit:'Wohnbau Kaiser betoniert heute die Bodenplatte von Haus 4 in Lippstadt, insgesamt 40 m³. Du schickst FM 2, einen Vierachser mit 8-m³-Trommel. Nach der ersten Fuhre bringt dir der Fahrer den Lieferschein zum Abzeichnen.',
+  set:{amt:'9,5 m³'},bad:['amt'],e:'Ein Fahrmischer mit 8-m³-Trommel kann keine 9,5 m³ laden. Entweder stimmt die Menge nicht oder das Fahrzeug. Bestellt sind 8 m³ je Fuhre.'},
+ {sit:'Die Sorte für Kaiser wurde gestern neu angelegt, weil der Kunde zum ersten Mal einen Beton für eine Bodenplatte im Erdreich bestellt. Der Laborant war krank, deshalb hat ein Aushilfskollege die Sortendaten von Hand eingetippt.',
+  set:{fk:'C25/35'},bad:['fk'],e:'Festigkeitsklassen gibt es nur als feste Paare (Zylinder/Würfel): C20/25, C25/30, C30/37 … Eine Klasse C25/35 gibt es nicht. Bestellt ist C25/30.'},
+ {sit:'Der Polier von Kaiser ruft um 06:50 Uhr an: Der Beton soll sich gut verteilen lassen, er möchte es „schön weich“. Ein Kollege hat daraufhin im Auftrag die Konsistenz geändert. Bestellt war F3.',
+  set:{ks:'F8'},bad:['ks'],e:'Die Ausbreitmaßklassen reichen nur von F1 bis F6. Eine Klasse F8 gibt es nicht. „Weicher“ wäre z. B. F4, und eine Änderung muss mit dem Labor abgestimmt sein.'},
+ {sit:'Vom Werk Soest bis zur Baustelle in Lippstadt braucht ein Fahrmischer heute etwa 25 Minuten. Die Beladezeit kommt automatisch von der Mischanlage, die Ankunft drückt der Fahrer am Bordgerät. Die Ortung zeigt FM 2 um 07:38 Uhr an der Baustelle.',
+  set:{t:'07:45'},bad:['t','arr'],e:'Die Beladung (07:45) kann nicht nach der Ankunft auf der Baustelle (07:38) liegen. Eine der beiden Zeiten ist falsch, und damit lässt sich die Verarbeitungszeit nicht mehr nachweisen.'},
+ {sit:'Bei Kaiser sind heute zwei Fahrzeuge unterwegs: FM 2 bringt den Beton für die Bodenplatte, Kipper 1 liefert Frostschutzkies für die Zufahrt. Beim Drucken wurde das Fahrzeug aus einer Liste gewählt.',
+  set:{fz:'Kipper 1 · KW-K 201'},bad:['fz'],e:'Transportbeton kommt im Fahrmischer, nicht im Kipper. Im Kipper würde er sich entmischen. Der Lieferschein muss das Fahrzeug nennen, das wirklich gefahren ist.'},
+ {sit:'Diese Fuhre geht nicht zur Bodenplatte, sondern an eine Außentreppe vor einem Ärztehaus in Soest. Im Winter wird dort Tausalz gestreut. Der Kunde hat einen Beton mit Luftporen bestellt, der zu dieser Lage passt.',
+  set:{site:'Außentreppe mit Tausalz, Soest',xk:'XC1',ks:'F2'},best:{site:'Außentreppe, Soest',xk:'XC4, XF4',ks:'F2'},bad:['xk'],e:'Eine Außentreppe mit Frost und Tausalz braucht eine Frost-Tausalz-Klasse (XF2 oder XF4). XC1 passt nur zu trockenen Innenbauteilen oder ständig nassen.'},
+ {sit:'Kaiser betoniert heute in Werl eine Stahlbetondecke, voll bewehrt. Damit es schnell ging, wurde die Sorte aus einer Vorlage für unbewehrten Magerbeton kopiert und danach angepasst.',
+  set:{site:'Stahlbetondecke, Werl',cem:'CEM I 42,5 R',cl:'Cl 1,0'},best:{site:'Stahlbetondecke, Werl'},bad:['cl'],e:'Cl 1,0 ist nur für unbewehrten Beton zugelassen. Stahlbeton braucht Cl 0,40, Spannbeton Cl 0,20. Sonst rostet die Bewehrung.'},
+ {sit:'Im Wiegehaus gab es einen Papierstau. Die Disponentin hat den Lieferschein deshalb über ein Formular von Hand nachgedruckt. Die Buchhaltung rechnet jede Fuhre über die Lieferscheinnummer ab.',
+  set:{no:'—'},bad:['no'],e:'Jeder Lieferschein braucht eine eindeutige Nummer, sonst lässt er sich nicht zuordnen und nicht abrechnen.'},
+ {sit:'Die Baugrube ist so tief, dass der Fahrmischer nicht nah genug herankommt. Deshalb ist heute die Autobetonpumpe 36 m mit einer Förderleitung von 125 mm Durchmesser bestellt. Die Sorte wurde für die Pumpe geändert.',
+  set:{gk:'63 mm',pump:'Autobetonpumpe 36 m'},best:{gk:'16 mm',pump:'Autobetonpumpe 36 m'},bad:['gk'],e:'Für Pumpbeton ist ein Größtkorn von 63 mm viel zu grob, üblich sind höchstens 32 mm. Grobes Korn verstopft die Leitung. Bestellt sind 16 mm.'},
+ {sit:'Im Beton ist kein Verzögerer. Wegen eines Unfalls auf der B55 stand FM 2 lange im Stau. Jetzt steht der Fahrer an der Baustelle, der Polier schaut auf den Lieferschein und fragt, ob er den Beton noch einbauen darf.',
+  set:{t:'07:05',arr:'08:50'},bad:['t','arr'],e:'Zwischen Beladung (07:05) und Ankunft (08:50) liegen 105 Minuten. Das ist mehr als die üblichen 90 Minuten bis zum Entladen. Der Beton darf so nicht mehr eingebaut werden, die Fuhre wird zu Rückbeton.'},
+ {sit:'Heute ist Freitag, der 18.12.2026. Der PC im Wiegehaus wurde gestern nach einem Defekt neu aufgesetzt. Seitdem hat noch niemand die Lieferscheine kontrolliert.',
+  set:{dat:'31.12.2025'},bad:['dat'],e:'Das Datum passt nicht zum Liefertag. Ein falsches Datum macht den Lieferschein als Nachweis wertlos. Vermutlich stimmt die Systemzeit des neuen PCs nicht.'},
+ {sit:'Landwirt Brinkmann in Anröchte baut einen neuen Güllebehälter. Gülle greift Beton stark an, deshalb ist Expositionsklasse XA3 bestellt. Im Werk stehen fünf Zementsorten in eigenen Silos, die Mischanlage nimmt den Zement, der in der Sorte hinterlegt ist.',
+  set:{cust:'Landwirt Brinkmann',site:'Güllebehälter, Anröchte',fk:'C35/45',xk:'XC4, XA3',ks:'F3',cem:'CEM II/A-LL 42,5 R'},best:{cust:'Landwirt Brinkmann',site:'Güllebehälter, Anröchte',fk:'C35/45',xk:'XC4, XA3'},bad:['cem'],e:'Bei starkem chemischem Angriff (XA3) braucht es einen Zement mit hohem Sulfatwiderstand, z. B. CEM III/B 42,5 N-LH/SR. CEM II/A-LL ist dafür nicht geeignet.'},
+ {sit:'Am Nachbarplatz plant dein Kollege gerade Bau Hartmann, die ebenfalls in Lippstadt eine Bodenplatte betonieren, mit fast derselben Sorte. Beide Aufträge stehen auf der Plantafel direkt untereinander. Die Fuhre von FM 2 gehört zu Kaiser.',
+  set:{cust:'Bau Hartmann'},bad:['cust'],e:'Der Lieferschein nennt den falschen Kunden. Die Fuhre würde Hartmann in Rechnung gestellt, und der Polier von Kaiser könnte die Annahme verweigern.'}
+];
+
+let Q=null;
+function render(){const p=load(),done=k=>Object.keys(p.quiz).filter(x=>x.startsWith(k)).length;
+ $('#stat').innerHTML=`<span>Kontostand im Spiel: ${eur(p.money)}</span><span>Erfahrung: ${p.xp} XP</span>`;
+ $('#lcards').innerHTML=`<div class="sh"><h3>Dispo-Wissen</h3><p>Beladezeit rückwärts rechnen, Takt, 90-Minuten-Regel, Lieferschein, Pumpe, Silo und Zementsorten.</p><p class="prog">${done('k')} / ${KNOW.length} richtig gelöst</p><button class="pri" data-quiz="k">Starten</button></div>
+ <div class="sh"><h3>Lieferschein prüfen</h3><p>Acht Fälle mit kurzer Ausgangssituation und der Bestellung. Auf jedem Lieferschein steckt ein Fehler: Klick auf das falsche Feld.</p><p class="prog">Bestwert: ${p.lsBest} / 8</p><button class="pri" data-lsq="1">Starten</button></div>
+ <div class="sh"><h3>Prüfungssimulator</h3><p>25 Fragen in 45 Minuten zu Disposition, Beton, Lenkzeiten, Ladung und Lieferschein, mit Note nach IHK-Schlüssel.</p><p class="prog">Läuft als eigene Seite.</p><a class="pri" href="pruefung.html">Prüfung starten</a></div>`;
+ const q=$('#quiz');if(!Q){q.innerHTML='';return}
+ if(Q.k==='l')return lsRender(q);
+ const i=Q.i;if(i>=KNOW.length){q.innerHTML=`<div class="qz"><h3>Geschafft</h3><p>${Q.ok} von ${KNOW.length} beim ersten Versuch richtig.</p><button class="pri" data-qend>Zurück</button></div>`;return}
+ const it=KNOW[i],a=Q.a;
+ q.innerHTML=`<div class="qz"><span class="prog">Dispo-Wissen · ${i+1} von ${KNOW.length}</span><p class="sit">${esc(it.s)}</p><div class="opts">${it.o.map((o,j)=>`<button data-ans="${j}" class="${a!=null?(j===it.r?'r':j===a?'f':''):''}" ${a!=null?'disabled':''}>${esc(o)}</button>`).join('')}</div>
+ ${a!=null?`<div class="ex"><b>${a===it.r?'Richtig.':'Nicht ganz.'}</b> ${esc(it.e)}</div><div class="acts"><button class="pri" data-qnext>Weiter</button><button class="sec" data-qend>Beenden</button></div>`:''}</div>`}
+function lsRender(q){const i=Q.i;if(i>=Q.pool.length){save(p=>{if(Q.ok>p.lsBest)p.lsBest=Q.ok});q.innerHTML=`<div class="qz"><h3>Geschafft</h3><p>${Q.ok} von ${Q.pool.length} Fehlern beim ersten Klick gefunden.</p><div class="acts"><button class="pri" data-lsq="1">Noch eine Runde</button><button class="sec" data-qend>Zurück</button></div></div>`;return}
+ const x=Q.pool[i],L=Object.assign({},LSB,x.set),B=Object.assign({},LSB,x.best||{}),a=Q.a;
+ q.innerHTML=`<div class="qz"><span class="prog">Lieferschein prüfen · ${i+1} von ${Q.pool.length}</span>
+ <div class="lage"><h4>Ausgangssituation</h4><p>${esc(x.sit)}</p>
+ <div class="best">${BEST.map(([k,l])=>`<div><span>${l}:</span> <b>${esc(B[k])}</b></div>`).join('')}</div></div>
+ <div class="ls"><h3>Lieferschein Transportbeton</h3><p class="prog" style="margin:2px 0 10px">Werk Soest · Klick auf das Feld mit dem Fehler.</p>
+ <div class="opts">${LSF.map(([k,lab])=>`<button data-lsf="${k}" class="${a!=null?(x.bad.includes(k)?'r':k===a?'f':''):''}" ${a!=null?'disabled':''}><small>${lab}</small>${esc(L[k])}</button>`).join('')}</div></div>
+ ${a!=null?`<div class="ex"><b>${x.bad.includes(a)?'Gefunden.':'Nicht ganz.'}</b> ${esc(x.e)}</div><div class="acts"><button class="pri" data-lsn="1">Weiter</button><button class="sec" data-qend>Beenden</button></div>`:''}</div>`}
+const top=()=>{const q=$('#quiz');if(q.getBoundingClientRect().top<0||q.getBoundingClientRect().top>innerHeight*.6)q.scrollIntoView({block:'start',behavior:'smooth'})};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.quiz){Q={k:'k',i:0,a:null,ok:0};render();return top()}
+ if(d.lsq){Q={k:'l',i:0,a:null,ok:0,pool:LSX.slice().sort(()=>Math.random()-.5).slice(0,8)};render();return top()}
+ if(d.ans!=null&&Q&&Q.a==null){const j=+d.ans,it=KNOW[Q.i];Q.a=j;if(j===it.r){Q.ok++;const key='k'+Q.i;save(p=>{if(!p.quiz[key]){p.quiz[key]=1;p.xp+=15;p.money+=50}});beep(880,.1)}else alarm();return render()}
+ if(d.lsf&&Q&&Q.a==null){Q.a=d.lsf;if(Q.pool[Q.i].bad.includes(d.lsf)){Q.ok++;save(p=>{p.xp+=10;p.money+=30});beep(880,.1)}else alarm();return render()}
+ if(d.qnext!=null||d.lsn){Q.i++;Q.a=null;render();return top()}
+ if(d.qend!=null){Q=null;return render()}});
+addEventListener('storage',e=>{if(e.key===KEY)render()});
+render();
+}
+</script>
+</body>
+</html>
