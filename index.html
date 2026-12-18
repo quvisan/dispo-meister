@@ -7,13 +7,13 @@
 <meta name="claude:search" content="Ein Lernspiel zur Disposition im Transportbetonwerk und Kieswerk: Fahrmischer, Kipper und Betonpumpe anmelden, Fuhren im Takt auf Baustellen verteilen, Silostand und 90-Minuten-Regel im Blick behalten. Mit Leitstand und einer OpenStreetMap-Ortungskarte des Kreises Soest, auf der die Fahrzeuge über echte Straßen zu echten Orten fahren, sechs Arbeitstagen, freiem Spiel, Lieferscheinen, Fuhrpark-Shop und einer Lernecke zur Störungssuche, wenn LKW rot angezeigt werden. Erinnert an eine Dispo-Software als Simulator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e4e2dc,#121416);--pan:light-dark(#fbfaf7,#1c1f22);--ink:light-dark(#17191b,#eceef0);--mut:light-dark(#5a5f66,#a4aab1);--line:light-dark(#d2d0c8,#31353a);--acc:light-dark(#d9600b,#ff8a33);--chip:light-dark(#ecebe4,#2a2e32);--hdr:#1e2124;--sky:light-dark(#cfe3ee,#1b2a36);--gnd:light-dark(#c9bfa8,#3a352b);--road:light-dark(#5b5f63,#2b2e31);--conc:light-dark(#b9bcbf,#6b7075)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,h4{font-family:'Barlow Condensed',Barlow,sans-serif;line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:'Inter Tight',Inter,sans-serif;line-height:1.05;margin:0}
 button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 button:disabled{opacity:.45;cursor:not-allowed}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -28,13 +28,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <body>
 <style>
 header{background:var(--hdr);color:#f1f2f3;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:6px max(14px,1.5vw)}
-.brand{display:flex;align-items:center;gap:10px;font:700 27px/1 'Barlow Condensed',sans-serif}
+.brand{display:flex;align-items:center;gap:10px;font:700 27px/1 'Inter Tight',sans-serif}
 .brand svg{width:48px;height:28px}
 nav{display:flex;gap:2px;flex-wrap:wrap}
 nav button{background:none;border:0;color:#c6cad0;min-height:44px;padding:0 13px;border-radius:8px;font-weight:600}
 nav button[aria-current=true]{background:#34383d;color:#fff;box-shadow:inset 0 -3px 0 #ff8a33}
 .stats{margin-left:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-#money{font:700 26px/1 'Barlow Condensed',sans-serif;color:#fff}
+#money{font:700 26px/1 'Inter Tight',sans-serif;color:#fff}
 .rk{font-size:14px;color:#c6cad0;display:grid;gap:4px}
 .xp{width:130px;height:6px;background:#3a3f45;border-radius:3px;overflow:hidden}.xp i{display:block;height:100%;width:0;background:#ff8a33;transition:width .4s}
 .hb{background:#34383d;color:#fff;border:0;border-radius:8px;min-height:44px;padding:0 12px;font-weight:600}
@@ -59,7 +59,7 @@ nav button[aria-current=true]{background:#34383d;color:#fff;box-shadow:inset 0 -
 <style>
 .view{max-width:1500px;margin:0 auto}
 #tb{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 14px;background:var(--pan);border-bottom:1px solid var(--line)}
-#clock{font:700 34px/1 'Barlow Condensed',sans-serif;min-width:84px}
+#clock{font:700 34px/1 'Inter Tight',sans-serif;min-width:84px}
 #dayt{font-weight:700}#dayt small{display:block;color:var(--mut);font-weight:500;font-size:14px}
 .spd{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
 .spd button{min-width:48px;min-height:44px;border:0;background:var(--pan);font-weight:700}
@@ -88,24 +88,86 @@ nav button[aria-current=true]{background:#34383d;color:#fff;box-shadow:inset 0 -
 .mr{fill:none;stroke:light-dark(#f7fabf,#5c5b36);stroke-width:9;stroke-linejoin:round;stroke-linecap:round}.mr.main{stroke:light-dark(#fcd6a4,#7a5a2c);stroke-width:12}
 .mac{fill:none;stroke:light-dark(#dc2a67,#0a0b0c);stroke-width:24;stroke-linejoin:round;stroke-linecap:round}.ma{fill:none;stroke:light-dark(#e892a2,#8f3d55);stroke-width:17;stroke-linejoin:round;stroke-linecap:round}.ma.s{stroke-width:7}circle.mac{stroke-width:11}
 .mrl{fill:none;stroke:light-dark(#8f8f8f,#77797c);stroke-width:5;stroke-linejoin:round}.mrl2{fill:none;stroke:light-dark(#fff,#1b1e1a);stroke-width:2.6;stroke-dasharray:14 14}.mrl.f{stroke-width:3.5}.mrl2.f{stroke-width:1.6}
-.mtn{font:600 14px Barlow,sans-serif;fill:light-dark(#3b3f45,#c3c8ce);text-anchor:middle;paint-order:stroke;stroke:light-dark(rgba(255,255,255,.85),rgba(20,22,24,.85));stroke-width:4}
-.mtn.vil{font:500 13px Barlow,sans-serif;fill:light-dark(#5d6168,#a2a8ae)}
-.mtn.city{font:700 19px Barlow,sans-serif;letter-spacing:0}.mtn.out{font:italic 600 15px Barlow,sans-serif;fill:light-dark(#7a7f86,#8c9298)}.mtn.ind{font:italic 600 13px Barlow,sans-serif}.mtn.lake{font:italic 600 14px Barlow,sans-serif;fill:light-dark(#2d6a9a,#8cc0ea)}
+.mtn{font:600 14px Inter,sans-serif;fill:light-dark(#3b3f45,#c3c8ce);text-anchor:middle;paint-order:stroke;stroke:light-dark(rgba(255,255,255,.85),rgba(20,22,24,.85));stroke-width:4}
+.mtn.vil{font:500 13px Inter,sans-serif;fill:light-dark(#5d6168,#a2a8ae)}
+.mtn.city{font:700 19px Inter,sans-serif;letter-spacing:0}.mtn.out{font:italic 600 15px Inter,sans-serif;fill:light-dark(#7a7f86,#8c9298)}.mtn.ind{font:italic 600 13px Inter,sans-serif}.mtn.lake{font:italic 600 14px Inter,sans-serif;fill:light-dark(#2d6a9a,#8cc0ea)}
 .mout{fill:light-dark(rgba(110,110,100,.14),rgba(0,0,0,.38))}.mkg{fill:none;stroke:light-dark(#ac46ac,#c27ac2);stroke-width:4;stroke-dasharray:18 8 4 8}
-.mex{font:700 13px Barlow,sans-serif;fill:light-dark(#1e4fa3,#9cc0ff);paint-order:stroke;stroke:light-dark(#fff,#1b1e1a);stroke-width:4}
+.mex{font:700 13px Inter,sans-serif;fill:light-dark(#1e4fa3,#9cc0ff);paint-order:stroke;stroke:light-dark(#fff,#1b1e1a);stroke-width:4}
 #mscale{position:absolute;right:10px;bottom:62px;display:flex;align-items:flex-end;gap:8px;color:var(--ink);font-weight:700;font-size:13px}#mscale svg{width:22px;height:30px}#mscale div{display:grid;justify-items:start;gap:2px;background:color-mix(in srgb,var(--pan) 80%,transparent);padding:3px 6px;border-radius:5px}#mscale i{display:block;height:6px;border:2px solid var(--ink);border-top:0}
 .mnb{fill:none;stroke:light-dark(#c9a6c9,#6d4f6d);stroke-width:2.5;stroke-dasharray:10 6}
 #mattr{position:absolute;left:10px;bottom:10px;background:var(--pan);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:13px;color:var(--mut);max-width:calc(100% - 290px)}
 @media(max-width:720px){#mattr{display:none}#mscale{bottom:auto;top:calc(min(600px,74vh) - 104px)}}
-.mlb rect{fill:var(--pan);stroke:var(--line)}.mlb text{font:700 13px Barlow,sans-serif;fill:var(--ink)}
+.mlb rect{fill:var(--pan);stroke:var(--line)}.mlb text{font:700 13px Inter,sans-serif;fill:var(--ink)}
 [data-mk],[data-site],[data-werk]{cursor:pointer}
 #mbadge{position:absolute;top:10px;right:10px;background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-weight:700;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 #mbadge i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c)}
 .mctl{position:absolute;right:10px;bottom:10px;display:flex;gap:4px}
 .mctl button{min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--pan);border-radius:8px;font-weight:700;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .mctl #zfit,.mctl #zfs{font-size:15px;padding:0 10px}.mctl{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 20px)}
+#game:not([hidden]){display:flex;flex-direction:column}
+#tb{gap:8px 12px;padding:6px 10px}
+.clk{display:flex;align-items:center;gap:12px;margin-right:4px}
+#clock{font:700 30px/1 'Inter Tight',Inter,sans-serif;font-variant-numeric:tabular-nums;min-width:0}
+#dayt{font-size:14px;font-weight:600;line-height:1.25}#dayt small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.spd button{min-width:44px;min-height:38px;font-size:14px}
+.tbb{min-height:38px;font-size:14px;border-radius:7px}
+.tbg{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.tbb.end{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+#hint{padding:6px 12px;font-size:14px}
+.desk{display:grid;gap:8px;padding:8px;grid-template-columns:330px minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr) 240px;grid-template-areas:"veh map ord" "veh gantt log";flex:1;min-height:0}
+@media(min-width:1281px){#game:not([hidden]){height:calc(100vh - 56px);min-height:720px}}
+#p-veh{grid-area:veh}#p-map{grid-area:map}#p-gantt{grid-area:gantt}#p-ord{grid-area:ord}#p-log{grid-area:log}
+.pnl{display:flex;flex-direction:column;min-height:0;background:var(--pan);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.pnl>header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 10px;background:light-dark(#34404c,#262c33);color:#eef1f4;font-size:13px;min-height:32px;flex-wrap:wrap}
+.pnl>header h2{font:600 14px Inter,sans-serif;margin:0;color:#fff}
+.pb{flex:1;min-height:0;overflow:auto}
+#p-map .pb{overflow:hidden;position:relative}#scwrap{border:0;height:100%}#lmap{height:100%;min-height:300px}
+@media(max-width:1280px){.desk{grid-template-columns:320px minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"map map" "veh ord" "gantt gantt" "log log"}#p-map{height:62vh}#p-veh,#p-ord{max-height:75vh}#p-gantt{max-height:340px}#p-log{max-height:260px}}
+@media(max-width:760px){.desk{grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "ord" "veh" "gantt" "log";padding:6px}#p-map{height:64vh}.tbg{margin-left:0}#mapinfo{display:none}}
+.vt{width:100%;border-collapse:collapse;font-size:14px;background:none;border-radius:0}
+.vt th{position:sticky;top:0;z-index:1;background:light-dark(#eef0f2,#22262a);font-size:13px;font-weight:600;color:var(--mut);text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+.vt td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.vt td small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
+.vt td.fz{border-left:5px solid var(--c)}
+.vt .st{display:inline-flex;align-items:center;gap:6px;font-weight:600}.vt .st::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.vt tbody tr{cursor:pointer}.vt tbody tr:hover td{background:light-dark(#f5f7f9,#24282d)}.vt tr.sel td{background:light-dark(#fff1e4,#3a2a1a)}
+.vt tr.nos td{background:repeating-linear-gradient(135deg,transparent 0 8px,var(--chip) 8px 16px)}
+.vt td.fz{width:40%}.vt .ac{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}.vt .ac select{flex:1}.vt .ac select{min-height:36px;font-size:14px;border:1px solid var(--line);border-radius:6px;background:var(--pan);max-width:118px;padding:0 4px}
+.vt .ac button{min-height:36px;font-size:13px;padding:0 10px;border-radius:6px}
+.vt .warn{font-size:13px}
+.vfree{font-size:13px;color:var(--mut);padding:8px}
+
+.oc2{padding:8px 10px;border-bottom:1px solid var(--line);font-size:14px}.oc2.done{opacity:.6}
+.oh{display:flex;align-items:center;gap:8px}.oh .ok{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:5px;background:var(--ink);color:var(--pan);font-weight:700;font-size:13px;flex:none}.oh b{flex:1;font-size:14.5px}
+.pill{font-size:13px;font-weight:600;padding:1px 8px;border-radius:10px;background:var(--chip);white-space:nowrap}.pill.run{background:light-dark(#dbe6ff,#1e3160)}.pill.ok{background:light-dark(#dcf3e4,#173a24)}.pill.late{background:light-dark(#fde2df,#4a1d19)}.pill.soon{background:light-dark(#fff0d6,#3f2e12)}
+.om{color:var(--mut);font-size:13px;margin-top:2px;line-height:1.35}
+.lbar{display:flex;gap:3px;margin:6px 0 5px}
+.lbar span{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px;height:24px;border-radius:4px;background:var(--c);color:#fff;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;padding:0 3px}
+.lbar span.open{background:none;color:var(--ink);border:1px dashed var(--mut)}
+.lbar span button{border:0;background:rgba(0,0,0,.25);color:#fff;border-radius:3px;min-height:20px;padding:0 4px;font-size:12px}
+.nx2{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;font-size:13px;margin-top:3px}
+.nx2 .vchip{min-height:34px;padding:0 10px;font-size:13px;border-width:1.5px}
+.nx2 .warn,.nx2 .prog{font-size:13px}
+#funk{background:none;border:0;border-radius:0;padding:4px 0;max-height:none}
+#funk p{display:grid;grid-template-columns:44px 1fr;gap:6px;margin:0;padding:3px 10px;font-size:13px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+#funk time{margin:0;font-variant-numeric:tabular-nums}
+.gw{position:relative;min-width:520px}
+.gax{position:sticky;top:0;z-index:2;height:22px;margin-left:66px;background:var(--pan);border-bottom:1px solid var(--line)}
+.gax i{position:absolute;top:3px;transform:translateX(-50%);font-style:normal;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.gr{display:grid;grid-template-columns:66px 1fr;height:25px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);cursor:pointer}
+.gr.sel{background:light-dark(#fff1e4,#3a2a1a)}
+.gl{padding:0 6px;font-weight:600;font-size:13px;border-left:4px solid var(--c);line-height:24px;white-space:nowrap;overflow:hidden}
+.gt{position:relative}
+.gt span{position:absolute;top:4px;bottom:4px;border-radius:3px;background:var(--c);color:#fff;font-size:12px;font-weight:700;line-height:17px;text-align:center;overflow:hidden;white-space:nowrap;min-width:2px}
+.gt span.f{opacity:.42}
+.gov{position:absolute;left:66px;right:0;top:0;bottom:0;pointer-events:none}
+.gov i{position:absolute;top:22px;bottom:0;width:1px;background:var(--line)}
+.gov b{position:absolute;top:0;bottom:0;width:2px;background:#d93025;z-index:3}
+.glg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px}.glg span{display:inline-flex;align-items:center;gap:4px}.glg span::before{content:"";width:12px;height:9px;border-radius:2px;background:var(--c)}
+#sbar{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding:5px 12px;background:light-dark(#e9ecef,#1a1d20);border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+#sbar b{color:var(--ink)}#sbar meter{width:70px;height:10px;vertical-align:middle}#sbar .r{margin-left:auto;color:var(--ink);font-weight:700}
 #mpanel{position:absolute;top:10px;left:10px;width:min(300px,calc(100% - 20px));background:var(--pan);border:1px solid var(--line);border-left:6px solid var(--c,#888);border-radius:10px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.22);font-size:15px}
-.mph{display:flex;justify-content:space-between;align-items:center;gap:8px}.mph b{font:700 22px/1.1 'Barlow Condensed',sans-serif}
+.mph{display:flex;justify-content:space-between;align-items:center;gap:8px}.mph b{font:700 22px/1.1 'Inter Tight',sans-serif}
 .mph button{border:0;background:none;min-width:40px;min-height:40px;font-size:18px}
 #mpb p{margin:2px 0}#mpb span{color:var(--mut)}
 .mpa{margin-top:8px}.mpa .mini[aria-pressed=true]{background:var(--ink);color:var(--pan)}
@@ -165,7 +227,7 @@ nav button[aria-current=true]{background:#34383d;color:#fff;box-shadow:inset 0 -
       <path d="M0 210l120-40 110 30 150-60 140 50 130-30 170 40 140-50 240 60v90H0z" fill="#b8a98d" opacity=".55"/>
       <rect y="214" width="1200" height="86" fill="#c9bfa8"/><rect x="330" y="232" width="870" height="50" fill="#5b5f63"/><path d="M330 257h870" stroke="#e8e6df" stroke-width="3" stroke-dasharray="22 16"/>
       <g stroke="#5b5f63" stroke-width="2"><rect x="60" y="60" width="96" height="154" fill="#b9bcbf"/><rect x="74" y="28" width="68" height="32" fill="#b9bcbf"/><rect x="60" y="78" width="96" height="24" fill="#ff8a33" stroke="none"/><rect x="180" y="70" width="52" height="118" rx="9" fill="#e9eaeb"/><path d="M180 188l26 26 26-26z" fill="#b9bcbf"/><rect x="248" y="86" width="44" height="102" rx="8" fill="#e9eaeb"/><path d="M248 188l22 26 22-26z" fill="#b9bcbf"/></g>
-      <text x="108" y="96" text-anchor="middle" font-size="19" font-weight="700" fill="#1e2124" font-family="Barlow Condensed,sans-serif">BETON</text>
+      <text x="108" y="96" text-anchor="middle" font-size="19" font-weight="700" fill="#1e2124" font-family="Inter Tight,sans-serif">BETON</text>
       <path d="M266 214l40-58 44 58z" fill="#b59a6a"/><path d="M300 214l30-40 34 40z" fill="#9c8a6e"/>
       <g stroke="#d99a00" stroke-width="7"><path d="M820 214V60M770 70h170"/><path d="M1060 214V90M1010 98h150"/></g><path d="M920 70v60M1140 98v50" stroke="#5b5f63" stroke-width="2"/>
       <rect x="790" y="186" width="80" height="28" fill="#b9bcbf" stroke="#5b5f63"/><rect x="1030" y="190" width="70" height="24" fill="#b9bcbf" stroke="#5b5f63"/>
@@ -178,32 +240,29 @@ nav button[aria-current=true]{background:#34383d;color:#fff;box-shadow:inset 0 -
   </div>
   <div id="game" hidden>
     <div id="tb">
-      <div id="clock">06:00</div>
-      <div id="dayt"></div>
+      <div class="clk"><div id="clock">06:00</div><div id="dayt"></div></div>
       <div class="spd" id="spd" role="group" aria-label="Geschwindigkeit">
-        <button data-s="0" aria-label="Pause">❚❚</button><button data-s="1">1×</button><button data-s="3">3×</button><button data-s="8">8×</button>
+        <button data-s="0" aria-label="Pause">❚❚</button><button data-s="1" aria-label="Normale Geschwindigkeit">▶ 1×</button><button data-s="3">3×</button><button data-s="8">8×</button>
       </div>
-      <button class="tbb" id="tele">Telematik: verbunden</button>
-      <button class="tbb" id="silobtn">Silozug bestellen</button>
-      <button class="tbb" id="rent">Fremd-Fahrmischer anfordern</button>
-      <button class="tbb" id="endbtn">Feierabend</button>
-      <span id="tally"></span>
+      <div class="tbg"><button class="tbb" id="tele">Telematik</button><button class="tbb" id="silobtn">Silozug bestellen</button><button class="tbb" id="rent">Fremd-FM anfordern</button></div>
+      <button class="tbb end" id="endbtn">Feierabend</button>
     </div>
     <div id="hint" hidden></div>
-    <div id="scwrap">
-      <div id="lmap"></div>
-      <div id="mnote" hidden><b>Ortungskarte nicht verfügbar.</b> Die Karte kommt live von OpenStreetMap. Dieses Fenster blockiert sie. Spiel das Spiel unter <a href="https://quvisan.github.io/dispo-meister/">quvisan.github.io/dispo-meister</a>. Alles andere funktioniert auch hier.</div>
-      <div id="mbadge"></div>
-      <div id="mpanel" hidden><div class="mph"><b id="mpt"></b><button id="mpx" aria-label="Infofenster schließen">✕</button></div><div id="mpb"></div><div class="mpa"><button class="mini" id="mpf">Folgen</button></div></div>
-      <div class="mctl"><button id="zin" aria-label="Hineinzoomen">+</button><button id="zout" aria-label="Herauszoomen">−</button><button id="zfit">Alles</button><button id="zfs">Vollbild</button></div>
+    <div class="desk">
+      <section class="pnl" id="p-veh"><header><h2>Fahrzeuge</h2><span id="vcnt"></span></header><div class="pb" id="vlist"></div></section>
+      <section class="pnl" id="p-map"><header><h2>Ortung · Kreis Soest</h2><span id="mapinfo">Klick auf Fahrzeug, Baustelle oder Werk</span></header>
+        <div class="pb" id="scwrap">
+          <div id="lmap"></div>
+          <div id="mnote" hidden><b>Ortungskarte nicht verfügbar.</b> Die Karte kommt live von OpenStreetMap. Dieses Fenster blockiert sie. Spiel das Spiel unter <a href="https://quvisan.github.io/dispo-meister/">quvisan.github.io/dispo-meister</a>. Alles andere funktioniert auch hier.</div>
+          <div id="mbadge"></div>
+          <div id="mpanel" hidden><div class="mph"><b id="mpt"></b><button id="mpx" aria-label="Infofenster schließen">✕</button></div><div id="mpb"></div><div class="mpa"><button class="mini" id="mpf">Folgen</button></div></div>
+          <div class="mctl"><button id="zin" aria-label="Hineinzoomen">+</button><button id="zout" aria-label="Herauszoomen">−</button><button id="zfit">Alles</button><button id="zfs">Vollbild</button></div>
+        </div></section>
+      <section class="pnl" id="p-gantt"><header><h2>Plantafel</h2><div class="glg" id="glg"></div></header><div class="pb" id="gantt"></div></section>
+      <section class="pnl" id="p-ord"><header><h2>Aufträge heute</h2><span id="ocnt"></span></header><div class="pb" id="olist"></div></section>
+      <section class="pnl" id="p-log"><header><h2>Meldungen</h2><span id="lcnt"></span></header><div class="pb" id="funk"></div></section>
     </div>
-    <div class="board">
-      <div class="col"><h2>Fahrzeugleiste</h2><div id="vlist"></div></div>
-      <div class="col"><h2>Aufträge heute</h2><div id="olist"></div></div>
-      <div class="col" id="funkcol"><h2>Funk &amp; Meldungen</h2><div id="funk"></div>
-        <div class="legend" id="legend"></div>
-      </div>
-    </div>
+    <div id="sbar"></div>
   </div>
 </section>
 
@@ -229,7 +288,7 @@ th{font-size:14px;color:var(--mut)}
 <style>
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .sh{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:8px;align-content:start}
-.sh h3{font-size:24px}.sh p{margin:0;color:var(--mut);font-size:15px}.sh .pr{font:700 24px/1 'Barlow Condensed',sans-serif}
+.sh h3{font-size:24px}.sh p{margin:0;color:var(--mut);font-size:15px}.sh .pr{font:700 24px/1 'Inter Tight',sans-serif}
 .sh svg{width:100%;height:70px}
 </style>
 <section class="view pg" id="v-fuhr" hidden>
@@ -379,7 +438,7 @@ function startDay(id){MAP=null;msel=null;mfollow=false;const D=id===7?genFree():
  veh.filter(v=>v.id.startsWith('X')).forEach((v,i)=>drivers.push({n:'Aushilfe '+(i+1),from:360,sick:false,v:null}));
  G={day:id,D:{title:D.title,sub:D.sub,hints:!!D.hints,events:D.events,block:D.block||{}},t:D.start,speed:0,silo:D.silo,siloAt:0,plantUntil:0,yardUntil:0,
   veh:veh.map(v=>Object.assign(v,{state:'off',driver:null,job:null,block:(D.block||{})[v.id]||''})),drivers,
-  orders:D.orders.map((o,i)=>({...o,k:'ABCDEFGH'[i],done:false,pumpVid:null,pumpReady:0,siteUntil:0,
+  orders:D.orders.map((o,i)=>({...o,k:'ABCDEFGH'[i],no:'AU '+(24100+id*10+i),done:false,pumpVid:null,pumpReady:0,siteUntil:0,
    loads:split(o).map((a,j)=>({amt:a,soll:o.start+j*o.takt,st:'open',vid:null,late:0}))})),
   fired:[],log:[],ls:[],lsNo:4711+Math.floor(Math.random()*400),rev:0,cost:0,late:0,rueck:0,offline:false,offAt:0,snap:null,recon:0,rented:0,ended:false,sel:{},frac:0};
  log('Schichtbeginn. Alle Fahrzeuge sind noch nicht angemeldet und stehen deshalb rot in der Leiste.','');
@@ -421,7 +480,7 @@ function reconnect(){if(!G.offline||G.recon)return;G.recon=G.t+2;log('Schnittste
 
 /* ---------- Ereignisse ---------- */
 function applyDefect(v){if(v.state==='plan'&&v.job){const O=G.orders[v.job.o];if(v.job.pump)O.pumpVid=null;else{const L=O.loads[v.job.l];L.st='open';L.vid=null}}
- v.job=null;v.state='defect';v.pend=null;log(v.name+' meldet Störung: '+v.why+'. Fahrzeug steht rot.','w');alarm();G.speed=0}
+ v.job=null;v.state='defect';v.dAt=G.t;v.pend=null;log(v.name+' meldet Störung: '+v.why+'. Fahrzeug steht rot.','w');alarm();G.speed=0}
 function fire(e){
  if(e.type==='note'){log(e.text,'');beep(600,.1)}
  if(e.type==='defect'){const v=vById(e.v);if(!v)return;v.why=e.why;if(['free','plan','off'].includes(v.state))applyDefect(v);else{v.pend=1;log('Funk von '+v.name+': „Die Trommel macht Geräusche, ich komme erst noch zurück."','w')}}
@@ -441,30 +500,31 @@ function step(){const m=++G.t;
   if(v.state==='coming'&&m>=v.tArr){v.state='free';log(v.name+' ist im Werk und meldet sich frei.','ok')}
   else if(v.state==='defect'&&v.tRep&&m>=v.tRep){v.state='free';v.tRep=0;log(v.name+' ist repariert und wieder frei.','ok')}
   else if(v.state==='plan'&&v.job){if(v.job.pump){if(m>=v.tDep){v.state='out';v.t0=m;v.t1=m+O.drive}}else if(m>=v.tLoad){v.state='queue';v.q=m}}
-  else if(v.state==='load'&&m>=v.t1){v.state='out';v.t0=m;v.t1=m+O.drive}
-  else if(v.state==='out'&&m>=v.t1){v.state='site';v.arr=m;if(v.job.pump){O.pumpReady=m+15;log(v.name+' ist bei '+O.cust+' und baut auf (15 min).','')}}
-  else if(v.state==='unl'&&m>=v.t1){const L=O.loads[v.job.l];L.st='done';G.rev+=L.amt*PRICE[O.kind];back(v,O,m)}
-  else if(v.state==='back'&&m>=v.t1){v.state='free';v.job=null;if(v.pend)applyDefect(v)}
+  else if(v.state==='load'&&m>=v.t1){H(v,'load',v.ls,m,v.job.o);v.state='out';v.t0=m;v.t1=m+O.drive}
+  else if(v.state==='out'&&m>=v.t1){H(v,'out',v.t0,m,v.job.o);v.state='site';v.arr=m;if(v.job.pump){O.pumpReady=m+15;log(v.name+' ist bei '+O.cust+' und baut auf (15 min).','')}}
+  else if(v.state==='unl'&&m>=v.t1){H(v,'unl',v.us,m,v.job.o);const L=O.loads[v.job.l];L.st='done';G.rev+=L.amt*PRICE[O.kind];back(v,O,m)}
+  else if(v.state==='back'&&m>=v.t1){H(v,'back',v.t0,m,v.job&&v.job.o);v.state='free';v.job=null;if(v.pend)applyDefect(v)}
  }
  const pick=types=>G.veh.filter(v=>v.state==='queue'&&types.includes(v.type)).sort((a,b)=>a.tLoad-b.tLoad||a.q-b.q)[0];
  if(G.plantUntil<=m){const v=pick(['fm','rent']);if(v){const O=G.orders[v.job.o],L=O.loads[v.job.l],need=L.amt*CEM;
   if(G.silo+1e-9<need){if(G.siloWarn!==m-1)log('Mischanlage steht: zu wenig Zement im Silo ('+G.silo.toFixed(1)+' t). Silozug bestellen!','w');if(!G.siloWarn){alarm();G.speed=0}G.siloWarn=m}
-  else{G.siloWarn=0;G.silo-=need;v.state='load';v.t1=m+ldDur(O,L);v.tL=v.t1;G.plantUntil=v.t1;L.st='run';lschein(v,O,L,m)}}}
- if(G.yardUntil<=m){const v=pick(['kip']);if(v){const O=G.orders[v.job.o],L=O.loads[v.job.l];v.state='load';v.t1=m+ldDur(O,L);v.tL=v.t1;G.yardUntil=v.t1;L.st='run';lschein(v,O,L,m)}}
+  else{G.siloWarn=0;G.silo-=need;H(v,'queue',v.q,m,v.job.o);v.ls=m;v.state='load';v.t1=m+ldDur(O,L);v.tL=v.t1;G.plantUntil=v.t1;L.st='run';lschein(v,O,L,m)}}}
+ if(G.yardUntil<=m){const v=pick(['kip']);if(v){const O=G.orders[v.job.o],L=O.loads[v.job.l];H(v,'queue',v.q,m,v.job.o);v.ls=m;v.state='load';v.t1=m+ldDur(O,L);v.tL=v.t1;G.yardUntil=v.t1;L.st='run';lschein(v,O,L,m)}}
  G.orders.forEach((O,oi)=>{if(O.done)return;
   const wait=G.veh.filter(v=>v.state==='site'&&v.job&&v.job.o===oi&&!v.job.pump).sort((a,b)=>a.arr-b.arr);
   for(const v of wait){const L=O.loads[v.job.l];if(O.kind==='beton'&&m+unDur(O,L)-v.tL>AGE){
-    G.rueck++;G.cost+=350;L.st='open';L.vid=null;log('Rückbeton! '+v.name+' bei '+O.cust+': Der Beton wäre beim Entladen älter als 90 Minuten. Fuhre muss neu geliefert werden (350 €).','w');alarm();back(v,O,m)}}
+    H(v,'rueck',v.arr,m,oi);G.rueck++;G.cost+=350;L.st='open';L.vid=null;log('Rückbeton! '+v.name+' bei '+O.cust+': Der Beton wäre beim Entladen älter als 90 Minuten. Fuhre muss neu geliefert werden (350 €).','w');alarm();back(v,O,m)}}
   const v=G.veh.filter(v=>v.state==='site'&&v.job&&v.job.o===oi&&!v.job.pump).sort((a,b)=>a.arr-b.arr)[0];
   if(v&&O.siteUntil<=m){const L=O.loads[v.job.l];const pumpOk=!O.pump||(O.pumpReady&&m>=O.pumpReady);
-   if(m>=L.soll&&pumpOk){v.state='unl';v.t1=m+unDur(O,L);O.siteUntil=v.t1;L.late=Math.max(0,m-L.soll);
+   if(m>=L.soll&&pumpOk){H(v,'wait',v.arr,m,oi);v.us=m;v.state='unl';v.t1=m+unDur(O,L);O.siteUntil=v.t1;L.late=Math.max(0,m-L.soll);
     if(L.late){G.late+=L.late;G.cost+=L.late*3;log(O.cust+' wartete '+L.late+' min auf Fuhre '+(v.job.l+1)+(O.pump&&!pumpOk?'':'')+'.','w')}}
    else if(O.pump&&!pumpOk&&m>=L.soll&&!O.pwarn){O.pwarn=1;log(O.cust+': Fahrmischer steht da, aber die Pumpe ist noch nicht aufgebaut!','w');alarm()}}
   if(O.loads.every(L=>L.st==='done')){O.done=true;if(O.pump)G.rev+=PRICE.pump;log('Auftrag '+O.k+' ('+O.cust+') ist komplett geliefert.','ok');beep(880,.12);beep(1100,.12);
-   const pv=vById(O.pumpVid);if(pv){if(pv.state==='site')back(pv,O,m);else if(pv.state==='plan'){pv.state='free';pv.job=null}}}
+   const pv=vById(O.pumpVid);if(pv){if(pv.state==='site'){H(pv,'pump',pv.arr,m,oi);back(pv,O,m)}else if(pv.state==='plan'){pv.state='free';pv.job=null}}}
  });
  if(m>=END)endDay(true);
 }
+function H(v,k,s0,e,o){if(e>s0)(v.hist=v.hist||[]).push({k,s:s0,e,o})}
 function back(v,O,m){v.state='back';v.t0=m;v.t1=m+O.drive}
 function lschein(v,O,L,m){G.ls.push({no:G.lsNo++,t:m,v:v.name+' · '+v.plate,cust:O.cust,site:O.site,sorte:O.sorte,amt:L.amt+(O.kind==='kies'?' t':' m³'),li:O.loads.indexOf(L)+1})}
 
@@ -496,14 +556,17 @@ function leit(){$('#start').hidden=!!G;$('#game').hidden=!G;if(!G){days();return
  tb();panels();scene()}
 function days(){$('#days').innerHTML=DAYS.concat([FREE]).map(d=>{const lock=d.id>P.unlocked&&!(d.free&&P.unlocked>6);const s=P.best[d.id]||0;
  return `<button class="dc${lock?' lock':''}" data-day="${d.id}" ${lock?'disabled':''}><span class="prog">${d.free?'Ab Tag 6':'Tag '+d.id}</span><h3>${esc(d.title)}</h3><p>${esc(d.sub)}</p>${d.free?`<p>${P.free} Schichten gespielt</p>`:`<span class="st" aria-label="${s} von 3 Sternen">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>`}${lock?'<p>Noch gesperrt</p>':''}</button>`}).join('')}
-function tb(){$('#clock').textContent=hm(G.t);$('#dayt').innerHTML=`${G.day<7?'Tag '+G.day+': ':''}${esc(G.D.title)}<small>${esc(G.D.sub)}</small>`;
+function tb(){$('#clock').textContent=hm(G.t);$('#dayt').innerHTML=`${G.day<7?'Tag '+G.day+' · ':''}${esc(G.D.title)}<small>${esc(G.D.sub)}</small>`;
  document.querySelectorAll('#spd button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===G.speed));
- const te=$('#tele');te.textContent=G.offline?(G.recon?'Verbinde …':'Telematik getrennt – neu verbinden'):'Telematik: verbunden';te.classList.toggle('bad',G.offline&&!G.recon);
- const sb=$('#silobtn');sb.textContent=G.siloAt?'Silozug kommt '+hm(G.siloAt):'Silo '+G.silo.toFixed(1)+' t · Silozug bestellen';sb.disabled=!!G.siloAt||G.ended;sb.classList.toggle('bad',G.silo<8&&!G.siloAt);
- const r=$('#rent');r.textContent='Fremd-Fahrmischer anfordern ('+(3-G.rented)+')';r.disabled=G.rented>=3||G.ended;
- const e=$('#endbtn');e.disabled=!canEnd()||G.ended;
- $('#tally').textContent='Heute: '+eur(G.rev-G.cost);
- const h=$('#hint');const ht=hint();h.hidden=!ht;h.innerHTML=ht||''}
+ const te=$('#tele');te.textContent=G.offline?(G.recon?'Verbinde …':'Telematik neu verbinden'):'Telematik ✓';te.classList.toggle('bad',G.offline&&!G.recon);
+ const sb=$('#silobtn');sb.textContent=G.siloAt?'Silozug kommt '+hm(G.siloAt):'Silozug bestellen';sb.disabled=!!G.siloAt||G.ended;sb.classList.toggle('bad',G.silo<8&&!G.siloAt);
+ const r=$('#rent');r.textContent='Fremd-FM anfordern ('+(3-G.rented)+')';r.disabled=G.rented>=3||G.ended;
+ $('#endbtn').disabled=!canEnd()||G.ended;
+ const h=$('#hint');const ht=hint();h.hidden=!ht;if(h._h!==ht){h._h=ht;h.innerHTML=ht||''}
+ if(tb._t!==G.t+'|'+G.silo+'|'+G.offline+'|'+G.logN){tb._t=G.t+'|'+G.silo+'|'+G.offline+'|'+G.logN;sbar();gantt()}}
+function sbar(){const ld=G.veh.find(v=>v.state==='load'&&v.type!=='kip'),q=G.veh.filter(v=>v.state==='queue').length,act=G.veh.filter(v=>!['off','coming'].includes(v.state)).length;
+ const loads=G.orders.flatMap(O=>O.loads),dn=loads.filter(L=>L.st==='done').length,res=G.rev-G.cost;
+ $('#sbar').innerHTML=`<span><b>Werk Soest</b> · Transportbeton und Kies</span><span>Mischanlage: <b>${ld?'belädt '+esc(ld.name)+' bis '+hm(ld.t1):'frei'}</b>${q?' · '+q+' wartend':''}</span><span>Zementsilo <meter min="0" max="${SILO}" low="10" optimum="50" value="${G.silo.toFixed(1)}"></meter> <b>${G.silo.toFixed(1)} t</b>${G.siloAt?' · Silozug '+hm(G.siloAt):''}</span><span>Telematik: <b class="${G.offline?'warn':''}">${G.offline?'getrennt':'verbunden'}</b></span><span>Fahrzeuge: <b>${act}/${G.veh.length}</b></span><span>Fuhren: <b>${dn}/${loads.length}</b></span><span>Wartezeit Baustellen: <b>${G.late} min</b></span><span class="r">Ergebnis heute: ${eur(res)}</span>`}
 function hint(){if(!G||G.ended)return'';const D=G.D;
  if(G.offline)return'<b>Kein Signal:</b> Alle Fahrzeuge zeigen „kein Signal". Klicke oben auf <b>Telematik getrennt – neu verbinden</b> und lass die Zeit laufen.';
  if(G.siloWarn)return'<b>Silo leer:</b> Die Mischanlage kann nicht laden. Bestell einen Silozug.';
@@ -514,42 +577,77 @@ function hint(){if(!G||G.ended)return'';const D=G.D;
  if(G.orders.some(O=>O.loads.some(L=>L.st==='open'))&&G.veh.some(v=>v.state==='free'))return'<b>Tipp:</b> Klicke beim Auftrag auf einen grünen LKW. Das Programm rechnet „Beladen ab" rückwärts: Sollzeit minus Fahrzeit minus Ladezeit.';
  if(G.speed===0&&!allDone())return'<b>Tipp:</b> Starte die Uhr mit 1× oder schneller. Zurückkommende LKW kannst du gleich wieder einplanen.';
  if(canEnd())return'<b>Geschafft:</b> Alle Fuhren sind geliefert und alle LKW zurück. Klicke auf <b>Feierabend</b>.';return''}
-function mkSig(){return JSON.stringify([G.veh.map(v=>[v.state,v.job,v.driver,v.tRep,G.sel[v.id]]),G.orders.map(O=>[O.done,O.pumpVid,O.start,O.loads.map(L=>L.st+L.vid+L.late)]),G.offline,G.recon,G.logN,G.ended,G.rented,Math.floor(G.t/5)])}
-function panels(){const s=mkSig();if(s===sig)return;sig=s;vlist();olist();funk()}
+function mkSig(){return JSON.stringify([G.veh.map(v=>[v.state,v.job,v.driver,v.tRep,G.sel[v.id]]),G.orders.map(O=>[O.done,O.pumpVid,O.start,O.loads.map(L=>L.st+L.vid+L.late)]),G.offline,G.recon,G.logN,G.ended,G.rented,Math.floor(G.t/5),msel&&msel.v,O_geo()])}
+const O_geo=()=>G.orders.map(O=>O.geo?1:0).join('');
+function panels(){const s=mkSig();if(s===sig)return;sig=s;vlist();olist();funk();sbar();gantt()}
 function shownVeh(){return G.offline&&G.snap?G.snap:G.veh}
-function vlist(){const free=G.drivers.filter(d=>!d.v);
- $('#vlist').innerHTML=G.veh.map((v,i)=>{const sv=shownVeh().find(x=>x.id===v.id)||v;const nos=G.offline&&v.state!=='off';
-  const [lab,col]=nos?['kein Signal · zuletzt '+hm(G.offAt),'#8a8f96']:ST[v.state];const O=v.job?G.orders[v.job.o]:null;let det='';
-  if(!nos){if(v.state==='off')det=v.block?'<span class="warn">Gesperrt: '+esc(v.block)+'</span>':'Kein Fahrer angemeldet';
+function vlist(){const free=G.drivers.filter(d=>!d.v),on=G.veh.filter(v=>v.state!=='off').length;
+ $('#vcnt').textContent=on+' von '+G.veh.length+' angemeldet';
+ $('#vlist').innerHTML=`<table class="vt"><thead><tr><th>Fahrzeug</th><th>Status · Einsatz</th></tr></thead><tbody>${G.veh.map(v=>{const nos=G.offline&&v.state!=='off';
+  const [lab,col]=nos?['kein Signal','#8a8f96']:ST[v.state];const O=v.job?G.orders[v.job.o]:null;let det='';
+  if(nos)det='letzte Meldung '+hm(G.offAt);
+  else if(v.state==='off')det=v.block?'<span class="warn">gesperrt: '+esc(v.block)+'</span>':'kein Fahrer';
   else if(v.state==='defect')det='<span class="warn">'+esc(v.why||'Störung')+'</span>'+(v.tRep?' · Werkstatt bis '+hm(v.tRep):'');
-  else if(v.state==='plan')det=v.job.pump?'Pumpe für '+esc(O.cust)+' · Abfahrt '+hm(v.tDep):esc(O.cust)+' · Fuhre '+(v.job.l+1)+' · Beladen ab '+hm(v.tLoad);
-  else if(v.state==='coming')det='Fremdfirma · im Werk gegen '+hm(v.tArr);
-  else if(O)det=esc(O.cust)+(v.job.pump?' · Pumpe':' · Fuhre '+(v.job.l+1))+(['out','back','load','unl'].includes(v.state)?' · bis '+hm(v.t1):'');
-  else det='Fahrer: '+esc(v.driver||'')}
+  else if(v.state==='plan')det=O.k+' · '+(v.job.pump?'Pumpe · ab '+hm(v.tDep):'Fuhre '+(v.job.l+1)+' · laden '+hm(v.tLoad));
+  else if(v.state==='coming')det='Fremdfirma · da ca. '+hm(v.tArr);
+  else if(O)det=O.k+' · '+esc(O.cust)+(v.job.pump?' · Pumpe':' · F'+(v.job.l+1))+(['out','back','load','unl'].includes(v.state)?' · bis '+hm(v.t1):'');
   let act='';
-  if(v.state==='off'&&!v.block&&!G.ended){const opts=G.drivers.filter(d=>!d.v).map(d=>`<option value="${esc(d.n)}" ${G.sel[v.id]===d.n?'selected':''}>${esc(d.n)}${d.sick?' (krank)':d.from>G.t?' (ab '+hm(d.from)+')':''}</option>`).join('');
-   act=`<div class="row"><select data-sel="${v.id}" aria-label="Fahrer für ${esc(v.name)}"><option value="">Fahrer wählen …</option>${opts}</select><button class="mini go" data-on="${v.id}">Anmelden</button></div>`}
-  if(v.state==='free'&&!G.ended)act=`<div class="row"><button class="mini" data-offv="${v.id}">Abmelden</button></div>`;
-  if(v.state==='defect'&&!v.tRep)act=`<div class="row"><button class="mini go" data-rep="${v.id}">Werkstatt rufen (250 €)</button></div>`;
-  return `<div class="vc${nos?' nosig':''}" style="--c:${col}"><i style="background:${col}"></i><div><div class="top"><b>${esc(v.name)}</b><span class="pl">${esc(v.plate)} · ${TYPES[v.type].replace(/^\S+ /,'')}</span><button class="mapb" data-map="${v.id}" aria-label="${esc(v.name)} auf der Karte zeigen">Karte</button></div><span class="stl">${lab}</span><div class="det">${det}</div>${act}</div></div>`}).join('')
- +(free.length?`<p class="prog" style="font-size:14px">Fahrer ohne Fahrzeug: ${free.map(d=>esc(d.n)+(d.sick?' (krank)':'')).join(', ')}</p>`:'')}
-function olist(){$('#olist').innerHTML=G.orders.map((O,oi)=>{const u=O.kind==='kies'?'t':'m³';
- const lds=O.loads.map((L,li)=>{const v=L.vid?vById(L.vid):null;const c=L.st==='done'?'#1f9d55':L.st==='open'?'#d93025':L.st==='plan'?'#7c4dff':'#d99a00';
-  return `<span class="ld" style="--c:${c}"><i></i>${li+1} · ${L.amt} ${u} · ${hm(L.soll)}${v?' · '+esc(v.name):''}${L.late?' · <span class="warn">+'+L.late+'′</span>':''}${L.st==='plan'?`<button data-un="${oi},${li}" aria-label="Zuweisung lösen">✕</button>`:''}</span>`}).join('');
+  if(v.state==='off'&&!v.block&&!G.ended){const opts=free.map(d=>`<option value="${esc(d.n)}" ${G.sel[v.id]===d.n?'selected':''}>${esc(d.n)}${d.sick?' (krank)':d.from>G.t?' (ab '+hm(d.from)+')':''}</option>`).join('');
+   act=`<select data-sel="${v.id}" aria-label="Fahrer für ${esc(v.name)}"><option value="">Fahrer …</option>${opts}</select><button class="mini go" data-on="${v.id}">Anmelden</button>`}
+  if(v.state==='free'&&!G.ended)act=`<button class="mini" data-offv="${v.id}">Abmelden</button>`;
+  if(v.state==='defect'&&!v.tRep)act=`<button class="mini go" data-rep="${v.id}">Werkstatt</button>`;
+  return `<tr data-vrow="${v.id}" class="${msel&&msel.v===v.id?'sel':''}${nos?' nos':''}" style="--c:${col}"><td class="fz"><b>${esc(v.name)}</b><small>${esc(v.plate)}${v.driver?' · '+esc(v.driver):''}</small></td><td><span class="st">${lab}</span><small>${det}</small>${act?`<div class="ac">${act}</div>`:''}</td></tr>`}).join('')}</tbody></table>`
+ +(free.length?`<p class="vfree">Fahrer ohne Fahrzeug: ${free.map(d=>esc(d.n)+(d.sick?' (krank)':d.from>G.t?' (ab '+hm(d.from)+')':'')).join(', ')}</p>`:'')}
+function olist(){const loads=G.orders.flatMap(O=>O.loads);$('#ocnt').textContent=loads.filter(L=>L.st==='done').length+' von '+loads.length+' Fuhren geliefert';
+ $('#olist').innerHTML=G.orders.map((O,oi)=>{const u=O.kind==='kies'?'t':'m³',late=O.loads.reduce((a,L)=>a+L.late,0);
+ const run=O.loads.some(L=>L.st==='run'||L.st==='plan')||G.veh.some(v=>v.job&&v.job.o===oi&&!['plan'].includes(v.state));
+ const pill=O.done?'<span class="pill ok">erledigt</span>':late>0?`<span class="pill late">+${late} min Verzug</span>`:run?'<span class="pill run">läuft</span>':O.start-G.t<=60?'<span class="pill soon">bald</span>':'<span class="pill">geplant</span>';
+ const lbar=O.loads.map((L,li)=>{const v=L.vid?vById(L.vid):null;const c=L.st==='done'?'#1f9d55':L.st==='plan'?'#7c4dff':L.st==='run'?'#d99a00':'';
+  return `<span class="${L.st==='open'?'open':''}" style="--c:${c}" title="Fuhre ${li+1}: ${L.amt} ${u}, Soll ${hm(L.soll)}${v?', '+esc(v.name):''}">${v?esc(v.name.replace(' ','')):hm(L.soll)}${L.st==='plan'?`<button data-un="${oi},${li}" aria-label="Zuweisung von Fuhre ${li+1} lösen">✕</button>`:''}</span>`}).join('');
  let nx='';
  if(!O.done&&!G.ended){
   if(O.pump&&!O.pumpVid){const ps=G.veh.filter(v=>v.type==='pump'&&v.state==='free');
-   nx+=`<div class="nx"><p><b>Pumpe fehlt.</b> Sie muss um ${hm(O.start-15)} aufgebaut stehen, also spätestens um ${hm(O.start-15-O.drive)} abfahren.</p><div class="chips">${ps.length?ps.map(v=>`<button class="vchip" data-as="${oi},${v.id}">${esc(v.name)} schicken</button>`).join(''):'<span class="prog">Keine Pumpe frei und angemeldet.</span>'}</div></div>`}
-  else if(O.pump&&O.pumpVid){const pv=vById(O.pumpVid);nx+=`<p class="prog" style="margin:4px 0">Pumpe: ${esc(pv.name)} · ${ST[pv.state][0]}${pv.state==='plan'?` <button class="mini" data-unp="${oi}">lösen</button>`:''}</p>`}
+   nx+=`<div class="nx2"><span class="warn">Pumpe fehlt</span><span>aufgebaut bis ${hm(O.start-15)}, Abfahrt spätestens ${hm(O.start-15-O.drive)}</span>${ps.map(v=>`<button class="vchip" data-as="${oi},${v.id}">${esc(v.name)} schicken</button>`).join('')||'<span class="prog">keine Pumpe frei</span>'}</div>`}
+  else if(O.pump&&O.pumpVid){const pv=vById(O.pumpVid);nx+=`<div class="nx2"><span>Pumpe: <b>${esc(pv.name)}</b> · ${ST[pv.state][0]}</span>${pv.state==='plan'?`<button class="mini" data-unp="${oi}">lösen</button>`:''}</div>`}
   const li=O.loads.findIndex(L=>L.st==='open');
-  if(li>=0){const L=O.loads[li];const ab=Math.max(G.t,L.soll-O.drive-ldDur(O,L));const vs=G.veh.filter(v=>vType(O).includes(v.type)&&v.state==='free');
-   nx+=`<div class="nx"><p>Nächste Fuhre <b>${li+1}</b> · ${L.amt} ${u} · Soll an Baustelle <b>${hm(L.soll)}</b> · Beladen ab <b>${hm(ab)}</b>${ab<=G.t&&L.soll-O.drive-ldDur(O,L)<G.t?' <span class="warn">(schon knapp)</span>':''}</p>
-   <div class="chips">${G.offline?'<span class="warn">Kein Signal – Status der LKW unbekannt.</span>':vs.length?vs.map(v=>`<button class="vchip" data-as="${oi},${v.id}">${esc(v.name)}</button>`).join(''):`<span class="prog">Kein ${O.kind==='kies'?'Kipper':'Fahrmischer'} frei.</span>`}</div></div>`}}
- return `<article class="oc${O.done?' done':''}"><h3>${O.k} · ${esc(O.site)}${O.done?' ✓':''}</h3><div class="cu">${esc(O.cust)}${O.geo?' · '+(O.geo.street?esc(O.geo.street)+', ':'')+esc(O.geo.town):''}</div>
- <div class="tags"><span class="tag">${esc(O.sorte)}</span><span class="tag">${O.qty} ${u}</span><span class="tag">ab ${hm(O.start)}</span>${O.loads.length>1?`<span class="tag">Takt ${O.takt} min</span>`:''}<span class="tag">Fahrzeit ${O.drive} min</span>${O.pump?'<span class="tag pu">mit Pumpe</span>':''}</div>
- <div class="lds">${lds}</div>${nx}</article>`}).join('')}
-function funk(){$('#funk').innerHTML=G.log.map(l=>`<p class="${l.cls}"><time>${hm(l.t)}</time>${esc(l.text)}</p>`).join('');
- $('#legend').innerHTML=Object.entries(ST).filter(([k])=>k!=='load'&&k!=='coming').map(([k,[l,c]])=>`<span class="stl" style="--c:${c};font-weight:600">${l}</span>`).join('')}
+  if(li>=0){const L=O.loads[li];const raw=L.soll-O.drive-ldDur(O,L),ab=Math.max(G.t,raw);const vs=G.veh.filter(v=>vType(O).includes(v.type)&&v.state==='free');
+   nx+=`<div class="nx2"><span>Fuhre ${li+1} · ${L.amt} ${u} · Soll ${hm(L.soll)} · laden ab <b>${hm(ab)}</b>${raw<G.t?' <span class="warn">knapp</span>':''}</span>${G.offline?'<span class="warn">kein Signal</span>':vs.map(v=>`<button class="vchip" data-as="${oi},${v.id}">${esc(v.name)}</button>`).join('')||`<span class="prog">kein ${O.kind==='kies'?'Kipper':'Fahrmischer'} frei</span>`}</div>`}}
+ const place=O.geo?(O.geo.street?esc(O.geo.street)+', ':'')+esc(O.geo.town):'';
+ return `<article class="oc2${O.done?' done':''}"><div class="oh"><span class="ok">${O.k}</span><b>${esc(O.site)}</b>${pill}</div>
+ <div class="om">${O.no} · ${esc(O.cust)}${place?' · '+place:''}</div>
+ <div class="om">${esc(O.sorte)} · ${O.qty} ${u} · ab ${hm(O.start)}${O.loads.length>1?' · Takt '+O.takt+' min':''} · ${O.drive} min Fahrt${O.pump?' · mit Pumpe':''}</div>
+ <div class="lbar">${lbar}</div>${nx}</article>`}).join('')}
+function funk(){$('#lcnt').textContent=G.log.length+' Einträge';$('#funk').innerHTML=G.log.map(l=>`<p class="${l.cls}"><time>${hm(l.t)}</time><span>${esc(l.text)}</span></p>`).join('')}
+const GC={queue:['an der Anlage','#7fb7bd'],load:['laden','#0e9aa7'],out:['Hinfahrt','#d99a00'],wait:['warten','#e0794f'],unl:['entladen','#2563eb'],back:['Rückfahrt','#64748b'],pump:['Pumpe im Einsatz','#c42b1c'],rueck:['Rückbeton','#7f1d1d'],def:['Störung','#9b1c1c'],come:['Anfahrt','#94a3b8']};
+function vsegs(v){const S=(v.hist||[]).slice(),m=G.t;
+ if(v.state==='defect'){S.push({k:'def',s:v.dAt||m,e:Math.max(m,v.tRep||m)});return S}
+ if(v.state==='coming'){S.push({k:'come',s:v.tArr-30,e:v.tArr,f:1});return S}
+ if(!v.job)return S;const o=v.job.o,O=G.orders[o],dr=O.drive;
+ if(v.job.pump){const last=O.loads[O.loads.length-1],pe=Math.max(m,last.soll+unDur(O,last));
+  if(v.state==='plan'){S.push({k:'out',s:v.tDep,e:v.tDep+dr,o,f:1},{k:'pump',s:v.tDep+dr,e:pe,o,f:1})}
+  else if(v.state==='out'){S.push({k:'out',s:v.t0,e:v.t1,o},{k:'pump',s:v.t1,e:pe,o,f:1})}
+  else if(v.state==='site'){S.push({k:'pump',s:v.arr,e:m,o},{k:'pump',s:m,e:pe,o,f:1})}
+  else if(v.state==='back')S.push({k:'back',s:v.t0,e:v.t1,o});
+  return S}
+ const L=O.loads[v.job.l],ld=ldDur(O,L),ud=unDur(O,L);let t;
+ const tail=t0=>{const a=Math.max(t0+dr,L.soll);S.push({k:'out',s:t0,e:t0+dr,o,f:1},{k:'unl',s:a,e:a+ud,o,f:1},{k:'back',s:a+ud,e:a+ud+dr,o,f:1})};
+ if(v.state==='plan'){S.push({k:'load',s:v.tLoad,e:v.tLoad+ld,o,f:1});tail(v.tLoad+ld)}
+ else if(v.state==='queue'){S.push({k:'queue',s:v.q,e:m,o});t=Math.max(m,G.plantUntil);S.push({k:'load',s:t,e:t+ld,o,f:1});tail(t+ld)}
+ else if(v.state==='load'){S.push({k:'load',s:v.ls,e:v.t1,o});tail(v.t1)}
+ else if(v.state==='out'){S.push({k:'out',s:v.t0,e:v.t1,o});const a=Math.max(v.t1,L.soll);S.push({k:'unl',s:a,e:a+ud,o,f:1},{k:'back',s:a+ud,e:a+ud+dr,o,f:1})}
+ else if(v.state==='site'){S.push({k:'wait',s:v.arr,e:m,o});const a=Math.max(m,L.soll);S.push({k:'unl',s:a,e:a+ud,o,f:1},{k:'back',s:a+ud,e:a+ud+dr,o,f:1})}
+ else if(v.state==='unl'){S.push({k:'unl',s:v.us,e:v.t1,o},{k:'back',s:v.t1,e:v.t1+dr,o,f:1})}
+ else if(v.state==='back')S.push({k:'back',s:v.t0,e:v.t1,o});
+ return S}
+function gantt(){const el=$('#gantt');if(!el)return;const t=G.t,a=Math.max(G.D.start||360,Math.min(t-90,END-360)),b=a+360,W=b-a,pc=x=>((x-a)/W*100).toFixed(2)+'%';
+ let ax='',ov='';for(let h=Math.ceil(a/60);h*60<=b;h++){ax+=`<i style="left:${pc(h*60)}">${String(h).padStart(2,'0')}:00</i>`;ov+=`<i style="left:${pc(h*60)}"></i>`}
+ const rows=G.veh.map(v=>{const nos=G.offline&&v.state!=='off',col=nos?'#8a8f96':ST[v.state][1];
+  const seg=vsegs(v).filter(x=>x.e>a&&x.s<b).map(x=>{const l=Math.max(a,x.s),r=Math.min(b,x.e),w=(r-l)/W*100,g=GC[x.k];
+   return `<span class="${x.f?'f':''}" style="left:${pc(l)};width:${w.toFixed(2)}%;--c:${g[1]}" title="${g[0]} ${hm(x.s)}–${hm(x.e)}${x.o!=null?' · Auftrag '+G.orders[x.o].k:''}${x.f?' (geplant)':''}">${w>3.2&&x.o!=null?G.orders[x.o].k:''}</span>`}).join('');
+  return `<div class="gr${msel&&msel.v===v.id?' sel':''}" data-vrow="${v.id}"><div class="gl" style="--c:${col}">${esc(v.name.replace('Kipper ','Kipper').replace('Fremd ','Fremd'))}</div><div class="gt">${seg}</div></div>`}).join('');
+ ov+=`<b style="left:${pc(t)}"></b>`;
+ el.innerHTML=`<div class="gw"><div class="gax">${ax}</div>${rows}<div class="gov">${ov}</div></div>`;
+ const lg=$('#glg');if(!lg.innerHTML)lg.innerHTML=['load','out','wait','unl','back','pump','def'].map(k=>`<span style="--c:${GC[k][1]}">${GC[k][0]}</span>`).join('')+'<span style="--c:#999;opacity:.5">hell = geplant</span>'}
 
 /* ---------- Karte: vereinfacht nach dem Kreis Soest ---------- */
 const MW=2400,MH=1640,Y0=-70;
@@ -699,7 +797,7 @@ function applyGeo(){if(!MAP)return;G.orders.forEach((O,i)=>{if(!O.geo||!MAP.R[i]
 function fetchRoutes(){if(!lonline||!G||!MAP||!MAP.geo||LKEY===MAP.key)return;const key=LKEY=MAP.key;
  MAP.R.forEach((r,i)=>{if(r.osrm)return;const end=r.ex?r.ex[r.ex.length-1]:[r.x,r.y];osrm([WK.x,WK.y],end).then(o=>{if(!MAP||MAP.key!==key)return;const last=o.pts[o.pts.length-1];MAP.R[i]=Object.assign({},r,o,{x:last[0],y:last[1]});LRK='';scene()}).catch(()=>{})});
  if(!MAP.come.osrm)osrm(NODES.AW,[WK.x,WK.y]).then(o=>{if(MAP&&MAP.key===key)MAP.come=o}).catch(()=>{})}
-function mpanel(vs,P){const pn=$('#mpanel');if(!msel){pn.hidden=true;mpS='';return}let t='',b='',c='#888';const nos=G.offline;
+function mpanel(vs,P){const pn=$('#mpanel');const sk=JSON.stringify(msel);if(mpanel._k!==sk){mpanel._k=sk;sig='';setTimeout(()=>{if(G){panels();gantt()}},0)}if(!msel){pn.hidden=true;mpS='';return}let t='',b='',c='#888';const nos=G.offline;
  if(msel.v){const v=vs.find(x=>x.id===msel.v)||G.veh.find(x=>x.id===msel.v);if(!v){msel=null;pn.hidden=true;return}
   const O=v.job?G.orders[v.job.o]:null,live=G.veh.find(x=>x.id===v.id);c=nos&&v.state!=='off'?'#8a8f96':ST[v.state][1];t=v.name;
   b=`<p><span>${esc(v.plate)} · ${TYPES[v.type]}</span></p><p><b style="color:${c}">● ${nos&&v.state!=='off'?'kein Signal':ST[v.state][0]}</b></p>`;
@@ -757,7 +855,7 @@ function handbuch(){dlg(`<h2>Handbuch</h2>
 <h3>So läuft ein Tag</h3><ol><li><b>Anmelden:</b> Jedem LKW einen Fahrer zuordnen und anmelden. Vorher ist er rot.</li><li><b>Einplanen:</b> Beim Auftrag auf einen grünen LKW klicken. Er wird für die nächste offene Fuhre eingeplant.</li><li><b>Zeit laufen lassen:</b> Der LKW wartet bis „Beladen ab", lädt an der Mischanlage, fährt los, entlädt und kommt zurück.</li><li><b>Feierabend:</b> Wenn alles geliefert ist und alle LKW zurück sind.</li></ol>
 <h3>Farben in der Fahrzeugleiste</h3><div class="legend">${Object.entries(ST).map(([k,[l,c]])=>`<span class="stl" style="--c:${c};font-weight:600">${l}</span>`).join('')}<span class="stl" style="--c:#8a8f96;font-weight:600">kein Signal (Telematik getrennt)</span></div>
 <p>In echten Dispo-Programmen können die Farben anders belegt sein. Maßgeblich ist immer die Legende eures Programms.</p>
-<h3>Ortungskarte</h3><p>Die Karte kommt live von OpenStreetMap und zeigt den Kreis Soest. Die Baustellen liegen an echten Wohnstraßen, in Gewerbegebieten oder auf Bauflächen aus OpenStreetMap: Hallen und Gewerbe im Gewerbegebiet, Häuser in Wohnstraßen. Das Werk steht in einem Gewerbegebiet bei Soest. Der Routenplaner OSRM berechnet jede Fahrt über die echten Straßen, und die Fahrzeuge fahren genau diese Strecken. Jedes Fahrzeug erscheint in seiner Statusfarbe: Kreis = Fahrmischer, Quadrat = Kipper, Raute = Pumpe, gestrichelt = Fremdfahrzeug. Der Pfeil zeigt die Fahrtrichtung. Ein Klick auf ein Fahrzeug, eine Baustelle oder das Werk öffnet das Infofenster, bei Fahrmischern mit dem Alter des Betons. „Folgen“ hält ein Fahrzeug in der Mitte. Fällt die Telematik aus, bleiben alle Marker grau an der letzten Position stehen. Die Karte braucht Internet und läuft auf quvisan.github.io/dispo-meister.</p><h3>Beladen ab: rückwärts rechnen</h3><p>Sollzeit an der Baustelle − Fahrzeit − Ladezeit. Ein Fahrmischer mit 8 m³ lädt 6 Minuten und entlädt 10 Minuten. Die Mischanlage kann immer nur einen LKW gleichzeitig beladen. Stehen zwei an, wartet einer.</p>
+<h3>Der Leitstand</h3><p>Links stehen die <b>Fahrzeuge</b> mit Status und Einsatz, in der Mitte die <b>Ortung</b>. Darunter zeigt die <b>Plantafel</b> für jedes Fahrzeug, was es wann macht: laden, Hinfahrt, warten, entladen, Rückfahrt. Kräftige Balken sind schon passiert, helle sind geplant, die rote Linie ist jetzt. Rechts stehen die <b>Aufträge</b> mit allen Fuhren und darunter die <b>Meldungen</b>. Unten in der Statuszeile siehst du Mischanlage, Zementsilo, Telematik und das Ergebnis des Tages. Ein Klick auf eine Fahrzeugzeile zeigt das Fahrzeug auf der Karte.</p><h3>Ortungskarte</h3><p>Die Karte kommt live von OpenStreetMap und zeigt den Kreis Soest. Die Baustellen liegen an echten Wohnstraßen, in Gewerbegebieten oder auf Bauflächen aus OpenStreetMap: Hallen und Gewerbe im Gewerbegebiet, Häuser in Wohnstraßen. Das Werk steht in einem Gewerbegebiet bei Soest. Der Routenplaner OSRM berechnet jede Fahrt über die echten Straßen, und die Fahrzeuge fahren genau diese Strecken. Jedes Fahrzeug erscheint in seiner Statusfarbe: Kreis = Fahrmischer, Quadrat = Kipper, Raute = Pumpe, gestrichelt = Fremdfahrzeug. Der Pfeil zeigt die Fahrtrichtung. Ein Klick auf ein Fahrzeug, eine Baustelle oder das Werk öffnet das Infofenster, bei Fahrmischern mit dem Alter des Betons. „Folgen“ hält ein Fahrzeug in der Mitte. Fällt die Telematik aus, bleiben alle Marker grau an der letzten Position stehen. Die Karte braucht Internet und läuft auf quvisan.github.io/dispo-meister.</p><h3>Beladen ab: rückwärts rechnen</h3><p>Sollzeit an der Baustelle − Fahrzeit − Ladezeit. Ein Fahrmischer mit 8 m³ lädt 6 Minuten und entlädt 10 Minuten. Die Mischanlage kann immer nur einen LKW gleichzeitig beladen. Stehen zwei an, wartet einer.</p>
 <h3>Takt und Umlauf</h3><p>Der Takt ist der Abstand zwischen zwei Fuhren an der Baustelle. Ein Umlauf dauert Laden + Hinfahrt + Entladen + Rückfahrt. Du brauchst mindestens Umlauf ÷ Takt Fahrzeuge.</p>
 <h3>90-Minuten-Regel</h3><p>Beton muss in der Regel spätestens 90 Minuten nach dem Beladen entladen sein (Faustregel nach DIN 1045-3). Wartet ein Fahrmischer zu lange an der Baustelle, wird die Fuhre zu Rückbeton. Das kostet 350 € und die Fuhre muss neu geliefert werden. Fahrmischer deshalb nicht zu früh losschicken.</p>
 <h3>Pumpe</h3><p>Bei Aufträgen „mit Pumpe" muss die Autobetonpumpe vor dem ersten Fahrmischer an der Baustelle sein und 15 Minuten aufbauen. Ohne Pumpe kann niemand entladen.</p>
@@ -783,6 +881,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.qnext!=null){quizState.i++;quizState.a=null;return renderAll()}
  if(d.qend!=null){quizState=null;return renderAll()}
 });
+document.addEventListener('click',e=>{const r=e.target.closest('[data-vrow]');if(!r||!G||e.target.closest('button,select,a'))return;mapFocus(r.dataset.vrow);sig='';panels();gantt()});
 document.addEventListener('change',e=>{const s=e.target.closest('select[data-sel]');if(s&&G){G.sel[s.dataset.sel]=s.value}});
 $('#tele').onclick=()=>G&&reconnect();$('#silobtn').onclick=()=>G&&siloOrder();$('#rent').onclick=()=>G&&rent();
 $('#endbtn').onclick=()=>G&&canEnd()&&endDay(false);
