@@ -342,6 +342,15 @@ const hm=m=>{m=Math.max(0,Math.round(m));return String(Math.floor(m/60)%24).padS
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=n=>Math.round(n).toLocaleString('de-DE')+' €';
 const RATE=2, END=1080, AGE=90, CEM=0.3, SILO=60;
+const WXD={1:['sonnig',14],2:['Regen',9],3:['sonnig',18],4:['heiß',31],5:['Regen',7],6:['Frost',-3]};
+const ageMax=()=>G&&G.wx&&G.wx.k==='heiß'?70:AGE;
+const cemOf=o=>o.kind==='kies'?'':(/XA/.test(o.sorte)||o.qty>=40?'III':'I');
+const CEMN={I:'CEM I 42,5 R',III:'CEM III/A 42,5 N'};
+const usesA=oi=>{const r=MAP&&MAP.R[oi];return r&&r.via?/A ?4/.test(r.via):G.orders[oi].drive>=22};
+function drv(O,oi,m,plan){let f=1;if((m>=390&&m<=510)||(m>=960&&m<=1050))f+=.2;if(G.wx&&G.wx.k==='Regen')f+=.1;let d=Math.round(O.drive*f);if(G.stau&&m<G.stau.until&&usesA(oi)&&(!plan||m>=G.stau.at))d+=G.stau.add;return d}
+function ldStart(O,oi,L){let dep=L.soll-O.drive;for(let i=0;i<2;i++)dep=L.soll-drv(O,oi,dep,1);return Math.round(dep-ldDur(O,L))}
+const trafficTxt=()=>{const m=G.t;const st=G.stau&&m<G.stau.until?'Stau '+G.stau.road+' (+'+G.stau.add+' min) bis '+hm(G.stau.until):'';const rush=(m>=390&&m<=510)||(m>=960&&m<=1050);return [st,rush?'Berufsverkehr (+20 %)':'',G.wx&&G.wx.k==='Regen'?'Regen (+10 %)':''].filter(Boolean).join(' · ')||'frei'};
+function kz(c,d){G.kz[c]=(G.kz[c]||0)+d}
 
 /* ---------- Stammdaten ---------- */
 const TYPES={fm:'Fahrmischer 8 m³',kip:'Kipper 25 t',pump:'Autobetonpumpe 36 m',rent:'Fremd-Fahrmischer 8 m³'};
@@ -373,7 +382,7 @@ const DAYS=[
   orders:[C('Straßenbau Röder','Frostschutzschicht','kies','Kies 0/32',75,450,30,20),C('Bau Hartmann','Decke Mehrfamilienhaus','beton','C30/37 XC1 F3',24,510,20,25,1),C('GaLa Fink','Pflasterbett','kies','Splitt 2/5',25,600,0,15),C('Neubau Özdemir','Bodenplatte','beton','C25/30 XC2 F3',24,660,15,20)],
   events:[{t:362,type:'note',text:'Laborant: „Im Zementsilo sind nur noch 14 t. Für heute reicht das nicht."'}]},
  {id:5,title:'Störungen',sub:'Fahrer krank, Hydraulikschaden, Funkloch',start:360,fleet:['FM1','FM2','FM3','FM4','K1','P1'],drivers:[['Kemal',360],['Jana',360,1],['Piotr',360],['Lea',360],['Svenja',360],['Mirko',360]],silo:55,
-  orders:[C('Wohnbau Kaiser','Bodenplatte Haus 4','beton','C25/30 XC2 F3',40,420,20,20),C('Kiesgrube Nord','Wegebau','kies','Kies 0/45',50,480,40,25),C('Sporthalle Ost','Tribünenwände','beton','C30/37 XC4 F4',24,540,15,25,1),C('Kita Sonnenschein','Fundamentplatte','beton','C25/30 XC2 F3',16,720,20,15)],
+  orders:[C('Wohnbau Kaiser','Bodenplatte Haus 4','beton','C25/30 XC2 F3',40,420,20,20),C('Kiesgrube Nord','Wegebau','kies','Kies 0/45',50,480,70,25),C('Sporthalle Ost','Tribünenwände','beton','C30/37 XC4 F4',24,540,15,25,1),C('Kita Sonnenschein','Fundamentplatte','beton','C25/30 XC2 F3',16,720,20,15)],
   events:[{t:550,type:'defect',v:'FM2',why:'Hydraulikschaden an der Trommel'},{t:600,type:'offline'},{t:660,type:'shift',o:3,by:30,text:'Kita Sonnenschein ruft an: „Die Bewehrung ist noch nicht abgenommen. Bitte alles 30 Minuten später."'}]},
  {id:6,title:'Großbaustelle',sub:'96 m³ Bodenplatte im 10-Minuten-Takt',start:360,fleet:['FM1','FM2','FM3','FM4','P1'],drivers:[['Kemal',360],['Jana',360],['Piotr',360],['Lea',360],['Mirko',360]],silo:60,
   orders:[C('Logistik Weber','Bodenplatte Halle 2','beton','C30/37 XC4 F4',96,450,10,15,1),C('Familie Arslan','Terrasse','beton','C25/30 XF1 F3',6,840,0,20)],
@@ -428,20 +437,26 @@ function genFree(){const r=rng(Date.now()%1e9),pick=a=>a[Math.floor(r()*a.length
   if(kies)orders.push(C(pick(cust),pick(['Wegebau','Drainage','Frostschutz']),'kies',pick(['Kies 0/32','Kies 8/16','Sand 0/2']),25*(1+Math.floor(r()*3)),t,35,10+Math.floor(r()*25)));
   else orders.push(C(pick(cust),pick(site),'beton',pick(sort),4*(2+Math.floor(r()*9)),t,15+5*Math.floor(r()*3),12+Math.floor(r()*22),r()<.35));
   t=Math.min(840,t+50+Math.floor(r()*70))}
- const ev=[];if(r()<.6)ev.push({t:480+Math.floor(r()*180),type:'defect',v:'FM'+(1+Math.floor(r()*3)),why:pick(['Reifenschaden','Hydraulikschaden an der Trommel','Bremsdruck zu niedrig'])});
+ const ev=[];const W=[['sonnig',16],['sonnig',22],['Regen',8],['heiß',30],['Frost',-2]][Math.floor(r()*5)];
+ for(let i=0;i<1+Math.floor(r()*2);i++)ev.push({t:480+Math.floor(r()*240),type:'call',k:pick(['more','takt','early','more']),o:Math.floor(r()*5)});
+ if(r()<.6)ev.push({t:450+Math.floor(r()*300),type:'stau',road:'A 44',add:10+Math.floor(r()*15),dur:30+Math.floor(r()*40)});
+ if(r()<.6)ev.push({t:480+Math.floor(r()*180),type:'defect',v:'FM'+(1+Math.floor(r()*3)),why:pick(['Reifenschaden','Hydraulikschaden an der Trommel','Bremsdruck zu niedrig'])});
  if(r()<.5)ev.push({t:540+Math.floor(r()*120),type:'offline'});
  const fleet=['FM1','FM2','FM3','FM4','K1','P1'];const names=['Kemal','Jana','Piotr','Lea','Svenja','Mirko'];
- return {id:7,title:'Freies Spiel',sub:'Zufällige Aufträge',start:360,free:true,fleet,drivers:fleet.map((f,i)=>[names[i],360]),silo:25+Math.floor(r()*30),orders,events:ev}}
+ return {id:7,title:'Freies Spiel',sub:'Zufällige Aufträge',start:360,free:true,wx:{k:W[0],temp:W[1]},fleet,drivers:fleet.map((f,i)=>[names[i],360]),silo:25+Math.floor(r()*30),orders,events:ev}}
 function startDay(id){MAP=null;msel=null;mfollow=false;const D=id===7?genFree():DAYS.find(d=>d.id===id);if(!D)return;
+ const wx=id===7?D.wx:{k:WXD[id][0],temp:WXD[id][1]},ev=D.events.slice();
+ if(wx.k==='Frost')ev.push({t:D.start+3,type:'shift',o:0,by:45,text:'Frost: Der Bauleiter von '+D.orders[0].cust+' meldet: „Bei Frost fangen wir erst an, wenn es über 0 °C hat. Bitte 45 Minuten später.“'});
+ ({3:[{t:600,type:'call',k:'more',o:1}],4:[{t:520,type:'call',k:'takt',o:3},{t:560,type:'stau',road:'A 44',add:15,dur:50}],5:[{t:470,type:'stau',road:'A 44',add:20,dur:45},{t:640,type:'call',k:'more',o:0}],6:[{t:780,type:'call',k:'early',o:1}]}[id]||[]).forEach(e=>ev.push(e));
  const veh=D.fleet.map(k=>({id:k,...BASE[k]})).concat(boughtList());
  const drivers=D.drivers.map(([n,from,sick])=>({n,from,sick:!!sick,v:null}));
  veh.filter(v=>v.id.startsWith('X')).forEach((v,i)=>drivers.push({n:'Aushilfe '+(i+1),from:360,sick:false,v:null}));
- G={day:id,D:{title:D.title,sub:D.sub,hints:!!D.hints,events:D.events,block:D.block||{}},t:D.start,speed:0,silo:D.silo,siloAt:0,plantUntil:0,yardUntil:0,
-  veh:veh.map(v=>Object.assign(v,{state:'off',driver:null,job:null,block:(D.block||{})[v.id]||''})),drivers,
-  orders:D.orders.map((o,i)=>({...o,k:'ABCDEFGH'[i],no:'AU '+(24100+id*10+i),done:false,pumpVid:null,pumpReady:0,siteUntil:0,
+ G={day:id,D:{title:D.title,sub:D.sub,hints:!!D.hints,events:ev,block:D.block||{},start:D.start},wx,kz:{},stau:null,t:D.start,speed:0,silo:D.silo,siloAt:0,silo3:D.silo3||40,silo3At:0,plantUntil:0,yardUntil:0,
+  veh:veh.map(v=>Object.assign(v,{state:'off',driver:null,job:null,block:(D.block||{})[v.id]||'',drv:0,idle:0,hist:[]})),drivers,
+  orders:D.orders.map((o,i)=>({...o,cem:cemOf(o),k:'ABCDEFGH'[i],no:'AU '+(24100+id*10+i),done:false,pumpVid:null,pumpReady:0,siteUntil:0,
    loads:split(o).map((a,j)=>({amt:a,soll:o.start+j*o.takt,st:'open',vid:null,late:0}))})),
   fired:[],log:[],ls:[],lsNo:4711+Math.floor(Math.random()*400),rev:0,cost:0,late:0,rueck:0,offline:false,offAt:0,snap:null,recon:0,rented:0,ended:false,sel:{},frac:0};
- log('Schichtbeginn. Alle Fahrzeuge sind noch nicht angemeldet und stehen deshalb rot in der Leiste.','');
+ log('Schichtbeginn. Wetter: '+wx.k+', '+wx.temp+' °C.'+(wx.k==='heiß'?' Bei Hitze steift Beton schneller an: Heute gilt im Spiel 70 statt 90 Minuten.':wx.k==='Regen'?' Auf nassen Straßen fahren die LKW etwas langsamer.':'')+' Alle Fahrzeuge sind noch nicht angemeldet und stehen deshalb rot in der Leiste.','');
  sig='';show('leit');renderAll();beep(520,.1)}
 function split(o){const cap=o.kind==='kies'?25:8,a=[];let r=o.qty;while(r>0){a.push(Math.min(cap,r));r-=cap}return a}
 const ldDur=(O,L)=>O.kind==='kies'?5:Math.round(L.amt*.75);
@@ -462,18 +477,21 @@ function anmelden(id){const v=vById(id);if(!v||v.state!=='off')return;
 function abmelden(id){const v=vById(id);if(!v||v.state!=='free')return;const d=G.drivers.find(x=>x.n===v.driver);if(d)d.v=null;v.driver=null;v.state='off';log(v.name+' abgemeldet.','');renderAll()}
 function assign(oi,id){if(G.offline){log('Kein Fahrzeugstatus: Ohne Telematik kannst du nicht sicher einplanen.','w');return renderAll()}
  const O=G.orders[oi],v=vById(id);if(!O||!v||v.state!=='free')return;
- if(v.type==='pump'){if(!O.pump||O.pumpVid)return;v.state='plan';v.job={o:oi,pump:1};v.tDep=Math.max(G.t,O.start-15-O.drive);O.pumpVid=v.id;
+ if(v.type==='pump'){if(!O.pump||O.pumpVid)return;v.state='plan';v.job={o:oi,pump:1};v.tDep=Math.max(G.t,O.start-15-drv(O,oi,O.start-15-O.drive,1));O.pumpVid=v.id;
   log(v.name+' für '+O.cust+' eingeplant, Abfahrt '+hm(v.tDep)+'.','');return renderAll()}
  if(!vType(O).includes(v.type))return;
  const li=O.loads.findIndex(l=>l.st==='open');if(li<0)return;const L=O.loads[li];
  if(O.pump&&!O.pumpVid)log('Achtung: Für '+O.cust+' ist noch keine Pumpe eingeplant. Ohne Pumpe kann der Fahrmischer nicht entladen.','w');
- v.state='plan';v.job={o:oi,l:li};v.tLoad=Math.max(G.t,L.soll-O.drive-ldDur(O,L));L.st='plan';L.vid=v.id;
+ v.state='plan';v.job={o:oi,l:li};v.tLoad=Math.max(G.t,ldStart(O,oi,L));L.st='plan';L.vid=v.id;
+ if((v.drv||0)+2*O.drive>270&&v.driver)log('Lenkzeit: '+v.driver+' ist schon '+hm(v.drv||0)+' h gefahren. Nach dieser Tour sind 45 Minuten Pause fällig.','w');
  log(v.name+' → '+O.cust+', Fuhre '+(li+1)+'. Beladen ab '+hm(v.tLoad)+'.','');beep(700,.06);renderAll()}
 function unassign(oi,li){const O=G.orders[oi],L=O.loads[li];if(L.st!=='plan')return;const v=vById(L.vid);
  if(v&&v.state==='plan'){v.state='free';v.job=null}L.st='open';L.vid=null;renderAll()}
 function unpump(oi){const O=G.orders[oi],v=vById(O.pumpVid);if(v&&v.state==='plan'){v.state='free';v.job=null;O.pumpVid=null;renderAll()}}
 function werkstatt(id){const v=vById(id);if(!v||v.state!=='defect'||v.tRep)return;v.tRep=G.t+45;G.cost+=250;log('Werkstatt für '+v.name+' gerufen (250 €). Fertig gegen '+hm(v.tRep)+'.','');renderAll()}
-function siloOrder(){if(G.siloAt)return;G.siloAt=G.t+45;G.cost+=1400;log('Silozug mit 25 t Zement bestellt (1.400 €). Ankunft gegen '+hm(G.siloAt)+'.','ok');renderAll()}
+function siloOrder(t){if(!t){G.speed=0;dlg(`<h2>Silozug bestellen</h2><p>Ein Silozug bringt 25 t Zement, kostet 1.400 € und ist nach 45 Minuten da.</p><div class="kv"><span>${CEMN.I}</span><b>${G.silo.toFixed(1)} t${G.siloAt?' · kommt '+hm(G.siloAt):''}</b><span>${CEMN.III}</span><b>${G.silo3.toFixed(1)} t${G.silo3At?' · kommt '+hm(G.silo3At):''}</b></div><p class="prog">CEM III (Hochofenzement) entwickelt weniger Wärme und widersteht chemischem Angriff besser. Er kommt deshalb in massige Bauteile und Beton für XA. Für alles andere nimmt das Werk CEM I.</p><div class="acts"><button class="pri" id="s1" ${G.siloAt?'disabled':''}>CEM I bestellen</button><button class="pri" id="s3" ${G.silo3At?'disabled':''}>CEM III bestellen</button><button class="sec" id="s0">Abbrechen</button></div>`);
+  $('#s1').onclick=()=>{closeD();siloOrder('I')};$('#s3').onclick=()=>{closeD();siloOrder('III')};$('#s0').onclick=closeD;return}
+ if(t==='I'){if(G.siloAt)return;G.siloAt=G.t+45}else{if(G.silo3At)return;G.silo3At=G.t+45}G.cost+=1400;log('Silozug mit 25 t '+CEMN[t]+' bestellt (1.400 €). Ankunft gegen '+hm(G.t+45)+'.','ok');renderAll()}
 function rent(){if(G.rented>=3)return;G.rented++;G.cost+=120;const v={id:'R'+G.rented,name:'Fremd '+G.rented,plate:'Subunternehmer',type:'rent',cap:8,hu:'',state:'coming',tArr:G.t+30,driver:'Fremdfahrer',job:null,block:''};
  G.veh.push(v);log('Fremd-Fahrmischer angefordert (120 € Anfahrt, danach 96 €/h). Da gegen '+hm(v.tArr)+'.','');renderAll()}
 function reconnect(){if(!G.offline||G.recon)return;G.recon=G.t+2;log('Schnittstelle wird neu verbunden …','');renderAll()}
@@ -485,60 +503,96 @@ function fire(e){
  if(e.type==='note'){log(e.text,'');beep(600,.1)}
  if(e.type==='defect'){const v=vById(e.v);if(!v)return;v.why=e.why;if(['free','plan','off'].includes(v.state))applyDefect(v);else{v.pend=1;log('Funk von '+v.name+': „Die Trommel macht Geräusche, ich komme erst noch zurück."','w')}}
  if(e.type==='offline'){G.offline=true;G.offAt=G.t;G.snap=JSON.parse(JSON.stringify(G.veh));log('Seit '+hm(G.t)+' kommen keine Statusmeldungen mehr von den Fahrzeugen. Alle stehen auf „kein Signal".','w');alarm();G.speed=0}
- if(e.type==='shift'){const O=G.orders[e.o];if(!O)return;O.start+=e.by;O.loads.forEach(L=>{if(L.st==='open'||L.st==='plan')L.soll+=e.by;if(L.st==='plan'){const v=vById(L.vid);if(v&&v.state==='plan')v.tLoad=Math.max(G.t,L.soll-O.drive-ldDur(O,L))}});
+ if(e.type==='shift'){const O=G.orders[e.o];if(!O)return;O.start+=e.by;O.loads.forEach(L=>{if(L.st==='open'||L.st==='plan')L.soll+=e.by;if(L.st==='plan'){const v=vById(L.vid);if(v&&v.state==='plan')v.tLoad=Math.max(G.t,ldStart(O,e.o,L))}});
   const pv=vById(O.pumpVid);if(pv&&pv.state==='plan')pv.tDep=Math.max(G.t,O.start-15-O.drive);log(e.text,'w');alarm();G.speed=0}
+ if(e.type==='stau'){G.stau={at:G.t,until:G.t+e.dur,add:e.add,road:e.road};log('Verkehrsfunk: Stau auf der '+e.road+', etwa +'+e.add+' Minuten bis ca. '+hm(G.stau.until)+'. Betroffen sind alle Fahrten über die Autobahn.','w');alarm()}
+ if(e.type==='call')call(e)
 }
 
+function retime(O,oi){O.loads.forEach(L=>{if(L.st==='plan'){const v=vById(L.vid);if(v&&v.state==='plan')v.tLoad=Math.max(G.t,ldStart(O,oi,L))}})}
+function call(e){const ok=(O)=>O&&!O.done;let oi=e.o%G.orders.length,O=G.orders[oi],k=e.k;
+ if(!ok(O)){oi=G.orders.findIndex(ok);O=G.orders[oi];if(!O)return}
+ const open=O.loads.filter(L=>L.st==='open'||L.st==='plan'),u=O.kind==='kies'?'t':'m³';
+ if(k==='takt'&&(open.length<2||O.takt<15))k='more';
+ if(k==='early'&&(O.loads.some(L=>L.st!=='open')||O.start-G.t<75))k='more';
+ let q='',yes=null;
+ if(k==='more'){const add=O.kind==='kies'?25:(O.qty>=24?8:4);q=`Können Sie heute noch <b>${add} ${u}</b> nachliefern? Direkt nach der letzten Fuhre, dieselbe Sorte.`;
+  yes=()=>{const last=O.loads[O.loads.length-1];O.loads.push({amt:add,soll:Math.max(G.t+30,last.soll+Math.max(O.takt||0,15)),st:'open',vid:null,late:0,extra:1});O.qty+=add;O.done=false;kz(O.cust,1);log(O.cust+': Nachbestellung über '+add+' '+u+' zugesagt.','ok')}}
+ if(k==='takt'){const nt=O.takt-5;q=`Wir kommen schneller voran als gedacht. Können Sie den Takt von <b>${O.takt} auf ${nt} Minuten</b> verkürzen?`;
+  yes=()=>{O.takt=nt;let prev=null;O.loads.forEach(L=>{if(L.st==='open'||L.st==='plan'){if(prev!=null)L.soll=Math.max(G.t+10,prev+nt)}prev=L.soll});retime(O,oi);kz(O.cust,1);log(O.cust+': Takt auf '+nt+' Minuten verkürzt. Prüfe, ob genug Fahrzeuge da sind!','w')}}
+ if(k==='early'){q=`Die Kolonne ist früher da. Können Sie <b>30 Minuten früher</b> anfangen, also um ${hm(O.start-30)}?`;
+  yes=()=>{O.start-=30;O.loads.forEach(L=>L.soll-=30);retime(O,oi);const pv=vById(O.pumpVid);if(pv&&pv.state==='plan')pv.tDep=Math.max(G.t,O.start-15-O.drive);kz(O.cust,1);log(O.cust+': Beginn auf '+hm(O.start)+' vorgezogen.','w')}}
+ G.speed=0;beep(990,.08);setTimeout(()=>beep(990,.08),180);
+ dlg(`<h2>Anruf: ${esc(O.cust)}</h2><p class="prog">${O.k} · ${esc(O.site)} · ${hm(G.t)} Uhr</p><p style="font-size:17px">„${q}“</p><p class="prog">Sagst du zu, musst du es auch schaffen: Verspätungen ärgern den Kunden mehr als eine ehrliche Absage. Lehnst du ab, ist er etwas enttäuscht.</p><div class="acts"><button class="pri" id="cy">Zusagen</button><button class="sec" id="cn">Ablehnen</button></div>`);
+ $('#cy').onclick=()=>{yes();closeD();sig='';renderAll()};$('#cn').onclick=()=>{kz(O.cust,-1);log(O.cust+': Anfrage abgelehnt.','');closeD();renderAll()}}
 /* ---------- Simulation ---------- */
 function step(){const m=++G.t;
  G.D.events.forEach((e,i)=>{if(e.t===m&&!G.fired.includes(i)){G.fired.push(i);fire(e)}});
  if(G.siloAt&&m>=G.siloAt){G.silo=Math.min(SILO,G.silo+25);G.siloAt=0;log('Silozug ist da: +25 t Zement.','ok');beep(820,.1)}
+ if(G.stau&&m>=G.stau.until){log('Verkehrsfunk: Der Stau auf der '+G.stau.road+' hat sich aufgelöst.','ok');G.stau=null}
+ if(G.silo3At&&m>=G.silo3At){G.silo3=Math.min(SILO,G.silo3+25);G.silo3At=0;log('Silozug ist da: +25 t CEM III.','ok');beep(820,.1)}
  if(G.recon&&m>=G.recon){G.offline=false;G.recon=0;G.snap=null;log('Telematik wieder verbunden. Die Fahrzeuge melden ihren Status.','ok');beep(820,.1)}
  for(const v of G.veh){
   if(v.state!=='off'&&v.state!=='coming')G.cost+=COST[v.type];
+  if(v.state==='out'||v.state==='back')v.drv=(v.drv||0)+1;if(v.state==='free')v.idle=(v.idle||0)+1;
+  if(v.state==='pause'&&m>=v.tP){v.state='free';log(v.name+': Pause von '+v.driver+' ist vorbei, wieder frei.','ok')}
+  if(v.state==='free'&&v.driver&&v.type!=='rent'){const d=G.drivers.find(x=>x.n===v.driver);if(d&&m>=d.from+600){d.v=null;log(v.name+' abgemeldet: '+v.driver+' hat 10 Stunden Arbeitszeit erreicht.','w');v.driver=null;v.state='off';continue}}
   const O=v.job?G.orders[v.job.o]:null;
   if(v.state==='coming'&&m>=v.tArr){v.state='free';log(v.name+' ist im Werk und meldet sich frei.','ok')}
   else if(v.state==='defect'&&v.tRep&&m>=v.tRep){v.state='free';v.tRep=0;log(v.name+' ist repariert und wieder frei.','ok')}
-  else if(v.state==='plan'&&v.job){if(v.job.pump){if(m>=v.tDep){v.state='out';v.t0=m;v.t1=m+O.drive}}else if(m>=v.tLoad){v.state='queue';v.q=m}}
-  else if(v.state==='load'&&m>=v.t1){H(v,'load',v.ls,m,v.job.o);v.state='out';v.t0=m;v.t1=m+O.drive}
+  else if(v.state==='plan'&&v.job){if(v.job.pump){if(m>=v.tDep){v.state='out';v.t0=m;v.t1=m+drv(O,v.job.o,m)}}else if(m>=v.tLoad){v.state='queue';v.q=m}}
+  else if(v.state==='load'&&m>=v.t1){H(v,'load',v.ls,m,v.job.o);v.state='out';v.t0=m;const dd=drv(O,v.job.o,m);v.t1=m+dd;O.loads[v.job.l].trf=G.stau&&m<G.stau.until&&usesA(v.job.o)?G.stau.add:0}
   else if(v.state==='out'&&m>=v.t1){H(v,'out',v.t0,m,v.job.o);v.state='site';v.arr=m;if(v.job.pump){O.pumpReady=m+15;log(v.name+' ist bei '+O.cust+' und baut auf (15 min).','')}}
   else if(v.state==='unl'&&m>=v.t1){H(v,'unl',v.us,m,v.job.o);const L=O.loads[v.job.l];L.st='done';G.rev+=L.amt*PRICE[O.kind];back(v,O,m)}
-  else if(v.state==='back'&&m>=v.t1){H(v,'back',v.t0,m,v.job&&v.job.o);v.state='free';v.job=null;if(v.pend)applyDefect(v)}
+  else if(v.state==='back'&&m>=v.t1){H(v,'back',v.t0,m,v.job&&v.job.o);v.state='free';v.job=null;if(v.pend)applyDefect(v);else if((v.drv||0)>=270&&v.type!=='rent'){v.state='pause';v.tP=m+45;v.drv=0;log(v.name+': '+v.driver+' hat 4,5 Stunden gelenkt und macht jetzt 45 Minuten Pause (Lenkzeitunterbrechung).','w')}}
  }
  const pick=types=>G.veh.filter(v=>v.state==='queue'&&types.includes(v.type)).sort((a,b)=>a.tLoad-b.tLoad||a.q-b.q)[0];
- if(G.plantUntil<=m){const v=pick(['fm','rent']);if(v){const O=G.orders[v.job.o],L=O.loads[v.job.l],need=L.amt*CEM;
-  if(G.silo+1e-9<need){if(G.siloWarn!==m-1)log('Mischanlage steht: zu wenig Zement im Silo ('+G.silo.toFixed(1)+' t). Silozug bestellen!','w');if(!G.siloWarn){alarm();G.speed=0}G.siloWarn=m}
-  else{G.siloWarn=0;G.silo-=need;H(v,'queue',v.q,m,v.job.o);v.ls=m;v.state='load';v.t1=m+ldDur(O,L);v.tL=v.t1;G.plantUntil=v.t1;L.st='run';lschein(v,O,L,m)}}}
- if(G.yardUntil<=m){const v=pick(['kip']);if(v){const O=G.orders[v.job.o],L=O.loads[v.job.l];H(v,'queue',v.q,m,v.job.o);v.ls=m;v.state='load';v.t1=m+ldDur(O,L);v.tL=v.t1;G.yardUntil=v.t1;L.st='run';lschein(v,O,L,m)}}
+ if(G.plantUntil<=m){const v=pick(['fm','rent']);if(v){const O=G.orders[v.job.o],L=O.loads[v.job.l],need=L.amt*CEM,c3=O.cem==='III',have=c3?G.silo3:G.silo;
+  if(have+1e-9<need){if(G.siloWarn!==m-1)log('Mischanlage steht: zu wenig '+CEMN[O.cem]+' im Silo ('+have.toFixed(1)+' t). Silozug bestellen!','w');if(!G.siloWarn){alarm();G.speed=0}G.siloWarn=m;G.siloStop=(G.siloStop||0)+1}
+  else{G.siloWarn=0;if(c3)G.silo3-=need;else G.silo-=need;L.q=m-v.q;L.ls=m;H(v,'queue',v.q,m,v.job.o);v.ls=m;v.state='load';v.t1=m+ldDur(O,L);v.tL=v.t1;G.plantUntil=v.t1;L.st='run';lschein(v,O,L,m)}}}
+ if(G.yardUntil<=m){const v=pick(['kip']);if(v){const O=G.orders[v.job.o],L=O.loads[v.job.l];H(v,'queue',v.q,m,v.job.o);v.ls=m;L.q=m-v.q;L.ls=m;v.state='load';let w=Math.round(L.amt*(.95+Math.random()*.17)*10)/10,ex=0;if(w>v.cap+.5){log('Waage: '+v.name+' wiegt '+w.toFixed(1).replace('.',',')+' t Ladung, erlaubt sind '+v.cap+' t. Überladen! Der Radlader nimmt ab, Nachwiegen kostet 4 Minuten.','w');w=Math.round((v.cap-.4)*10)/10;ex=4}L.w=w;v.t1=m+ldDur(O,L)+ex;v.tL=v.t1;G.yardUntil=v.t1;L.st='run';lschein(v,O,L,m)}}
  G.orders.forEach((O,oi)=>{if(O.done)return;
   const wait=G.veh.filter(v=>v.state==='site'&&v.job&&v.job.o===oi&&!v.job.pump).sort((a,b)=>a.arr-b.arr);
-  for(const v of wait){const L=O.loads[v.job.l];if(O.kind==='beton'&&m+unDur(O,L)-v.tL>AGE){
-    H(v,'rueck',v.arr,m,oi);G.rueck++;G.cost+=350;L.st='open';L.vid=null;log('Rückbeton! '+v.name+' bei '+O.cust+': Der Beton wäre beim Entladen älter als 90 Minuten. Fuhre muss neu geliefert werden (350 €).','w');alarm();back(v,O,m)}}
+  for(const v of wait){const L=O.loads[v.job.l];if(O.kind==='beton'&&m+unDur(O,L)-v.tL>ageMax()){
+    H(v,'rueck',v.arr,m,oi);kz(O.cust,-3);(G.rlog=G.rlog||[]).push({o:oi,v:v.name,early:v.arr<L.soll-5,pump:O.pump&&!(O.pumpReady&&m>=O.pumpReady)});G.rueck++;G.cost+=350;L.st='open';L.vid=null;log('Rückbeton! '+v.name+' bei '+O.cust+': Der Beton wäre beim Entladen älter als '+ageMax()+' Minuten. Fuhre muss neu geliefert werden (350 €).','w');alarm();back(v,O,m)}}
   const v=G.veh.filter(v=>v.state==='site'&&v.job&&v.job.o===oi&&!v.job.pump).sort((a,b)=>a.arr-b.arr)[0];
   if(v&&O.siteUntil<=m){const L=O.loads[v.job.l];const pumpOk=!O.pump||(O.pumpReady&&m>=O.pumpReady);
-   if(m>=L.soll&&pumpOk){H(v,'wait',v.arr,m,oi);v.us=m;v.state='unl';v.t1=m+unDur(O,L);O.siteUntil=v.t1;L.late=Math.max(0,m-L.soll);
-    if(L.late){G.late+=L.late;G.cost+=L.late*3;log(O.cust+' wartete '+L.late+' min auf Fuhre '+(v.job.l+1)+(O.pump&&!pumpOk?'':'')+'.','w')}}
+   if(m>=L.soll&&pumpOk){H(v,'wait',v.arr,m,oi);v.us=m;v.state='unl';v.t1=m+unDur(O,L);O.siteUntil=v.t1;L.late=Math.max(0,m-L.soll-5);
+    if(L.late){const why=[];if(O.pump&&O.pumpReady>L.soll)why.push('Pumpe erst um '+hm(O.pumpReady)+' aufgebaut');if(L.trf>0)why.push('Stau +'+L.trf+' min');if((L.q||0)>2)why.push((L.q)+' min an der Mischanlage gewartet');const ideal=L.soll-O.drive-ldDur(O,L);if(L.ls>ideal+2&&!((L.q||0)>2))why.push('erst um '+hm(L.ls)+' beladen statt '+hm(ideal));L.cause=why.join(', ')||'Takt zu eng für die Fahrzeuge';kz(O.cust,-Math.ceil(L.late/10));G.late+=L.late;G.cost+=L.late*3;log(O.cust+' wartete '+L.late+' min auf Fuhre '+(v.job.l+1)+(O.pump&&!pumpOk?'':'')+'.','w')}}
    else if(O.pump&&!pumpOk&&m>=L.soll&&!O.pwarn){O.pwarn=1;log(O.cust+': Fahrmischer steht da, aber die Pumpe ist noch nicht aufgebaut!','w');alarm()}}
-  if(O.loads.every(L=>L.st==='done')){O.done=true;if(O.pump)G.rev+=PRICE.pump;log('Auftrag '+O.k+' ('+O.cust+') ist komplett geliefert.','ok');beep(880,.12);beep(1100,.12);
+  if(O.loads.every(L=>L.st==='done')){O.done=true;if(!O.loads.some(L=>L.late))kz(O.cust,2);if(O.pump)G.rev+=PRICE.pump;log('Auftrag '+O.k+' ('+O.cust+') ist komplett geliefert.','ok');beep(880,.12);beep(1100,.12);
    const pv=vById(O.pumpVid);if(pv){if(pv.state==='site'){H(pv,'pump',pv.arr,m,oi);back(pv,O,m)}else if(pv.state==='plan'){pv.state='free';pv.job=null}}}
  });
  if(m>=END)endDay(true);
 }
 function H(v,k,s0,e,o){if(e>s0)(v.hist=v.hist||[]).push({k,s:s0,e,o})}
-function back(v,O,m){v.state='back';v.t0=m;v.t1=m+O.drive}
-function lschein(v,O,L,m){G.ls.push({no:G.lsNo++,t:m,v:v.name+' · '+v.plate,cust:O.cust,site:O.site,sorte:O.sorte,amt:L.amt+(O.kind==='kies'?' t':' m³'),li:O.loads.indexOf(L)+1})}
+function back(v,O,m){v.state='back';v.t0=m;v.t1=m+drv(O,v.job?v.job.o:0,m)}
+function lschein(v,O,L,m){G.ls.push({no:G.lsNo++,t:m,v:v.name+' · '+v.plate,cust:O.cust,site:O.site,sorte:O.sorte,amt:O.kind==='kies'?(L.w||L.amt).toFixed(1).replace('.',',')+' t (Waage)':L.amt+' m³',cem:O.cem?CEMN[O.cem]:'',li:O.loads.indexOf(L)+1})}
 
 /* ---------- Tagesende ---------- */
 function allDone(){return G.orders.every(O=>O.done)}
-function canEnd(){return allDone()&&G.veh.every(v=>['free','off','defect','coming'].includes(v.state))}
+function canEnd(){return allDone()&&G.veh.every(v=>['free','off','defect','coming','pause'].includes(v.state))}
 function endDay(forced){if(!G||G.ended)return;G.ended=true;G.speed=0;
  const loads=G.orders.flatMap(O=>O.loads),ok=loads.filter(L=>L.st==='done').length,all=loads.length;
  let st=0;if(ok===all){st=G.late<=10&&!G.rueck?3:G.late<=45&&G.rueck<=1?2:1}else if(ok/all>=.5)st=1;
  const profit=G.rev-G.cost,xp=40+st*30;P.money+=profit;P.xp+=xp;const k=String(G.day);
  if(G.day<7){P.best[k]=Math.max(P.best[k]||0,st);if(st>=1&&P.unlocked<G.day+1)P.unlocked=G.day+1}else{P.free++}
+ const rep=[],tips=new Set();
+ G.orders.forEach(O=>O.loads.forEach((L,i)=>{if(L.late){rep.push(`<li><b>${O.k} ${esc(O.cust)}, Fuhre ${i+1}:</b> ${L.late} min zu spät – ${esc(L.cause||'')}</li>`);
+  const c=L.cause||'';if(/Pumpe/.test(c))tips.add('Pumpe so schicken, dass sie 15 Minuten vor der ersten Fuhre aufgebaut steht.');if(/Stau|Verkehr/.test(c))tips.add('Nach einer Stau-Meldung die nächsten Fuhren früher laden lassen. Das Programm rechnet bekannte Staus in „laden ab“ ein.');if(/Mischanlage/.test(c))tips.add('Ladezeiten entzerren: Die Anlage lädt nur einen Fahrmischer gleichzeitig.');if(/beladen statt|Takt zu eng/.test(c))tips.add('Für enge Takte mehr Fahrzeuge einplanen oder rechtzeitig einen Fremd-Fahrmischer holen. Faustregel: Fahrzeuge = Umlauf ÷ Takt.')}
+  if(L.st!=='done')rep.push(`<li><b>${O.k} ${esc(O.cust)}, Fuhre ${i+1}:</b> nicht geliefert</li>`)}));
+ (G.rlog||[]).forEach(r=>{rep.push(`<li><b>Rückbeton bei ${esc(G.orders[r.o].cust)}</b> (${esc(r.v)}): ${r.pump?'Die Pumpe war nicht aufgebaut.':r.early?'Der Fahrmischer war viel zu früh da und musste warten.':'Der Beton war zu lange unterwegs.'}</li>`);tips.add(r.pump?'Ohne aufgebaute Pumpe keinen Fahrmischer losschicken.':'Fahrmischer nicht zu früh losschicken. Die Verarbeitungszeit läuft ab dem Beladen.')});
+ if(G.siloStop)(rep.push(`<li><b>Mischanlage stand ${G.siloStop} min</b>, weil Zement fehlte.</li>`),tips.add('Silostände im Blick behalten und den Silozug bestellen, bevor das Silo leer ist. Er braucht 45 Minuten.'));
+ G.veh.forEach(v=>{if((v.idle||0)>=150&&v.type!=='rent'){rep.push(`<li><b>${esc(v.name)}</b> stand ${hm(v.idle)} h angemeldet ohne Auftrag (${eur(v.idle*COST[v.type])} Kosten).</li>`);tips.add('Fahrzeuge, die lange nichts zu tun haben, abmelden. Das spart Lohn und Fahrzeugkosten.')}});
+ const kzl=Object.entries(G.kz).map(([c,d])=>`<span>${esc(c)}</span><b class="${d<0?'warn':''}">${d>0?'+':''}${d}</b>`).join('');
+ G.report={rep,tips:[...tips],kzl};
+ (P.kz=P.kz||{});Object.entries(G.kz).forEach(([c,d])=>P.kz[c]=Math.max(0,Math.min(100,(P.kz[c]??70)+d*3)));
  save();G.veh.forEach(v=>{if(v.state!=='coming'){v.state='off';v.job=null}});
  dlg(`<h2>${forced?'18:00 – Schichtende':'Feierabend'}</h2><div class="big" aria-label="${st} von 3 Sternen">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>
  <div class="kv"><span>Fuhren geliefert</span><b>${ok} / ${all}</b><span>Wartezeit Baustellen</span><b>${G.late} min</b><span>Rückbeton</span><b>${G.rueck}</b><span>Umsatz</span><b>${eur(G.rev)}</b><span>Kosten</span><b>${eur(G.cost)}</b><span>Ergebnis</span><b>${eur(profit)}</b><span>Erfahrung</span><b>+${xp} XP</b></div>
+ ${G.report.rep.length?`<h3>Auswertung</h3><ul>${G.report.rep.slice(0,8).join('')}</ul>`:'<h3>Auswertung</h3><p>Alles pünktlich, kein Rückbeton. Sauber disponiert.</p>'}
+ ${G.report.tips.length?`<h3>So hätte es ein erfahrener Disponent gemacht</h3><ul>${G.report.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+ ${G.report.kzl?`<h3>Kundenzufriedenheit heute</h3><div class="kv">${G.report.kzl}</div>`:''}
  <p><b>Schau mal in die Fahrzeugleiste:</b> Jetzt sind alle LKW rot. Das ist kein Fehler, die Fahrer haben sich nach Schichtende abgemeldet. Morgen früh meldest du sie wieder an.</p>
  ${st<3?`<p class="prog">Für drei Sterne: alle Fuhren liefern, höchstens 10 Minuten Wartezeit insgesamt, kein Rückbeton.</p>`:''}
  <div class="acts"><button class="pri" id="dnext">${G.day<6&&st>=1?'Nächster Tag':'Zur Tagesauswahl'}</button>${st<3?'<button class="sec" id="dagain">Tag wiederholen</button>':''}</div>`);
@@ -547,7 +601,7 @@ function endDay(forced){if(!G||G.ended)return;G.ended=true;G.speed=0;
  beep(660,.12);setTimeout(()=>beep(880,.16),140);renderAll()}
 
 /* ---------- Anzeige ---------- */
-const ST={off:['nicht angemeldet','#d93025'],defect:['Störung','#9b1c1c'],free:['frei im Werk','#1f9d55'],plan:['eingeplant','#7c4dff'],queue:['wartet an Anlage','#0e9aa7'],load:['wird beladen','#0e9aa7'],out:['Hinfahrt','#d99a00'],site:['an Baustelle','#2563eb'],unl:['entlädt','#2563eb'],back:['Rückfahrt','#64748b'],coming:['Anfahrt zum Werk','#64748b']};
+const ST={off:['nicht angemeldet','#d93025'],defect:['Störung','#9b1c1c'],free:['frei im Werk','#1f9d55'],plan:['eingeplant','#7c4dff'],queue:['wartet an Anlage','#0e9aa7'],load:['wird beladen','#0e9aa7'],out:['Hinfahrt','#d99a00'],site:['an Baustelle','#2563eb'],unl:['entlädt','#2563eb'],back:['Rückfahrt','#64748b'],coming:['Anfahrt zum Werk','#64748b'],pause:['Pause (Lenkzeit)','#0891b2']};
 const RANKS=['Azubi','Junior-Disponent','Disponent','Schichtleiter Dispo','Leitstand-Chef','Dispo-Meister'];
 function hdr(){const lvl=Math.floor(P.xp/200);$('#money').textContent=eur(P.money);$('#rank').textContent=RANKS[Math.min(lvl,5)]+' · Stufe '+(lvl+1);$('#xpbar').style.width=(P.xp%200)/2+'%';$('#snd').textContent=P.sound?'Ton an':'Ton aus'}
 function show(v){view=v;['leit','buch','fuhr','lern'].forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));renderAll();window.scrollTo(0,0)}
@@ -556,17 +610,17 @@ function leit(){$('#start').hidden=!!G;$('#game').hidden=!G;if(!G){days();return
  tb();panels();scene()}
 function days(){$('#days').innerHTML=DAYS.concat([FREE]).map(d=>{const lock=d.id>P.unlocked&&!(d.free&&P.unlocked>6);const s=P.best[d.id]||0;
  return `<button class="dc${lock?' lock':''}" data-day="${d.id}" ${lock?'disabled':''}><span class="prog">${d.free?'Ab Tag 6':'Tag '+d.id}</span><h3>${esc(d.title)}</h3><p>${esc(d.sub)}</p>${d.free?`<p>${P.free} Schichten gespielt</p>`:`<span class="st" aria-label="${s} von 3 Sternen">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>`}${lock?'<p>Noch gesperrt</p>':''}</button>`}).join('')}
-function tb(){$('#clock').textContent=hm(G.t);$('#dayt').innerHTML=`${G.day<7?'Tag '+G.day+' · ':''}${esc(G.D.title)}<small>${esc(G.D.sub)}</small>`;
+function tb(){$('#clock').textContent=hm(G.t);$('#dayt').innerHTML=`${G.day<7?'Tag '+G.day+' · ':''}${esc(G.D.title)}<small>${esc(G.D.sub)} · ${G.wx.k}, ${G.wx.temp} °C</small>`;
  document.querySelectorAll('#spd button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===G.speed));
  const te=$('#tele');te.textContent=G.offline?(G.recon?'Verbinde …':'Telematik neu verbinden'):'Telematik ✓';te.classList.toggle('bad',G.offline&&!G.recon);
- const sb=$('#silobtn');sb.textContent=G.siloAt?'Silozug kommt '+hm(G.siloAt):'Silozug bestellen';sb.disabled=!!G.siloAt||G.ended;sb.classList.toggle('bad',G.silo<8&&!G.siloAt);
+ const sb=$('#silobtn');sb.textContent=G.siloAt||G.silo3At?'Silozug unterwegs':'Silozug bestellen';sb.disabled=(G.siloAt&&G.silo3At)||G.ended;sb.classList.toggle('bad',(G.silo<8&&!G.siloAt)||(G.silo3<8&&!G.silo3At));
  const r=$('#rent');r.textContent='Fremd-FM anfordern ('+(3-G.rented)+')';r.disabled=G.rented>=3||G.ended;
  $('#endbtn').disabled=!canEnd()||G.ended;
  const h=$('#hint');const ht=hint();h.hidden=!ht;if(h._h!==ht){h._h=ht;h.innerHTML=ht||''}
- if(tb._t!==G.t+'|'+G.silo+'|'+G.offline+'|'+G.logN){tb._t=G.t+'|'+G.silo+'|'+G.offline+'|'+G.logN;sbar();gantt()}}
+ if(tb._t!==G.t+'|'+G.silo+'|'+G.silo3+'|'+G.offline+'|'+G.logN){tb._t=G.t+'|'+G.silo+'|'+G.silo3+'|'+G.offline+'|'+G.logN;sbar();gantt()}}
 function sbar(){const ld=G.veh.find(v=>v.state==='load'&&v.type!=='kip'),q=G.veh.filter(v=>v.state==='queue').length,act=G.veh.filter(v=>!['off','coming'].includes(v.state)).length;
  const loads=G.orders.flatMap(O=>O.loads),dn=loads.filter(L=>L.st==='done').length,res=G.rev-G.cost;
- $('#sbar').innerHTML=`<span><b>Werk Soest</b> · Transportbeton und Kies</span><span>Mischanlage: <b>${ld?'belädt '+esc(ld.name)+' bis '+hm(ld.t1):'frei'}</b>${q?' · '+q+' wartend':''}</span><span>Zementsilo <meter min="0" max="${SILO}" low="10" optimum="50" value="${G.silo.toFixed(1)}"></meter> <b>${G.silo.toFixed(1)} t</b>${G.siloAt?' · Silozug '+hm(G.siloAt):''}</span><span>Telematik: <b class="${G.offline?'warn':''}">${G.offline?'getrennt':'verbunden'}</b></span><span>Fahrzeuge: <b>${act}/${G.veh.length}</b></span><span>Fuhren: <b>${dn}/${loads.length}</b></span><span>Wartezeit Baustellen: <b>${G.late} min</b></span><span class="r">Ergebnis heute: ${eur(res)}</span>`}
+ $('#sbar').innerHTML=`<span><b>Werk Soest</b></span><span>Mischanlage: <b>${ld?'belädt '+esc(ld.name)+' bis '+hm(ld.t1):'frei'}</b>${q?' · '+q+' wartend':''}</span><span>CEM I <meter min="0" max="${SILO}" low="10" optimum="50" value="${G.silo.toFixed(1)}"></meter> <b>${G.silo.toFixed(1)} t</b>${G.siloAt?' (Zug '+hm(G.siloAt)+')':''}</span><span>CEM III <meter min="0" max="${SILO}" low="10" optimum="50" value="${G.silo3.toFixed(1)}"></meter> <b>${G.silo3.toFixed(1)} t</b>${G.silo3At?' (Zug '+hm(G.silo3At)+')':''}</span><span>Verkehr: <b class="${G.stau&&G.t<G.stau.until?'warn':''}">${trafficTxt()}</b></span><span>Wetter: <b>${G.wx.k}, ${G.wx.temp} °C</b></span><span>Telematik: <b class="${G.offline?'warn':''}">${G.offline?'getrennt':'verbunden'}</b></span><span>Fahrzeuge: <b>${act}/${G.veh.length}</b></span><span>Fuhren: <b>${dn}/${loads.length}</b></span><span>Wartezeit Baustellen: <b>${G.late} min</b></span><span class="r">Ergebnis heute: ${eur(res)}</span>`}
 function hint(){if(!G||G.ended)return'';const D=G.D;
  if(G.offline)return'<b>Kein Signal:</b> Alle Fahrzeuge zeigen „kein Signal". Klicke oben auf <b>Telematik getrennt – neu verbinden</b> und lass die Zeit laufen.';
  if(G.siloWarn)return'<b>Silo leer:</b> Die Mischanlage kann nicht laden. Bestell einen Silozug.';
@@ -590,6 +644,8 @@ function vlist(){const free=G.drivers.filter(d=>!d.v),on=G.veh.filter(v=>v.state
   else if(v.state==='defect')det='<span class="warn">'+esc(v.why||'Störung')+'</span>'+(v.tRep?' · Werkstatt bis '+hm(v.tRep):'');
   else if(v.state==='plan')det=O.k+' · '+(v.job.pump?'Pumpe · ab '+hm(v.tDep):'Fuhre '+(v.job.l+1)+' · laden '+hm(v.tLoad));
   else if(v.state==='coming')det='Fremdfirma · da ca. '+hm(v.tArr);
+  else if(v.state==='pause')det='Lenkzeitpause bis '+hm(v.tP);
+  else if(v.state==='free')det='Lenkzeit '+hm(v.drv||0)+' h'+((v.drv||0)>=210?' <span class="warn">bald Pause</span>':'');
   else if(O)det=O.k+' · '+esc(O.cust)+(v.job.pump?' · Pumpe':' · F'+(v.job.l+1))+(['out','back','load','unl'].includes(v.state)?' · bis '+hm(v.t1):'');
   let act='';
   if(v.state==='off'&&!v.block&&!G.ended){const opts=free.map(d=>`<option value="${esc(d.n)}" ${G.sel[v.id]===d.n?'selected':''}>${esc(d.n)}${d.sick?' (krank)':d.from>G.t?' (ab '+hm(d.from)+')':''}</option>`).join('');
@@ -610,18 +666,19 @@ function olist(){const loads=G.orders.flatMap(O=>O.loads);$('#ocnt').textContent
    nx+=`<div class="nx2"><span class="warn">Pumpe fehlt</span><span>aufgebaut bis ${hm(O.start-15)}, Abfahrt spätestens ${hm(O.start-15-O.drive)}</span>${ps.map(v=>`<button class="vchip" data-as="${oi},${v.id}">${esc(v.name)} schicken</button>`).join('')||'<span class="prog">keine Pumpe frei</span>'}</div>`}
   else if(O.pump&&O.pumpVid){const pv=vById(O.pumpVid);nx+=`<div class="nx2"><span>Pumpe: <b>${esc(pv.name)}</b> · ${ST[pv.state][0]}</span>${pv.state==='plan'?`<button class="mini" data-unp="${oi}">lösen</button>`:''}</div>`}
   const li=O.loads.findIndex(L=>L.st==='open');
-  if(li>=0){const L=O.loads[li];const raw=L.soll-O.drive-ldDur(O,L),ab=Math.max(G.t,raw);const vs=G.veh.filter(v=>vType(O).includes(v.type)&&v.state==='free');
+  if(li>=0){const L=O.loads[li];const raw=ldStart(O,oi,L),ab=Math.max(G.t,raw);const vs=G.veh.filter(v=>vType(O).includes(v.type)&&v.state==='free');
    nx+=`<div class="nx2"><span>Fuhre ${li+1} · ${L.amt} ${u} · Soll ${hm(L.soll)} · laden ab <b>${hm(ab)}</b>${raw<G.t?' <span class="warn">knapp</span>':''}</span>${G.offline?'<span class="warn">kein Signal</span>':vs.map(v=>`<button class="vchip" data-as="${oi},${v.id}">${esc(v.name)}</button>`).join('')||`<span class="prog">kein ${O.kind==='kies'?'Kipper':'Fahrmischer'} frei</span>`}</div>`}}
  const place=O.geo?(O.geo.street?esc(O.geo.street)+', ':'')+esc(O.geo.town):'';
  return `<article class="oc2${O.done?' done':''}"><div class="oh"><span class="ok">${O.k}</span><b>${esc(O.site)}</b>${pill}</div>
  <div class="om">${O.no} · ${esc(O.cust)}${place?' · '+place:''}</div>
- <div class="om">${esc(O.sorte)} · ${O.qty} ${u} · ab ${hm(O.start)}${O.loads.length>1?' · Takt '+O.takt+' min':''} · ${O.drive} min Fahrt${O.pump?' · mit Pumpe':''}</div>
+ <div class="om">${esc(O.sorte)}${O.cem?' · '+CEMN[O.cem].split(' ').slice(0,2).join(' '):''} · ${O.qty} ${u} · ab ${hm(O.start)}${O.loads.length>1?' · Takt '+O.takt+' min':''} · ${O.drive} min Fahrt${O.pump?' · mit Pumpe':''}</div>
  <div class="lbar">${lbar}</div>${nx}</article>`}).join('')}
 function funk(){$('#lcnt').textContent=G.log.length+' Einträge';$('#funk').innerHTML=G.log.map(l=>`<p class="${l.cls}"><time>${hm(l.t)}</time><span>${esc(l.text)}</span></p>`).join('')}
-const GC={queue:['an der Anlage','#7fb7bd'],load:['laden','#0e9aa7'],out:['Hinfahrt','#d99a00'],wait:['warten','#e0794f'],unl:['entladen','#2563eb'],back:['Rückfahrt','#64748b'],pump:['Pumpe im Einsatz','#c42b1c'],rueck:['Rückbeton','#7f1d1d'],def:['Störung','#9b1c1c'],come:['Anfahrt','#94a3b8']};
+const GC={queue:['an der Anlage','#7fb7bd'],load:['laden','#0e9aa7'],out:['Hinfahrt','#d99a00'],wait:['warten','#e0794f'],unl:['entladen','#2563eb'],back:['Rückfahrt','#64748b'],pump:['Pumpe im Einsatz','#c42b1c'],rueck:['Rückbeton','#7f1d1d'],def:['Störung','#9b1c1c'],come:['Anfahrt','#94a3b8'],pause:['Pause','#0891b2']};
 function vsegs(v){const S=(v.hist||[]).slice(),m=G.t;
  if(v.state==='defect'){S.push({k:'def',s:v.dAt||m,e:Math.max(m,v.tRep||m)});return S}
  if(v.state==='coming'){S.push({k:'come',s:v.tArr-30,e:v.tArr,f:1});return S}
+ if(v.state==='pause'){S.push({k:'pause',s:v.tP-45,e:v.tP});return S}
  if(!v.job)return S;const o=v.job.o,O=G.orders[o],dr=O.drive;
  if(v.job.pump){const last=O.loads[O.loads.length-1],pe=Math.max(m,last.soll+unDur(O,last));
   if(v.state==='plan'){S.push({k:'out',s:v.tDep,e:v.tDep+dr,o,f:1},{k:'pump',s:v.tDep+dr,e:pe,o,f:1})}
@@ -647,7 +704,7 @@ function gantt(){const el=$('#gantt');if(!el)return;const t=G.t,a=Math.max(G.D.s
   return `<div class="gr${msel&&msel.v===v.id?' sel':''}" data-vrow="${v.id}"><div class="gl" style="--c:${col}">${esc(v.name.replace('Kipper ','Kipper').replace('Fremd ','Fremd'))}</div><div class="gt">${seg}</div></div>`}).join('');
  ov+=`<b style="left:${pc(t)}"></b>`;
  el.innerHTML=`<div class="gw"><div class="gax">${ax}</div>${rows}<div class="gov">${ov}</div></div>`;
- const lg=$('#glg');if(!lg.innerHTML)lg.innerHTML=['load','out','wait','unl','back','pump','def'].map(k=>`<span style="--c:${GC[k][1]}">${GC[k][0]}</span>`).join('')+'<span style="--c:#999;opacity:.5">hell = geplant</span>'}
+ const lg=$('#glg');if(!lg.innerHTML)lg.innerHTML=['load','out','wait','unl','back','pump','pause','def'].map(k=>`<span style="--c:${GC[k][1]}">${GC[k][0]}</span>`).join('')+'<span style="--c:#999;opacity:.5">hell = geplant</span>'}
 
 /* ---------- Karte: vereinfacht nach dem Kreis Soest ---------- */
 const MW=2400,MH=1640,Y0=-70;
@@ -808,13 +865,13 @@ function mpanel(vs,P){const pn=$('#mpanel');const sk=JSON.stringify(msel);if(mpa
    if(v.state==='out')b+=`<p><span>Ankunft ca.:</span> ${hm(v.t1)}</p>`;if(v.state==='back')b+=`<p><span>Zurück im Werk ca.:</span> ${hm(v.t1)}</p>`;
    if(v.state==='plan')b+=`<p><span>${v.job.pump?'Abfahrt':'Beladen ab'}:</span> ${hm(v.job.pump?v.tDep:v.tLoad)}</p>`;
    if(v.state==='unl')b+=`<p><span>Entladen bis:</span> ${hm(v.t1)}</p>`;
-   if(O.kind==='beton'&&!v.job.pump&&['out','site','unl'].includes(v.state)){const age=Math.round(mtime()-v.tL);b+=`<p><span>Beton geladen:</span> ${hm(v.tL)} · Alter <b class="${age>70?'warn':''}">${age} min</b> von 90</p>`}}
+   if(O.kind==='beton'&&!v.job.pump&&['out','site','unl'].includes(v.state)){const age=Math.round(mtime()-v.tL);b+=`<p><span>Beton geladen:</span> ${hm(v.tL)} · Alter <b class="${age>ageMax()-20?'warn':''}">${age} min</b> von ${ageMax()}</p>`}}
   b+=`<p><span>Letzte Meldung:</span> ${hm(nos&&v.state!=='off'?G.offAt:G.t)}</p>`;
   if(nos&&live&&live.state!=='off')b+=`<p class="warn">Position ist eingefroren, bis die Telematik wieder verbunden ist.</p>`}
  else if(msel.s!=null){const O=G.orders[msel.s],r=MAP.R[msel.s];t=O.k+' · '+O.site;c=O.done?'#1f9d55':'#2563eb';const d=O.loads.filter(L=>L.st==='done').length,nx=O.loads.find(L=>L.st!=='done');
   b=`<p><span>${esc(O.cust)} · ${r.street?esc(r.street)+', ':''}${esc(r.town)}</span></p><p>${esc(O.sorte)} · ${O.qty} ${O.kind==='kies'?'t':'m³'}</p><p><span>Geliefert:</span> ${d} / ${O.loads.length} Fuhren</p>${nx?`<p><span>Nächste Fuhre soll:</span> ${hm(nx.soll)}</p>`:''}<p><span>Fahrzeit vom Werk:</span> ${O.drive} min${r.via?' · '+esc(r.via):''}</p>${r.osrm?`<p><span>Routenplaner:</span> ${r.km.toFixed(1)} km · ca. ${Math.round(r.min)} min</p>`:''}${O.pump?`<p><span>Pumpe:</span> ${O.pumpVid?esc(vById(O.pumpVid).name)+' · '+ST[vById(O.pumpVid).state][0]:'<b class="warn">nicht eingeplant</b>'}</p>`:''}`}
  else if(msel.w){t='Werk';c='#ff8a33';const q=G.veh.filter(v=>v.state==='queue').length,ld=G.veh.find(v=>v.state==='load'&&v.type!=='kip');
-  b=`<p><span>Zementsilo:</span> <b class="${G.silo<8?'warn':''}">${G.silo.toFixed(1)} t</b> von ${SILO} t${G.siloAt?' · Silozug kommt '+hm(G.siloAt):''}</p><p><span>Mischanlage:</span> ${ld?'belädt '+esc(ld.name)+' bis '+hm(ld.t1):'frei'}</p><p><span>Warten auf Beladung:</span> ${q}</p><p><span>Im Werk:</span> ${G.veh.filter(v=>['free','plan','off','defect'].includes(v.state)).length} Fahrzeuge</p>`}
+  b=`<p><span>${CEMN.I}:</span> <b class="${G.silo<8?'warn':''}">${G.silo.toFixed(1)} t</b>${G.siloAt?' · Zug '+hm(G.siloAt):''}</p><p><span>${CEMN.III}:</span> <b class="${G.silo3<8?'warn':''}">${G.silo3.toFixed(1)} t</b>${G.silo3At?' · Zug '+hm(G.silo3At):''}</p><p><span>Mischanlage:</span> ${ld?'belädt '+esc(ld.name)+' bis '+hm(ld.t1):'frei'}</p><p><span>Warten auf Beladung:</span> ${q}</p><p><span>Im Werk:</span> ${G.veh.filter(v=>['free','plan','off','defect'].includes(v.state)).length} Fahrzeuge</p>`}
  const S=t+b+c+mfollow;if(S===mpS)return;mpS=S;pn.hidden=false;pn.style.setProperty('--c',c);$('#mpt').textContent=t;$('#mpb').innerHTML=b;
  const fb=$('#mpf');fb.hidden=!msel.v;fb.setAttribute('aria-pressed',mfollow)}
 function mapFocus(id){msel={v:id};mfollow=false;if(LM){const {P}=vlayout();const p=P[id];if(p)LM.setView(ung(p.x,p.y),Math.max(LM.getZoom(),14));$('#scwrap').scrollIntoView({block:'nearest',behavior:'smooth'})}scene()}
@@ -860,8 +917,8 @@ function handbuch(){dlg(`<h2>Handbuch</h2>
 <h3>90-Minuten-Regel</h3><p>Beton muss in der Regel spätestens 90 Minuten nach dem Beladen entladen sein (Faustregel nach DIN 1045-3). Wartet ein Fahrmischer zu lange an der Baustelle, wird die Fuhre zu Rückbeton. Das kostet 350 € und die Fuhre muss neu geliefert werden. Fahrmischer deshalb nicht zu früh losschicken.</p>
 <h3>Pumpe</h3><p>Bei Aufträgen „mit Pumpe" muss die Autobetonpumpe vor dem ersten Fahrmischer an der Baustelle sein und 15 Minuten aufbauen. Ohne Pumpe kann niemand entladen.</p>
 <h3>Silo und Kies</h3><p>Jeder Kubikmeter Beton braucht im Spiel 0,3 t Zement. Wird das Silo knapp, bestell rechtzeitig einen Silozug (25 t, 45 Minuten, 1.400 €). Kipper laden Kies am Radlader, getrennt von der Mischanlage, und haben keine Zeitgrenze.</p>
-<h3>Störungen</h3><p>Eine Störung macht einen LKW rot. Ruf die Werkstatt (45 Minuten) und plane seine Fuhren um. Fehlen Fahrzeuge, kannst du bis zu drei Fremd-Fahrmischer anfordern. Bricht die Telematik ab, siehst du keinen Status mehr. Dann die Schnittstelle neu verbinden.</p>
-<h3>Bewertung</h3><p>Drei Sterne: alles geliefert, höchstens 10 Minuten Wartezeit auf allen Baustellen zusammen, kein Rückbeton. Kosten entstehen für angemeldete Fahrzeuge, Wartezeit (3 €/min), Rückbeton, Silozug, Werkstatt und Fremdfahrzeuge.</p>
+<h3>Verkehr, Wetter, Lenkzeit</h3><p>Morgens zwischen 06:30 und 08:30 und nachmittags zwischen 16:00 und 17:30 ist Berufsverkehr: Alle Fahrten dauern 20 % länger, bei Regen noch einmal 10 % mehr. „Laden ab“ rechnet das schon ein. Ein Stau auf der Autobahn kommt plötzlich über den Verkehrsfunk. Bekannte Staus rechnet das Programm ab dann ein, LKW, die schon unterwegs sind, erwischt es trotzdem. Bei Hitze steift Beton schneller an, dann gilt im Spiel 70 statt 90 Minuten. Bei Frost fangen Baustellen später an. Nach 4,5 Stunden Lenkzeit macht ein Fahrer 45 Minuten Pause, nach 10 Stunden Arbeitszeit meldet er sich ab.</p><h3>Anrufe und Zement</h3><p>Kunden rufen an: Sie bestellen nach, wollen einen kürzeren Takt oder früher anfangen. Sagst du zu, steigt die Zufriedenheit, aber nur, wenn du es auch schaffst. Das Werk hat zwei Zementsilos: CEM I 42,5 R für normalen Beton und CEM III/A 42,5 N (Hochofenzement) für massige Bauteile ab 40 m³ und für Beton mit chemischem Angriff (XA). Kipper fahren über die Waage. Ist einer überladen, nimmt der Radlader ab, das kostet 4 Minuten.</p><h3>Störungen</h3><p>Eine Störung macht einen LKW rot. Ruf die Werkstatt (45 Minuten) und plane seine Fuhren um. Fehlen Fahrzeuge, kannst du bis zu drei Fremd-Fahrmischer anfordern. Bricht die Telematik ab, siehst du keinen Status mehr. Dann die Schnittstelle neu verbinden.</p>
+<h3>Bewertung</h3><p>Bis 5 Minuten Verspätung nimmt dir keine Baustelle übel, gezählt wird erst, was darüber liegt. Drei Sterne: alles geliefert, höchstens 10 Minuten Wartezeit auf allen Baustellen zusammen, kein Rückbeton. Kosten entstehen für angemeldete Fahrzeuge, Wartezeit (3 €/min), Rückbeton, Silozug, Werkstatt und Fremdfahrzeuge.</p>
 <p class="prog" style="font-size:14px">Alle Aufträge, Firmen, Preise und Zeiten im Spiel sind ausgedacht.</p>
 <div class="acts"><button class="pri" id="dclose">Schließen</button></div>`);$('#dclose').onclick=closeD}
 
@@ -898,7 +955,7 @@ function loop(now){const dt=Math.min(.25,(now-last)/1000);last=now;
 function boot(d){setTimeout(probeOnline,300);if(P.werkGeo)setWerk(P.werkGeo);if(d&&d.P)P=Object.assign(P0(),d.P);if(d&&d.G)G=d.G;show(G?'leit':'leit');requestAnimationFrame(loop)}
 hot?.snapshot?.(()=>({P,G}));
 hot?.ready?hot.ready(boot):boot(hot?.data??{});
-window.__dm={get G(){return G},get MAP(){return MAP},cand:()=>candidates().map(c=>[c.town,Math.round(c.T),c.via]),get P(){return P},startDay,anmelden,assign,step,siloOrder,rent,reconnect,werkstatt,endDay,canEnd,sel:(v,d)=>{G.sel[v]=d}};
+window.__dm={get G(){return G},get MAP(){return MAP},cand:()=>candidates().map(c=>[c.town,Math.round(c.T),c.via]),get P(){return P},startDay,anmelden,assign,step,siloOrder,rent,reconnect,werkstatt,endDay,canEnd,sel:(v,d)=>{G.sel[v]=d},ldStart,drv};
 }
 </script>
 </body>
