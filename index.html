@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dispo-Meister</title>
+<meta name="claude:search" content="Ein Lernspiel zur Disposition im Transportbetonwerk und Kieswerk: Fahrmischer, Kipper und Betonpumpe anmelden, Fuhren im Takt auf Baustellen verteilen, Silostand und 90-Minuten-Regel im Blick behalten. Mit Leitstand und einer Ortungskarte des Kreises Soest (online mit OpenStreetMap), auf der die Fahrzeuge live fahren, sechs Arbeitstagen, freiem Spiel, Lieferscheinen, Fuhrpark-Shop und einer Lernecke zur Störungssuche, wenn LKW rot angezeigt werden. Erinnert an eine Dispo-Software als Simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e4e2dc,#121416);--pan:light-dark(#fbfaf7,#1c1f22);--ink:light-dark(#17191b,#eceef0);--mut:light-dark(#5a5f66,#a4aab1);--line:light-dark(#d2d0c8,#31353a);--acc:light-dark(#d9600b,#ff8a33);--chip:light-dark(#ecebe4,#2a2e32);--hdr:#1e2124;--sky:light-dark(#cfe3ee,#1b2a36);--gnd:light-dark(#c9bfa8,#3a352b);--road:light-dark(#5b5f63,#2b2e31);--conc:light-dark(#b9bcbf,#6b7075)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:'Barlow Condensed',Barlow,sans-serif;line-height:1.05;margin:0}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);color:#fff;border:0;border-radius:10px;min-height:46px;padding:0 18px;font-weight:700;font-size:17px}
+.sec{background:var(--pan);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;font-weight:600}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+header{background:var(--hdr);color:#f1f2f3;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:6px max(14px,1.5vw)}
+.brand{display:flex;align-items:center;gap:10px;font:700 27px/1 'Barlow Condensed',sans-serif}
+.brand svg{width:48px;height:28px}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav button{background:none;border:0;color:#c6cad0;min-height:44px;padding:0 13px;border-radius:8px;font-weight:600}
+nav button[aria-current=true]{background:#34383d;color:#fff;box-shadow:inset 0 -3px 0 #ff8a33}
+.stats{margin-left:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#money{font:700 26px/1 'Barlow Condensed',sans-serif;color:#fff}
+.rk{font-size:14px;color:#c6cad0;display:grid;gap:4px}
+.xp{width:130px;height:6px;background:#3a3f45;border-radius:3px;overflow:hidden}.xp i{display:block;height:100%;width:0;background:#ff8a33;transition:width .4s}
+.hb{background:#34383d;color:#fff;border:0;border-radius:8px;min-height:44px;padding:0 12px;font-weight:600}
+</style>
+<header>
+  <div class="brand"><svg viewBox="0 0 48 28" aria-hidden="true"><ellipse cx="17" cy="11" rx="13" ry="8" fill="#ff8a33" transform="rotate(-14 17 11)"/><path d="M8 7l16 9M12 4l15 8" stroke="#1e2124" stroke-width="2"/><rect x="31" y="6" width="13" height="15" rx="2" fill="#fff"/><rect x="2" y="18" width="42" height="4" fill="#c6cad0"/><circle cx="10" cy="24" r="3.5" fill="#fff"/><circle cx="37" cy="24" r="3.5" fill="#fff"/></svg>Dispo-Meister</div>
+  <nav id="nav" aria-label="Bereiche">
+    <button data-v="leit">Leitstand</button>
+    <button data-v="buch">Auftragsbuch</button>
+    <button data-v="fuhr">Fuhrpark</button>
+    <button data-v="lern">Lernecke</button>
+  </nav>
+  <div class="stats">
+    <span id="money">5.000 €</span>
+    <div class="rk"><span id="rank">Azubi · Stufe 1</span><div class="xp"><i id="xpbar"></i></div></div>
+    <button class="hb" id="snd">Ton an</button>
+    <button class="hb" id="help">Handbuch</button>
+  </div>
+</header>
+
+<main>
+<style>
+.view{max-width:1500px;margin:0 auto}
+#tb{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 14px;background:var(--pan);border-bottom:1px solid var(--line)}
+#clock{font:700 34px/1 'Barlow Condensed',sans-serif;min-width:84px}
+#dayt{font-weight:700}#dayt small{display:block;color:var(--mut);font-weight:500;font-size:14px}
+.spd{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.spd button{min-width:48px;min-height:44px;border:0;background:var(--pan);font-weight:700}
+.spd button[aria-pressed=true]{background:var(--ink);color:var(--pan)}
+.tbb{min-height:44px;padding:0 12px;border:1px solid var(--line);background:var(--pan);border-radius:9px;font-weight:600}
+.tbb.bad{background:#d93025;color:#fff;border-color:#d93025;animation:blink 1s infinite alternate}
+@keyframes blink{to{opacity:.7}}
+#tally{margin-left:auto;font-weight:700}
+#hint{background:light-dark(#fff3e2,#3a2a17);border-bottom:1px solid var(--line);padding:9px 14px;font-weight:600}
+#hint b{color:var(--acc)}
+#scwrap{position:relative;border-bottom:1px solid var(--line);overflow:hidden}
+#map{display:block;width:100%;height:clamp(480px,calc(100vh - 170px),880px);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+#map.drag{cursor:grabbing}
+#lmap{width:100%;height:clamp(480px,calc(100vh - 170px),880px);background:#e9e5dc;z-index:0}
+.online #mscale,.online #mattr{display:none}.online .mctl{bottom:30px;z-index:500}.online #mbadge,.online #mpanel{z-index:500}
+.lmk{background:none;border:0}.lmk svg{pointer-events:none}.lmk svg g,.lmk svg path,.lmk svg circle,.lmk svg rect{pointer-events:visiblePainted;cursor:pointer}
+.mctl #zmode{font-size:15px;padding:0 10px}
+.ml{fill:light-dark(#eef0d5,#1b1e1a)}.mf{fill:light-dark(#add19e,#1e3323)}.mq{fill:light-dark(#c5c3c3,#3b3b3b)}
+.mres{fill:light-dark(#e0dfdf,#2d2f33)}.mres.d{fill:light-dark(#d6d0cc,#36383d)}.mind{fill:light-dark(#ebdbe8,#342a38)}
+.mw{fill:none;stroke:light-dark(#aad3df,#24465a);stroke-width:14;stroke-linecap:round;stroke-linejoin:round}.mw.n{stroke-width:8}.msee{fill:light-dark(#aad3df,#24465a)}
+.mrm{fill:none;stroke:light-dark(#fff,#3d4146);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.mrm.c{stroke:light-dark(#cdc8bb,#101214);stroke-width:6.5}
+.mrs{fill:none;stroke:light-dark(#fff,#44484d);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}.mrs.c{stroke:light-dark(#c9c4b8,#101214);stroke-width:6.5}
+.mrc{fill:none;stroke:light-dark(#b8b48a,#0c0e0f);stroke-width:13;stroke-linejoin:round;stroke-linecap:round}.mrc.b{stroke:light-dark(#c99b55,#0c0e0f);stroke-width:17}
+.mr{fill:none;stroke:light-dark(#f7fabf,#5c5b36);stroke-width:9;stroke-linejoin:round;stroke-linecap:round}.mr.main{stroke:light-dark(#fcd6a4,#7a5a2c);stroke-width:12}
+.mac{fill:none;stroke:light-dark(#dc2a67,#0a0b0c);stroke-width:24;stroke-linejoin:round;stroke-linecap:round}.ma{fill:none;stroke:light-dark(#e892a2,#8f3d55);stroke-width:17;stroke-linejoin:round;stroke-linecap:round}.ma.s{stroke-width:7}circle.mac{stroke-width:11}
+.mrl{fill:none;stroke:light-dark(#8f8f8f,#77797c);stroke-width:5;stroke-linejoin:round}.mrl2{fill:none;stroke:light-dark(#fff,#1b1e1a);stroke-width:2.6;stroke-dasharray:14 14}.mrl.f{stroke-width:3.5}.mrl2.f{stroke-width:1.6}
+.mtn{font:600 14px Barlow,sans-serif;fill:light-dark(#3b3f45,#c3c8ce);text-anchor:middle;paint-order:stroke;stroke:light-dark(rgba(255,255,255,.85),rgba(20,22,24,.85));stroke-width:4}
+.mtn.vil{font:500 13px Barlow,sans-serif;fill:light-dark(#5d6168,#a2a8ae)}
+.mtn.city{font:700 19px Barlow,sans-serif;letter-spacing:0}.mtn.out{font:italic 600 15px Barlow,sans-serif;fill:light-dark(#7a7f86,#8c9298)}.mtn.ind{font:italic 600 13px Barlow,sans-serif}.mtn.lake{font:italic 600 14px Barlow,sans-serif;fill:light-dark(#2d6a9a,#8cc0ea)}
+.mout{fill:light-dark(rgba(110,110,100,.14),rgba(0,0,0,.38))}.mkg{fill:none;stroke:light-dark(#ac46ac,#c27ac2);stroke-width:4;stroke-dasharray:18 8 4 8}
+.mex{font:700 13px Barlow,sans-serif;fill:light-dark(#1e4fa3,#9cc0ff);paint-order:stroke;stroke:light-dark(#fff,#1b1e1a);stroke-width:4}
+#mscale{position:absolute;right:10px;bottom:62px;display:flex;align-items:flex-end;gap:8px;color:var(--ink);font-weight:700;font-size:13px}#mscale svg{width:22px;height:30px}#mscale div{display:grid;justify-items:start;gap:2px;background:color-mix(in srgb,var(--pan) 80%,transparent);padding:3px 6px;border-radius:5px}#mscale i{display:block;height:6px;border:2px solid var(--ink);border-top:0}
+.mnb{fill:none;stroke:light-dark(#c9a6c9,#6d4f6d);stroke-width:2.5;stroke-dasharray:10 6}
+#mattr{position:absolute;left:10px;bottom:10px;background:var(--pan);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:13px;color:var(--mut);max-width:calc(100% - 290px)}
+@media(max-width:720px){#mattr{display:none}#mscale{bottom:auto;top:calc(min(600px,74vh) - 104px)}}
+.mlb rect{fill:var(--pan);stroke:var(--line)}.mlb text{font:700 13px Barlow,sans-serif;fill:var(--ink)}
+[data-mk],[data-site],[data-werk]{cursor:pointer}
+#mbadge{position:absolute;top:10px;right:10px;background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-weight:700;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#mbadge i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c)}
+.mctl{position:absolute;right:10px;bottom:10px;display:flex;gap:4px}
+.mctl button{min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--pan);border-radius:8px;font-weight:700;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.mctl #zfit,.mctl #zfs{font-size:15px;padding:0 10px}.mctl{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 20px)}
+#mpanel{position:absolute;top:10px;left:10px;width:min(300px,calc(100% - 20px));background:var(--pan);border:1px solid var(--line);border-left:6px solid var(--c,#888);border-radius:10px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.22);font-size:15px}
+.mph{display:flex;justify-content:space-between;align-items:center;gap:8px}.mph b{font:700 22px/1.1 'Barlow Condensed',sans-serif}
+.mph button{border:0;background:none;min-width:40px;min-height:40px;font-size:18px}
+#mpb p{margin:2px 0}#mpb span{color:var(--mut)}
+.mpa{margin-top:8px}.mpa .mini[aria-pressed=true]{background:var(--ink);color:var(--pan)}
+.mapb{min-height:36px;padding:0 10px;border:1px solid var(--line);background:var(--chip);border-radius:7px;font-weight:700;font-size:14px}
+@media(max-width:720px){#map,#lmap{height:min(600px,74vh)}#mpanel{position:static;width:auto;margin:8px}.mctl{bottom:auto;top:calc(min(600px,74vh) - 54px)}}
+#scwrap:fullscreen{background:var(--bg);overflow:auto}#scwrap:fullscreen #map,#scwrap:fullscreen #lmap{height:100vh}#scwrap:fullscreen .mctl{top:auto;bottom:10px}
+.board{display:grid;grid-template-columns:320px minmax(0,1fr) 270px;gap:12px;padding:12px}
+.col h2{font-size:26px;margin:2px 0 8px}
+@media(max-width:1100px){.board{grid-template-columns:300px minmax(0,1fr)}#funkcol{grid-column:1/-1}}
+@media(max-width:720px){.board{grid-template-columns:minmax(0,1fr)}#clock{font-size:28px}}
+.vc{display:grid;grid-template-columns:8px 1fr;background:var(--pan);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px}
+.vc>i{display:block}
+.vc>div{padding:8px 10px}
+.vc .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.vc b{font-size:17px}.vc .pl{color:var(--mut);font-size:14px}
+.stl{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:15px}
+.stl::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--c)}
+.vc .det{font-size:14px;color:var(--mut);margin-top:2px}
+.vc .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.vc select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--pan);padding:0 6px;font-size:16px;flex:1}
+.mini{min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--chip);font-weight:700}
+.mini.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.vc.nosig{background:repeating-linear-gradient(135deg,var(--pan) 0 10px,var(--chip) 10px 20px)}
+.oc{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.oc.done{opacity:.7}
+.oc h3{font-size:23px}.oc .cu{color:var(--mut);font-weight:600;font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}
+.tag{background:var(--chip);border-radius:6px;padding:2px 8px;font-size:14px;font-weight:600}
+.tag.pu{background:light-dark(#dbe6ff,#1e3160)}
+.lds{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.ld{border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:14px;display:flex;gap:6px;align-items:center}
+.ld i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.ld button{border:0;background:none;font-weight:700;padding:0 6px;min-height:36px;color:var(--acc)}
+.nx{border-top:1px dashed var(--line);padding-top:8px;margin-top:6px}
+.nx p{margin:0 0 6px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.vchip{min-height:44px;padding:0 12px;border-radius:9px;border:2px solid #1f9d55;background:light-dark(#e7f6ec,#163322);font-weight:700}
+.warn{color:#d93025;font-weight:700}
+#funk{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:10px;max-height:520px;overflow:auto}
+#funk p{margin:0 0 6px;font-size:15px;line-height:1.35}#funk p.w{color:#d93025;font-weight:600}#funk p.ok{color:#1f9d55}
+#funk time{font-weight:700;margin-right:6px;color:var(--mut)}
+.legend{display:grid;gap:4px;margin-top:10px;font-size:14px}
+#start{padding:0 14px 24px}.hero{display:block;width:calc(100% + 28px);margin:0 -14px 6px;height:clamp(200px,30vw,330px)}
+#start h1{font-size:44px;margin:6px 0}
+#start>p{max-width:70ch;margin:0 0 14px}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.dc{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;display:grid;gap:6px;min-height:150px;align-content:start}
+.dc h3{font-size:24px}.dc .st{color:var(--acc);font-size:20px;letter-spacing:2px}
+.dc p{margin:0;color:var(--mut);font-size:15px}
+.dc.lock{opacity:.5}
+</style>
+<section class="view" id="v-leit">
+  <div id="start">
+    <svg class="hero" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Morgens im Werk: Mischturm, Zementsilo und Kieshalden, Fahrmischer fahren auf der Straße zu den Baukränen">
+      <defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3b36b"/><stop offset=".55" stop-color="#f9dcae"/><stop offset="1" stop-color="#cfe3ee"/></linearGradient><g id="htr"><rect x="-44" y="-4" width="70" height="12" fill="#4a4f55"/><g transform="rotate(-12 -10 -14)"><ellipse cx="-10" cy="-14" rx="30" ry="16" fill="#ff8a33"/><path d="M-30 -24l26 18M-18 -30l26 18" stroke="#b34d00" stroke-width="3"/></g><rect x="26" y="-26" width="26" height="34" rx="4" fill="#1f9d55" stroke="#1e2124"/><rect x="34" y="-20" width="14" height="10" fill="#cfe3ee"/><circle cx="-26" cy="12" r="8" fill="#1e2124"/><circle cx="38" cy="12" r="8" fill="#1e2124"/></g></defs>
+      <rect width="1200" height="300" fill="url(#hs)"/><circle cx="960" cy="120" r="46" fill="#fff4d6" opacity=".9"/>
+      <path d="M0 210l120-40 110 30 150-60 140 50 130-30 170 40 140-50 240 60v90H0z" fill="#b8a98d" opacity=".55"/>
+      <rect y="214" width="1200" height="86" fill="#c9bfa8"/><rect x="330" y="232" width="870" height="50" fill="#5b5f63"/><path d="M330 257h870" stroke="#e8e6df" stroke-width="3" stroke-dasharray="22 16"/>
+      <g stroke="#5b5f63" stroke-width="2"><rect x="60" y="60" width="96" height="154" fill="#b9bcbf"/><rect x="74" y="28" width="68" height="32" fill="#b9bcbf"/><rect x="60" y="78" width="96" height="24" fill="#ff8a33" stroke="none"/><rect x="180" y="70" width="52" height="118" rx="9" fill="#e9eaeb"/><path d="M180 188l26 26 26-26z" fill="#b9bcbf"/><rect x="248" y="86" width="44" height="102" rx="8" fill="#e9eaeb"/><path d="M248 188l22 26 22-26z" fill="#b9bcbf"/></g>
+      <text x="108" y="96" text-anchor="middle" font-size="19" font-weight="700" fill="#1e2124" font-family="Barlow Condensed,sans-serif">BETON</text>
+      <path d="M266 214l40-58 44 58z" fill="#b59a6a"/><path d="M300 214l30-40 34 40z" fill="#9c8a6e"/>
+      <g stroke="#d99a00" stroke-width="7"><path d="M820 214V60M770 70h170"/><path d="M1060 214V90M1010 98h150"/></g><path d="M920 70v60M1140 98v50" stroke="#5b5f63" stroke-width="2"/>
+      <rect x="790" y="186" width="80" height="28" fill="#b9bcbf" stroke="#5b5f63"/><rect x="1030" y="190" width="70" height="24" fill="#b9bcbf" stroke="#5b5f63"/>
+      
+      <use href="#htr" x="470" y="250"/><use href="#htr" x="660" y="262" transform="translate(1320 0) scale(-1 1)"/><use href="#htr" x="140" y="252"/>
+    </svg>
+    <h1>Guten Morgen im Leitstand</h1>
+    <p>Du bist neu in der Disposition eines Transportbeton- und Kieswerks. Melde die LKW an, verteile die Fuhren im Takt auf die Baustellen und behalte Silo, Pumpe und die 90-Minuten-Regel im Blick. Jeder Tag schaltet den nächsten frei.</p>
+    <div class="days" id="days"></div>
+  </div>
+  <div id="game" hidden>
+    <div id="tb">
+      <div id="clock">06:00</div>
+      <div id="dayt"></div>
+      <div class="spd" id="spd" role="group" aria-label="Geschwindigkeit">
+        <button data-s="0" aria-label="Pause">❚❚</button><button data-s="1">1×</button><button data-s="3">3×</button><button data-s="8">8×</button>
+      </div>
+      <button class="tbb" id="tele">Telematik: verbunden</button>
+      <button class="tbb" id="silobtn">Silozug bestellen</button>
+      <button class="tbb" id="rent">Fremd-Fahrmischer anfordern</button>
+      <button class="tbb" id="endbtn">Feierabend</button>
+      <span id="tally"></span>
+    </div>
+    <div id="hint" hidden></div>
+    <div id="scwrap">
+      <div id="lmap" hidden></div>
+      <svg id="map" role="img" aria-label="Ortungskarte: Werk, Baustellen und die Fahrzeuge mit ihrem aktuellen Status"><g id="mbg"></g><g id="mfg"></g></svg>
+      <div id="mbadge"></div>
+      <div id="mscale"><svg viewBox="0 0 30 40" aria-hidden="true"><path d="M15 2l8 22-8-6-8 6z" fill="currentColor"/><text x="15" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">N</text></svg><div><i id="msbar"></i><span id="mstxt"></span></div></div>
+      <div id="mattr">Kreisgrenzen: DIVA-GIS/GADM · Lippe, Ruhr: Natural Earth · Straßen, Orte, Möhnesee nachgezeichnet</div>
+      <div id="mpanel" hidden><div class="mph"><b id="mpt"></b><button id="mpx" aria-label="Infofenster schließen">✕</button></div><div id="mpb"></div><div class="mpa"><button class="mini" id="mpf">Folgen</button></div></div>
+      <div class="mctl"><button id="zin" aria-label="Hineinzoomen">+</button><button id="zout" aria-label="Herauszoomen">−</button><button id="zfit">Alles</button><button id="zfs">Vollbild</button><button id="zmode" hidden>Spielkarte</button></div>
+    </div>
+    <div class="board">
+      <div class="col"><h2>Fahrzeugleiste</h2><div id="vlist"></div></div>
+      <div class="col"><h2>Aufträge heute</h2><div id="olist"></div></div>
+      <div class="col" id="funkcol"><h2>Funk &amp; Meldungen</h2><div id="funk"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.pg{padding:16px 14px 40px}
+.pg h1{font-size:40px;margin:4px 0 6px}
+.pg h2{font-size:28px;margin:22px 0 8px}
+.pg>p{max-width:72ch}
+table{border-collapse:collapse;width:100%;background:var(--pan);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut)}
+.empty{color:var(--mut);background:var(--pan);border:1px dashed var(--line);border-radius:10px;padding:16px}
+</style>
+<section class="view pg" id="v-buch" hidden>
+  <h1>Auftragsbuch</h1>
+  <p>Für jede Fuhre druckt das Werk einen Lieferschein. Darauf stehen unter anderem der Zeitpunkt der Beladung, das Fahrzeug, die Menge und die Betonsorte mit Festigkeits-, Expositions- und Konsistenzklasse.</p>
+  <h2>Lieferscheine heute</h2>
+  <div id="lsl"></div>
+  <h2>Auftragsübersicht</h2>
+  <div id="ovl"></div>
+</section>
+
+<style>
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.sh{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:8px;align-content:start}
+.sh h3{font-size:24px}.sh p{margin:0;color:var(--mut);font-size:15px}.sh .pr{font:700 24px/1 'Barlow Condensed',sans-serif}
+.sh svg{width:100%;height:70px}
+</style>
+<section class="view pg" id="v-fuhr" hidden>
+  <h1>Fuhrpark</h1>
+  <p>Die Stammdaten sagen dem Dispo-Programm, welche Fahrzeuge es gibt, was sie laden dürfen und ob eins gesperrt ist. Ein gesperrtes Fahrzeug lässt sich nicht anmelden und bleibt in der Fahrzeugleiste rot.</p>
+  <h2>Stammdaten</h2>
+  <div id="stamm"></div>
+  <h2>Fahrzeuge kaufen</h2>
+  <div class="shop" id="shop"></div>
+</section>
+
+<style>
+.qz{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:780px}
+.qz h3{font-size:26px;margin-bottom:6px}
+.qz .sit{font-size:18px;margin:6px 0 12px}
+.qz .opts{display:grid;gap:8px}
+.qz .opts button{text-align:left;min-height:48px;padding:8px 12px;border:1px solid var(--line);background:var(--pan);border-radius:10px;font-weight:600}
+.qz .opts button:disabled{opacity:1;cursor:default}.qz .opts button.r{border-color:#1f9d55;background:light-dark(#e7f6ec,#163322)}
+.qz .opts button.f{border-color:#d93025;background:light-dark(#fde8e6,#3a1714)}
+.qz .ex{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--chip)}
+.lc{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:16px}
+.lc .sh{min-height:160px}
+.prog{color:var(--mut);font-weight:600}
+</style>
+<section class="view pg" id="v-lern" hidden>
+  <h1>Lernecke</h1>
+  <p>Zwei Übungen ohne Zeitdruck. Für jede Antwort, die beim ersten Versuch stimmt, gibt es Erfahrung und ein kleines Trinkgeld.</p>
+  <div class="lc" id="lcards"></div>
+  <div id="quiz"></div>
+  <p class="prog" style="font-size:14px;margin-top:14px">Die Störungssuche zeigt die allgemeine Logik von Dispo-Systemen. Sie stammt nicht aus dem Handbuch eines bestimmten Herstellers. Was die Farben in eurem Programm genau bedeuten, steht in dessen Legende.</p>
+</section>
+</main>
+
+<style>
+dialog{border:0;border-radius:14px;padding:0;max-width:min(680px,94vw);width:100%;background:var(--pan);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dlg{padding:20px;max-height:84vh;overflow:auto}
+.dlg h2{font-size:34px;margin-bottom:8px}.dlg h3{font-size:22px;margin:16px 0 4px}
+.dlg p,.dlg li{max-width:68ch}
+.dlg .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.big{font-size:40px;color:var(--acc);letter-spacing:4px}
+.kv{display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px 18px;margin:10px 0}
+.kv b{text-align:right}
+</style>
+<dialog id="dlg"><div class="dlg" id="dlgb"></div></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const hm=m=>{m=Math.max(0,Math.round(m));return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>Math.round(n).toLocaleString('de-DE')+' €';
+const RATE=2, END=1080, AGE=90, CEM=0.3, SILO=60;
+
+/* ---------- Stammdaten ---------- */
+const TYPES={fm:'Fahrmischer 8 m³',kip:'Kipper 25 t',pump:'Autobetonpumpe 36 m',rent:'Fremd-Fahrmischer 8 m³'};
+const BASE={
+ FM1:{name:'FM 1',plate:'KW-B 101',type:'fm',cap:8,hu:'05/2027'},
+ FM2:{name:'FM 2',plate:'KW-B 102',type:'fm',cap:8,hu:'08/2027'},
+ FM3:{name:'FM 3',plate:'KW-B 103',type:'fm',cap:8,hu:'03/2027'},
+ FM4:{name:'FM 4',plate:'KW-B 104',type:'fm',cap:8,hu:'11/2026'},
+ FM5:{name:'FM 5',plate:'KW-B 105',type:'fm',cap:8,hu:'10/2027'},
+ K1:{name:'Kipper 1',plate:'KW-K 201',type:'kip',cap:25,hu:'06/2027'},
+ K2:{name:'Kipper 2',plate:'KW-K 202',type:'kip',cap:25,hu:'09/2027'},
+ P1:{name:'Pumpe 36',plate:'KW-P 301',type:'pump',cap:0,hu:'04/2027'}
+};
+const SHOP=[{t:'fm',name:'Fahrmischer',price:6500,txt:'Trommel 8 m³. Mehr Fahrmischer heißt engerer Takt auf großen Baustellen.'},
+ {t:'kip',name:'Kipper',price:4500,txt:'Dreiseitenkipper für 25 t Kies, Sand oder Splitt.'},
+ {t:'pump',name:'Autobetonpumpe',price:9000,txt:'36-m-Mast. Damit kannst du zwei Pumpenbaustellen gleichzeitig beliefern.'}];
+const COST={fm:.8,kip:.7,pump:1.2,rent:1.6};
+const PRICE={beton:95,kies:14,pump:400};
+
+const C=(cust,site,kind,sorte,qty,start,takt,drive,pump)=>({cust,site,kind,sorte,qty,start,takt,drive,pump:!!pump});
+const DAYS=[
+ {id:1,title:'Erster Arbeitstag',sub:'Anmelden und zwei kleine Aufträge',start:360,fleet:['FM1','FM2'],drivers:[['Kemal',360],['Jana',360]],silo:50,hints:true,
+  orders:[C('Familie Schulte','Bodenplatte Garage','beton','C25/30 XC2 F3',14,450,25,20),C('Gartenbau Lenz','Streifenfundament','beton','C20/25 XC1 F3',8,540,0,15)],events:[]},
+ {id:2,title:'Im Takt',sub:'Deckenbeton mit 20-Minuten-Takt und ein gesperrtes Fahrzeug',start:360,fleet:['FM1','FM2','FM3','FM4'],block:{FM4:'HU abgelaufen (11/2026)'},drivers:[['Kemal',360],['Jana',360],['Piotr',375],['Lea',360]],silo:50,hints:true,
+  orders:[C('Wohnbau Kaiser','Geschossdecke Haus 3','beton','C30/37 XC1 F3',32,420,20,20),C('Schreinerei Vogt','Hallenboden','beton','C25/30 XC2 F3',12,570,20,15),C('Stadt Werkhof','Fundament Salzhalle','beton','C30/37 XF2 F3',8,660,0,30)],events:[]},
+ {id:3,title:'Mit Pumpe',sub:'Die Pumpe muss vor dem ersten Fahrmischer stehen',start:360,fleet:['FM1','FM2','FM3','P1'],drivers:[['Kemal',360],['Jana',360],['Piotr',360],['Mirko',360]],silo:50,
+  orders:[C('Bau Hartmann','Kellerwände Mehrfamilienhaus','beton','C30/37 XC4 F4',24,480,20,25,1),C('Praxis Dr. Imhof','Kellersohle','beton','C25/30 XC2 F3',16,630,15,15),C('Hof Brandt','Siloplatte','beton','C35/45 XA1 F3',20,780,20,30,1)],events:[]},
+ {id:4,title:'Kies und Silo',sub:'Kipper fahren Schüttgut, das Zementsilo ist knapp',start:360,fleet:['FM1','FM2','FM3','K1','K2','P1'],drivers:[['Kemal',360],['Jana',360],['Piotr',360],['Mirko',360],['Svenja',360],['Ali',390]],silo:14,
+  orders:[C('Straßenbau Röder','Frostschutzschicht','kies','Kies 0/32',75,450,30,20),C('Bau Hartmann','Decke Mehrfamilienhaus','beton','C30/37 XC1 F3',24,510,20,25,1),C('GaLa Fink','Pflasterbett','kies','Splitt 2/5',25,600,0,15),C('Neubau Özdemir','Bodenplatte','beton','C25/30 XC2 F3',24,660,15,20)],
+  events:[{t:362,type:'note',text:'Laborant: „Im Zementsilo sind nur noch 14 t. Für heute reicht das nicht."'}]},
+ {id:5,title:'Störungen',sub:'Fahrer krank, Hydraulikschaden, Funkloch',start:360,fleet:['FM1','FM2','FM3','FM4','K1','P1'],drivers:[['Kemal',360],['Jana',360,1],['Piotr',360],['Lea',360],['Svenja',360],['Mirko',360]],silo:55,
+  orders:[C('Wohnbau Kaiser','Bodenplatte Haus 4','beton','C25/30 XC2 F3',40,420,20,20),C('Kiesgrube Nord','Wegebau','kies','Kies 0/45',50,480,40,25),C('Sporthalle Ost','Tribünenwände','beton','C30/37 XC4 F4',24,540,15,25,1),C('Kita Sonnenschein','Fundamentplatte','beton','C25/30 XC2 F3',16,720,20,15)],
+  events:[{t:550,type:'defect',v:'FM2',why:'Hydraulikschaden an der Trommel'},{t:600,type:'offline'},{t:660,type:'shift',o:3,by:30,text:'Kita Sonnenschein ruft an: „Die Bewehrung ist noch nicht abgenommen. Bitte alles 30 Minuten später."'}]},
+ {id:6,title:'Großbaustelle',sub:'96 m³ Bodenplatte im 10-Minuten-Takt',start:360,fleet:['FM1','FM2','FM3','FM4','P1'],drivers:[['Kemal',360],['Jana',360],['Piotr',360],['Lea',360],['Mirko',360]],silo:60,
+  orders:[C('Logistik Weber','Bodenplatte Halle 2','beton','C30/37 XC4 F4',96,450,10,15,1),C('Familie Arslan','Terrasse','beton','C25/30 XF1 F3',6,840,0,20)],
+  events:[{t:362,type:'note',text:'Bauleiter Weber: „12 Fuhren, alle 10 Minuten eine. Die Kolonne wartet nicht gern."'}]}
+];
+const FREE={id:7,title:'Freies Spiel',sub:'Zufällige Aufträge mit deinem ganzen Fuhrpark',free:true};
+
+/* ---------- Lernecke ---------- */
+const TROUBLE=[
+ {s:'Freitag, 21:40 Uhr. Du schaust noch einmal in die Dispo. Alle LKW sind rot.',o:['Die Telematik-Schnittstelle ist kaputt, sofort die IT anrufen.','Das ist normal: Die Schicht ist vorbei, die Fahrzeuge sind abgemeldet.','Alle Fahrzeuge haben eine Störung gemeldet.'],r:1,e:'Nach Feierabend melden sich die Fahrer ab. Viele Dispo-Programme zeigen abgemeldete Fahrzeuge rot oder grau. Erst wenn sie morgens nach der Anmeldung noch rot sind, lohnt sich die Fehlersuche.'},
+ {s:'Montag, 06:05 Uhr. Die Fahrer stehen schon auf dem Hof, aber in der Fahrzeugleiste sind alle LKW rot.',o:['Für heute ist noch kein Fahrzeug angemeldet bzw. keinem ist ein Fahrer zugeordnet.','Das Zementsilo ist leer.','Die Fahrzeuge sind in den Stammdaten gelöscht.'],r:0,e:'Jeder Tag beginnt mit der Anmeldung: Fahrer zum Fahrzeug, Fahrzeug anmelden. Ohne das gilt ein LKW als nicht einsatzbereit. Je nach System melden sich die Fahrer auch selbst am Bordgerät an.'},
+ {s:'09:30 Uhr. Bei dir sind alle LKW rot, dein Kollege am Nachbarplatz sieht sie grün.',o:['Alle Fahrzeuge sind gleichzeitig ausgefallen.','Der Kollege hat ein anderes Programm.','Es liegt an deiner Ansicht: falsches Datum, falsches Werk oder ein Filter. Ansicht aktualisieren oder das Programm neu starten.'],r:2,e:'Wenn nur ein Arbeitsplatz etwas anderes sieht, liegt die Ursache dort. Häufig steht oben ein anderer Tag oder ein anderes Werk.'},
+ {s:'10:15 Uhr. An allen Arbeitsplätzen sind alle LKW rot. Die letzte Positionsmeldung ist bei jedem Fahrzeug von 09:12 Uhr.',o:['Die Schnittstelle zur Telematik bzw. der Server-Dienst steht. IT oder Software-Support informieren.','Alle Fahrer haben gleichzeitig Pause.','Das ist die Mittagspause des Systems.'],r:0,e:'Bleiben die Meldungen bei allen Fahrzeugen zur selben Minute stehen, kommt zentral nichts mehr an. Bis es behoben ist, per Funk oder Telefon disponieren und die Zeiten von Hand festhalten.'},
+ {s:'Nur FM 4 ist rot. Beim Anmelden erscheint „Fahrzeug gesperrt".',o:['Einfach einen anderen Fahrer nehmen.','In den Stammdaten nachsehen, warum er gesperrt ist, z. B. weil die HU abgelaufen ist. Nicht selbst entsperren.','Das Programm neu installieren.'],r:1,e:'Eine Sperre in den Stammdaten hat meist einen Grund: Prüftermin überfällig, Werkstatt, Unfall. Wer entsperren darf, regelt euer Betrieb.'},
+ {s:'FM 2 steht rot mit Warnzeichen. Der Fahrer meldet einen Hydraulikschaden.',o:['Weiter einplanen, das wird schon.','Fahrzeug aus der Planung nehmen, seine Fuhren auf andere LKW verteilen und die Werkstatt informieren.','Den Kunden absagen.'],r:1,e:'Eine Störung ist eine echte Rotmeldung. Jetzt zählt das Umplanen: Wer ist frei, wer kommt als Nächstes zurück, braucht es einen Fremd-Fahrmischer?'}
+];
+const KNOW=[
+ {s:'Der Fahrmischer soll um 08:00 Uhr an der Baustelle sein. Die Fahrzeit beträgt 25 Minuten, das Beladen dauert 6 Minuten. Wann muss das Beladen spätestens beginnen?',o:['07:35 Uhr','07:29 Uhr','07:54 Uhr'],r:1,e:'Rückwärts rechnen: 08:00 − 25 min Fahrt = 07:35 Abfahrt, minus 6 min Beladen = 07:29 Uhr.'},
+ {s:'Wie lange darf Transportbeton im Fahrmischer in der Regel unterwegs sein, bis er entladen ist (ohne Verzögerer)?',o:['30 Minuten','90 Minuten','4 Stunden'],r:1,e:'Faustregel nach DIN 1045-3: spätestens 90 Minuten nach der ersten Wasserzugabe entladen. Mit Verzögerer kann eine längere Zeit vereinbart werden.'},
+ {s:'Eine Baustelle bekommt alle 15 Minuten einen Fahrmischer. Ein Umlauf (laden, hin, entladen, zurück) dauert 60 Minuten. Wie viele Fahrmischer brauchst du mindestens?',o:['2','4','8'],r:1,e:'Umlaufzeit geteilt durch Takt: 60 / 15 = 4. Mit weniger Fahrzeugen reißt der Takt ab.'},
+ {s:'Welche Uhrzeit ist auf dem Lieferschein für Transportbeton besonders wichtig?',o:['Wann der Kunde angerufen hat','Wann der Fahrer Feierabend hat','Wann beladen wurde, also die erste Wasserzugabe'],r:2,e:'Von der Beladezeit aus wird die Verarbeitungszeit gerechnet. Deshalb steht sie auf jedem Lieferschein.'},
+ {s:'Wann muss die Autobetonpumpe an der Baustelle sein?',o:['Vor dem ersten Fahrmischer, mit genug Zeit zum Aufbauen','Gleichzeitig mit dem letzten Fahrmischer','Das ist egal'],r:0,e:'Ohne aufgebaute Pumpe kann kein Fahrmischer entladen. Im Spiel braucht der Aufbau 15 Minuten.'},
+ {s:'Was bedeutet die Konsistenzklasse F3?',o:['Festigkeit 3 N/mm²','Ausbreitmaß 420 bis 480 mm, also weicher Beton','Frostbeständig Stufe 3'],r:1,e:'F steht für das Ausbreitmaß. F3 ist weich (420 bis 480 mm), F4 sehr weich (490 bis 550 mm).'},
+ {s:'Für 24 m³ Beton mit 300 kg Zement je m³: Wie viel Zement braucht das Werk?',o:['0,72 t','7,2 t','72 t'],r:1,e:'24 × 300 kg = 7.200 kg = 7,2 t.'},
+ {s:'Ein Kunde verschiebt seine Baustelle um 30 Minuten. Ein Fahrmischer ist schon beladen unterwegs. Was ist das Risiko?',o:['Gar keins','Der Beton wird älter und erreicht vielleicht die 90-Minuten-Grenze','Der Fahrmischer verbraucht weniger Diesel'],r:1,e:'Wartezeit zählt zur Verarbeitungszeit. Wird es zu knapp, muss der Beton als Rückbeton zurück.'}
+];
+
+/* ---------- Zustand ---------- */
+const KEY='dispo-meister-v1';
+const P0=()=>({money:5000,xp:0,best:{},unlocked:1,sound:true,buy:{fm:0,kip:0,pump:0},quiz:{},free:0});
+let P=P0(), G=null, view='leit', quizState=null, acc=0, last=performance.now(), sig='', fired=0;
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')P=Object.assign(P0(),s,{buy:Object.assign({fm:0,kip:0,pump:0},s.buy||{})})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const hot=window.claude?.hot;
+
+/* ---------- Ton ---------- */
+let AC=null;
+function beep(f=660,d=.12,type='sine',v=.08){if(!P.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);const t=AC.currentTime;g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
+const alarm=()=>{beep(440,.18,'square',.05);setTimeout(()=>beep(330,.25,'square',.05),180)};
+
+/* ---------- Tag aufbauen ---------- */
+function rng(seed){let s=seed>>>0||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function boughtList(){const L=[];let n=6;for(let i=0;i<P.buy.fm;i++)L.push({id:'XF'+i,name:'FM '+(n++),plate:'KW-B 1'+(10+i),type:'fm',cap:8,hu:'12/2028'});
+ for(let i=0;i<P.buy.kip;i++)L.push({id:'XK'+i,name:'Kipper '+(3+i),plate:'KW-K 2'+(10+i),type:'kip',cap:25,hu:'12/2028'});
+ for(let i=0;i<P.buy.pump;i++)L.push({id:'XP'+i,name:'Pumpe 3'+(8+i),plate:'KW-P 3'+(10+i),type:'pump',cap:0,hu:'12/2028'});return L}
+function genFree(){const r=rng(Date.now()%1e9),pick=a=>a[Math.floor(r()*a.length)];
+ const cust=['Bau Hartmann','Wohnbau Kaiser','Gemeinde Talheim','Familie Krüger','Autohaus Meier','Landwirt Böhm','Schule am Park','Firma Stahlbau Kern','Hotel Seeblick','Bäckerei Hof'];
+ const site=['Bodenplatte','Kellerwände','Fundamente','Decke','Garagenboden','Stützmauer','Hofpflaster-Unterbau','Treppenhaus'];
+ const sort=['C25/30 XC2 F3','C30/37 XC4 F4','C20/25 XC1 F3','C30/37 XF2 F3','C35/45 XA1 F3'];
+ const orders=[];let t=420;const n=4+Math.floor(r()*2);
+ for(let i=0;i<n;i++){const kies=i===1&&r()<.7;
+  if(kies)orders.push(C(pick(cust),pick(['Wegebau','Drainage','Frostschutz']),'kies',pick(['Kies 0/32','Kies 8/16','Sand 0/2']),25*(1+Math.floor(r()*3)),t,35,10+Math.floor(r()*25)));
+  else orders.push(C(pick(cust),pick(site),'beton',pick(sort),4*(2+Math.floor(r()*9)),t,15+5*Math.floor(r()*3),12+Math.floor(r()*22),r()<.35));
+  t=Math.min(840,t+50+Math.floor(r()*70))}
+ const ev=[];if(r()<.6)ev.push({t:480+Math.floor(r()*180),type:'defect',v:'FM'+(1+Math.floor(r()*3)),why:pick(['Reifenschaden','Hydraulikschaden an der Trommel','Bremsdruck zu niedrig'])});
+ if(r()<.5)ev.push({t:540+Math.floor(r()*120),type:'offline'});
+ const fleet=['FM1','FM2','FM3','FM4','K1','P1'];const names=['Kemal','Jana','Piotr','Lea','Svenja','Mirko'];
+ return {id:7,title:'Freies Spiel',sub:'Zufällige Aufträge',start:360,free:true,fleet,drivers:fleet.map((f,i)=>[names[i],360]),silo:25+Math.floor(r()*30),orders,events:ev}}
+function startDay(id){MAP=null;msel=null;mfollow=false;mv={z:1,cx:MW/2,cy:MH/2};const D=id===7?genFree():DAYS.find(d=>d.id===id);if(!D)return;
+ const veh=D.fleet.map(k=>({id:k,...BASE[k]})).concat(boughtList());
+ const drivers=D.drivers.map(([n,from,sick])=>({n,from,sick:!!sick,v:null}));
+ veh.filter(v=>v.id.startsWith('X')).forEach((v,i)=>drivers.push({n:'Aushilfe '+(i+1),from:360,sick:false,v:null}));
+ G={day:id,D:{title:D.title,sub:D.sub,hints:!!D.hints,events:D.events,block:D.block||{}},t:D.start,speed:0,silo:D.silo,siloAt:0,plantUntil:0,yardUntil:0,
+  veh:veh.map(v=>Object.assign(v,{state:'off',driver:null,job:null,block:(D.block||{})[v.id]||''})),drivers,
+  orders:D.orders.map((o,i)=>({...o,k:'ABCDEFGH'[i],done:false,pumpVid:null,pumpReady:0,siteUntil:0,
+   loads:split(o).map((a,j)=>({amt:a,soll:o.start+j*o.takt,st:'open',vid:null,late:0}))})),
+  fired:[],log:[],ls:[],lsNo:4711+Math.floor(Math.random()*400),rev:0,cost:0,late:0,rueck:0,offline:false,offAt:0,snap:null,recon:0,rented:0,ended:false,sel:{},frac:0};
+ log('Schichtbeginn. Alle Fahrzeuge sind noch nicht angemeldet und stehen deshalb rot in der Leiste.','');
+ sig='';show('leit');renderAll();beep(520,.1)}
+function split(o){const cap=o.kind==='kies'?25:8,a=[];let r=o.qty;while(r>0){a.push(Math.min(cap,r));r-=cap}return a}
+const ldDur=(O,L)=>O.kind==='kies'?5:Math.round(L.amt*.75);
+const unDur=(O,L)=>O.kind==='kies'?6:Math.round(L.amt*1.25);
+const vById=id=>G.veh.find(v=>v.id===id);
+const vType=O=>O.kind==='kies'?['kip']:['fm','rent'];
+function log(text,cls){G.logN=(G.logN||0)+1;G.log.unshift({t:G.t,text,cls});G.log.length=Math.min(G.log.length,60)}
+
+/* ---------- Aktionen ---------- */
+function anmelden(id){const v=vById(id);if(!v||v.state!=='off')return;
+ if(v.block){log(v.name+' lässt sich nicht anmelden: Fahrzeug gesperrt – '+v.block+'.','w');alarm();return renderAll()}
+ const dn=G.sel[id];const d=G.drivers.find(x=>x.n===dn);
+ if(!d){log('Wähle zuerst einen Fahrer für '+v.name+'.','w');return renderAll()}
+ if(d.sick){log(d.n+' hat sich krankgemeldet.','w');return renderAll()}
+ if(d.v){log(d.n+' sitzt schon auf einem anderen Fahrzeug.','w');return renderAll()}
+ if(G.t<d.from){log(d.n+' beginnt erst um '+hm(d.from)+'.','w');return renderAll()}
+ d.v=id;v.driver=d.n;v.state='free';log(v.name+' angemeldet mit '+d.n+'. Status grün: frei im Werk.','ok');beep(780,.08);renderAll()}
+function abmelden(id){const v=vById(id);if(!v||v.state!=='free')return;const d=G.drivers.find(x=>x.n===v.driver);if(d)d.v=null;v.driver=null;v.state='off';log(v.name+' abgemeldet.','');renderAll()}
+function assign(oi,id){if(G.offline){log('Kein Fahrzeugstatus: Ohne Telematik kannst du nicht sicher einplanen.','w');return renderAll()}
+ const O=G.orders[oi],v=vById(id);if(!O||!v||v.state!=='free')return;
+ if(v.type==='pump'){if(!O.pump||O.pumpVid)return;v.state='plan';v.job={o:oi,pump:1};v.tDep=Math.max(G.t,O.start-15-O.drive);O.pumpVid=v.id;
+  log(v.name+' für '+O.cust+' eingeplant, Abfahrt '+hm(v.tDep)+'.','');return renderAll()}
+ if(!vType(O).includes(v.type))return;
+ const li=O.loads.findIndex(l=>l.st==='open');if(li<0)return;const L=O.loads[li];
+ if(O.pump&&!O.pumpVid)log('Achtung: Für '+O.cust+' ist noch keine Pumpe eingeplant. Ohne Pumpe kann der Fahrmischer nicht entladen.','w');
+ v.state='plan';v.job={o:oi,l:li};v.tLoad=Math.max(G.t,L.soll-O.drive-ldDur(O,L));L.st='plan';L.vid=v.id;
+ log(v.name+' → '+O.cust+', Fuhre '+(li+1)+'. Beladen ab '+hm(v.tLoad)+'.','');beep(700,.06);renderAll()}
+function unassign(oi,li){const O=G.orders[oi],L=O.loads[li];if(L.st!=='plan')return;const v=vById(L.vid);
+ if(v&&v.state==='plan'){v.state='free';v.job=null}L.st='open';L.vid=null;renderAll()}
+function unpump(oi){const O=G.orders[oi],v=vById(O.pumpVid);if(v&&v.state==='plan'){v.state='free';v.job=null;O.pumpVid=null;renderAll()}}
+function werkstatt(id){const v=vById(id);if(!v||v.state!=='defect'||v.tRep)return;v.tRep=G.t+45;G.cost+=250;log('Werkstatt für '+v.name+' gerufen (250 €). Fertig gegen '+hm(v.tRep)+'.','');renderAll()}
+function siloOrder(){if(G.siloAt)return;G.siloAt=G.t+45;G.cost+=1400;log('Silozug mit 25 t Zement bestellt (1.400 €). Ankunft gegen '+hm(G.siloAt)+'.','ok');renderAll()}
+function rent(){if(G.rented>=3)return;G.rented++;G.cost+=120;const v={id:'R'+G.rented,name:'Fremd '+G.rented,plate:'Subunternehmer',type:'rent',cap:8,hu:'',state:'coming',tArr:G.t+30,driver:'Fremdfahrer',job:null,block:''};
+ G.veh.push(v);log('Fremd-Fahrmischer angefordert (120 € Anfahrt, danach 96 €/h). Da gegen '+hm(v.tArr)+'.','');renderAll()}
+function reconnect(){if(!G.offline||G.recon)return;G.recon=G.t+2;log('Schnittstelle wird neu verbunden …','');renderAll()}
+
+/* ---------- Ereignisse ---------- */
+function applyDefect(v){if(v.state==='plan'&&v.job){const O=G.orders[v.job.o];if(v.job.pump)O.pumpVid=null;else{const L=O.loads[v.job.l];L.st='open';L.vid=null}}
+ v.job=null;v.state='defect';v.pend=null;log(v.name+' meldet Störung: '+v.why+'. Fahrzeug steht rot.','w');alarm();G.speed=0}
+function fire(e){
+ if(e.type==='note'){log(e.text,'');beep(600,.1)}
+ if(e.type==='defect'){const v=vById(e.v);if(!v)return;v.why=e.why;if(['free','plan','off'].includes(v.state))applyDefect(v);else{v.pend=1;log('Funk von '+v.name+': „Die Trommel macht Geräusche, ich komme erst noch zurück."','w')}}
+ if(e.type==='offline'){G.offline=true;G.offAt=G.t;G.snap=JSON.parse(JSON.stringify(G.veh));log('Seit '+hm(G.t)+' kommen keine Statusmeldungen mehr von den Fahrzeugen. Alle stehen auf „kein Signal".','w');alarm();G.speed=0}
+ if(e.type==='shift'){const O=G.orders[e.o];if(!O)return;O.start+=e.by;O.loads.forEach(L=>{if(L.st==='open'||L.st==='plan')L.soll+=e.by;if(L.st==='plan'){const v=vById(L.vid);if(v&&v.state==='plan')v.tLoad=Math.max(G.t,L.soll-O.drive-ldDur(O,L))}});
+  const pv=vById(O.pumpVid);if(pv&&pv.state==='plan')pv.tDep=Math.max(G.t,O.start-15-O.drive);log(e.text,'w');alarm();G.speed=0}
+}
+
+/* ---------- Simulation ---------- */
+function step(){const m=++G.t;
+ G.D.events.forEach((e,i)=>{if(e.t===m&&!G.fired.includes(i)){G.fired.push(i);fire(e)}});
+ if(G.siloAt&&m>=G.siloAt){G.silo=Math.min(SILO,G.silo+25);G.siloAt=0;log('Silozug ist da: +25 t Zement.','ok');beep(820,.1)}
+ if(G.recon&&m>=G.recon){G.offline=false;G.recon=0;G.snap=null;log('Telematik wieder verbunden. Die Fahrzeuge melden ihren Status.','ok');beep(820,.1)}
+ for(const v of G.veh){
+  if(v.state!=='off'&&v.state!=='coming')G.cost+=COST[v.type];
+  const O=v.job?G.orders[v.job.o]:null;
+  if(v.state==='coming'&&m>=v.tArr){v.state='free';log(v.name+' ist im Werk und meldet sich frei.','ok')}
+  else if(v.state==='defect'&&v.tRep&&m>=v.tRep){v.state='free';v.tRep=0;log(v.name+' ist repariert und wieder frei.','ok')}
+  else if(v.state==='plan'&&v.job){if(v.job.pump){if(m>=v.tDep){v.state='out';v.t0=m;v.t1=m+O.drive}}else if(m>=v.tLoad){v.state='queue';v.q=m}}
+  else if(v.state==='load'&&m>=v.t1){v.state='out';v.t0=m;v.t1=m+O.drive}
+  else if(v.state==='out'&&m>=v.t1){v.state='site';v.arr=m;if(v.job.pump){O.pumpReady=m+15;log(v.name+' ist bei '+O.cust+' und baut auf (15 min).','')}}
+  else if(v.state==='unl'&&m>=v.t1){const L=O.loads[v.job.l];L.st='done';G.rev+=L.amt*PRICE[O.kind];back(v,O,m)}
+  else if(v.state==='back'&&m>=v.t1){v.state='free';v.job=null;if(v.pend)applyDefect(v)}
+ }
+ const pick=types=>G.veh.filter(v=>v.state==='queue'&&types.includes(v.type)).sort((a,b)=>a.tLoad-b.tLoad||a.q-b.q)[0];
+ if(G.plantUntil<=m){const v=pick(['fm','rent']);if(v){const O=G.orders[v.job.o],L=O.loads[v.job.l],need=L.amt*CEM;
+  if(G.silo+1e-9<need){if(G.siloWarn!==m-1)log('Mischanlage steht: zu wenig Zement im Silo ('+G.silo.toFixed(1)+' t). Silozug bestellen!','w');if(!G.siloWarn){alarm();G.speed=0}G.siloWarn=m}
+  else{G.siloWarn=0;G.silo-=need;v.state='load';v.t1=m+ldDur(O,L);v.tL=v.t1;G.plantUntil=v.t1;L.st='run';lschein(v,O,L,m)}}}
+ if(G.yardUntil<=m){const v=pick(['kip']);if(v){const O=G.orders[v.job.o],L=O.loads[v.job.l];v.state='load';v.t1=m+ldDur(O,L);v.tL=v.t1;G.yardUntil=v.t1;L.st='run';lschein(v,O,L,m)}}
+ G.orders.forEach((O,oi)=>{if(O.done)return;
+  const wait=G.veh.filter(v=>v.state==='site'&&v.job&&v.job.o===oi&&!v.job.pump).sort((a,b)=>a.arr-b.arr);
+  for(const v of wait){const L=O.loads[v.job.l];if(O.kind==='beton'&&m+unDur(O,L)-v.tL>AGE){
+    G.rueck++;G.cost+=350;L.st='open';L.vid=null;log('Rückbeton! '+v.name+' bei '+O.cust+': Der Beton wäre beim Entladen älter als 90 Minuten. Fuhre muss neu geliefert werden (350 €).','w');alarm();back(v,O,m)}}
+  const v=G.veh.filter(v=>v.state==='site'&&v.job&&v.job.o===oi&&!v.job.pump).sort((a,b)=>a.arr-b.arr)[0];
+  if(v&&O.siteUntil<=m){const L=O.loads[v.job.l];const pumpOk=!O.pump||(O.pumpReady&&m>=O.pumpReady);
+   if(m>=L.soll&&pumpOk){v.state='unl';v.t1=m+unDur(O,L);O.siteUntil=v.t1;L.late=Math.max(0,m-L.soll);
+    if(L.late){G.late+=L.late;G.cost+=L.late*3;log(O.cust+' wartete '+L.late+' min auf Fuhre '+(v.job.l+1)+(O.pump&&!pumpOk?'':'')+'.','w')}}
+   else if(O.pump&&!pumpOk&&m>=L.soll&&!O.pwarn){O.pwarn=1;log(O.cust+': Fahrmischer steht da, aber die Pumpe ist noch nicht aufgebaut!','w');alarm()}}
+  if(O.loads.every(L=>L.st==='done')){O.done=true;if(O.pump)G.rev+=PRICE.pump;log('Auftrag '+O.k+' ('+O.cust+') ist komplett geliefert.','ok');beep(880,.12);beep(1100,.12);
+   const pv=vById(O.pumpVid);if(pv){if(pv.state==='site')back(pv,O,m);else if(pv.state==='plan'){pv.state='free';pv.job=null}}}
+ });
+ if(m>=END)endDay(true);
+}
+function back(v,O,m){v.state='back';v.t0=m;v.t1=m+O.drive}
+function lschein(v,O,L,m){G.ls.push({no:G.lsNo++,t:m,v:v.name+' · '+v.plate,cust:O.cust,site:O.site,sorte:O.sorte,amt:L.amt+(O.kind==='kies'?' t':' m³'),li:O.loads.indexOf(L)+1})}
+
+/* ---------- Tagesende ---------- */
+function allDone(){return G.orders.every(O=>O.done)}
+function canEnd(){return allDone()&&G.veh.every(v=>['free','off','defect','coming'].includes(v.state))}
+function endDay(forced){if(!G||G.ended)return;G.ended=true;G.speed=0;
+ const loads=G.orders.flatMap(O=>O.loads),ok=loads.filter(L=>L.st==='done').length,all=loads.length;
+ let st=0;if(ok===all){st=G.late<=10&&!G.rueck?3:G.late<=45&&G.rueck<=1?2:1}else if(ok/all>=.5)st=1;
+ const profit=G.rev-G.cost,xp=40+st*30;P.money+=profit;P.xp+=xp;const k=String(G.day);
+ if(G.day<7){P.best[k]=Math.max(P.best[k]||0,st);if(st>=1&&P.unlocked<G.day+1)P.unlocked=G.day+1}else{P.free++}
+ save();G.veh.forEach(v=>{if(v.state!=='coming'){v.state='off';v.job=null}});
+ dlg(`<h2>${forced?'18:00 – Schichtende':'Feierabend'}</h2><div class="big" aria-label="${st} von 3 Sternen">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>
+ <div class="kv"><span>Fuhren geliefert</span><b>${ok} / ${all}</b><span>Wartezeit Baustellen</span><b>${G.late} min</b><span>Rückbeton</span><b>${G.rueck}</b><span>Umsatz</span><b>${eur(G.rev)}</b><span>Kosten</span><b>${eur(G.cost)}</b><span>Ergebnis</span><b>${eur(profit)}</b><span>Erfahrung</span><b>+${xp} XP</b></div>
+ <p><b>Schau mal in die Fahrzeugleiste:</b> Jetzt sind alle LKW rot. Das ist kein Fehler, die Fahrer haben sich nach Schichtende abgemeldet. Morgen früh meldest du sie wieder an.</p>
+ ${st<3?`<p class="prog">Für drei Sterne: alle Fuhren liefern, höchstens 10 Minuten Wartezeit insgesamt, kein Rückbeton.</p>`:''}
+ <div class="acts"><button class="pri" id="dnext">${G.day<6&&st>=1?'Nächster Tag':'Zur Tagesauswahl'}</button>${st<3?'<button class="sec" id="dagain">Tag wiederholen</button>':''}</div>`);
+ const d=G.day;$('#dnext').onclick=()=>{closeD();if(d<6&&st>=1)startDay(d+1);else{G=null;renderAll()}};
+ const a=$('#dagain');if(a)a.onclick=()=>{closeD();startDay(d)};
+ beep(660,.12);setTimeout(()=>beep(880,.16),140);renderAll()}
+
+/* ---------- Anzeige ---------- */
+const ST={off:['nicht angemeldet','#d93025'],defect:['Störung','#9b1c1c'],free:['frei im Werk','#1f9d55'],plan:['eingeplant','#7c4dff'],queue:['wartet an Anlage','#0e9aa7'],load:['wird beladen','#0e9aa7'],out:['Hinfahrt','#d99a00'],site:['an Baustelle','#2563eb'],unl:['entlädt','#2563eb'],back:['Rückfahrt','#64748b'],coming:['Anfahrt zum Werk','#64748b']};
+const RANKS=['Azubi','Junior-Disponent','Disponent','Schichtleiter Dispo','Leitstand-Chef','Dispo-Meister'];
+function hdr(){const lvl=Math.floor(P.xp/200);$('#money').textContent=eur(P.money);$('#rank').textContent=RANKS[Math.min(lvl,5)]+' · Stufe '+(lvl+1);$('#xpbar').style.width=(P.xp%200)/2+'%';$('#snd').textContent=P.sound?'Ton an':'Ton aus'}
+function show(v){view=v;['leit','buch','fuhr','lern'].forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));renderAll();window.scrollTo(0,0)}
+function renderAll(){hdr();sig='';if(view==='leit')leit();if(view==='buch')buch();if(view==='fuhr')fuhr();if(view==='lern')lern()}
+function leit(){$('#start').hidden=!!G;$('#game').hidden=!G;if(!G){days();return}
+ tb();panels();scene()}
+function days(){$('#days').innerHTML=DAYS.concat([FREE]).map(d=>{const lock=d.id>P.unlocked&&!(d.free&&P.unlocked>6);const s=P.best[d.id]||0;
+ return `<button class="dc${lock?' lock':''}" data-day="${d.id}" ${lock?'disabled':''}><span class="prog">${d.free?'Ab Tag 6':'Tag '+d.id}</span><h3>${esc(d.title)}</h3><p>${esc(d.sub)}</p>${d.free?`<p>${P.free} Schichten gespielt</p>`:`<span class="st" aria-label="${s} von 3 Sternen">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>`}${lock?'<p>Noch gesperrt</p>':''}</button>`}).join('')}
+function tb(){$('#clock').textContent=hm(G.t);$('#dayt').innerHTML=`${G.day<7?'Tag '+G.day+': ':''}${esc(G.D.title)}<small>${esc(G.D.sub)}</small>`;
+ document.querySelectorAll('#spd button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===G.speed));
+ const te=$('#tele');te.textContent=G.offline?(G.recon?'Verbinde …':'Telematik getrennt – neu verbinden'):'Telematik: verbunden';te.classList.toggle('bad',G.offline&&!G.recon);
+ const sb=$('#silobtn');sb.textContent=G.siloAt?'Silozug kommt '+hm(G.siloAt):'Silo '+G.silo.toFixed(1)+' t · Silozug bestellen';sb.disabled=!!G.siloAt||G.ended;sb.classList.toggle('bad',G.silo<8&&!G.siloAt);
+ const r=$('#rent');r.textContent='Fremd-Fahrmischer anfordern ('+(3-G.rented)+')';r.disabled=G.rented>=3||G.ended;
+ const e=$('#endbtn');e.disabled=!canEnd()||G.ended;
+ $('#tally').textContent='Heute: '+eur(G.rev-G.cost);
+ const h=$('#hint');const ht=hint();h.hidden=!ht;h.innerHTML=ht||''}
+function hint(){if(!G||G.ended)return'';const D=G.D;
+ if(G.offline)return'<b>Kein Signal:</b> Alle Fahrzeuge zeigen „kein Signal". Klicke oben auf <b>Telematik getrennt – neu verbinden</b> und lass die Zeit laufen.';
+ if(G.siloWarn)return'<b>Silo leer:</b> Die Mischanlage kann nicht laden. Bestell einen Silozug.';
+ if(!D.hints)return'';
+ const on=G.veh.filter(v=>v.state!=='off');
+ if(!on.length)return'<b>Tipp:</b> Alle LKW sind rot, weil sie noch nicht angemeldet sind. Wähle links für jeden Fahrmischer einen Fahrer und klicke auf <b>Anmelden</b>.';
+ if(G.veh.some(v=>v.state==='off'&&!v.block&&G.drivers.some(d=>!d.v&&!d.sick&&G.t>=d.from)))return'<b>Tipp:</b> Melde auch die übrigen LKW an. Ein gesperrtes Fahrzeug bleibt rot, den Grund findest du unter Fuhrpark → Stammdaten.';
+ if(G.orders.some(O=>O.loads.some(L=>L.st==='open'))&&G.veh.some(v=>v.state==='free'))return'<b>Tipp:</b> Klicke beim Auftrag auf einen grünen LKW. Das Programm rechnet „Beladen ab" rückwärts: Sollzeit minus Fahrzeit minus Ladezeit.';
+ if(G.speed===0&&!allDone())return'<b>Tipp:</b> Starte die Uhr mit 1× oder schneller. Zurückkommende LKW kannst du gleich wieder einplanen.';
+ if(canEnd())return'<b>Geschafft:</b> Alle Fuhren sind geliefert und alle LKW zurück. Klicke auf <b>Feierabend</b>.';return''}
+function mkSig(){return JSON.stringify([G.veh.map(v=>[v.state,v.job,v.driver,v.tRep,G.sel[v.id]]),G.orders.map(O=>[O.done,O.pumpVid,O.start,O.loads.map(L=>L.st+L.vid+L.late)]),G.offline,G.recon,G.logN,G.ended,G.rented,Math.floor(G.t/5)])}
+function panels(){const s=mkSig();if(s===sig)return;sig=s;vlist();olist();funk()}
+function shownVeh(){return G.offline&&G.snap?G.snap:G.veh}
+function vlist(){const free=G.drivers.filter(d=>!d.v);
+ $('#vlist').innerHTML=G.veh.map((v,i)=>{const sv=shownVeh().find(x=>x.id===v.id)||v;const nos=G.offline&&v.state!=='off';
+  const [lab,col]=nos?['kein Signal · zuletzt '+hm(G.offAt),'#8a8f96']:ST[v.state];const O=v.job?G.orders[v.job.o]:null;let det='';
+  if(!nos){if(v.state==='off')det=v.block?'<span class="warn">Gesperrt: '+esc(v.block)+'</span>':'Kein Fahrer angemeldet';
+  else if(v.state==='defect')det='<span class="warn">'+esc(v.why||'Störung')+'</span>'+(v.tRep?' · Werkstatt bis '+hm(v.tRep):'');
+  else if(v.state==='plan')det=v.job.pump?'Pumpe für '+esc(O.cust)+' · Abfahrt '+hm(v.tDep):esc(O.cust)+' · Fuhre '+(v.job.l+1)+' · Beladen ab '+hm(v.tLoad);
+  else if(v.state==='coming')det='Fremdfirma · im Werk gegen '+hm(v.tArr);
+  else if(O)det=esc(O.cust)+(v.job.pump?' · Pumpe':' · Fuhre '+(v.job.l+1))+(['out','back','load','unl'].includes(v.state)?' · bis '+hm(v.t1):'');
+  else det='Fahrer: '+esc(v.driver||'')}
+  let act='';
+  if(v.state==='off'&&!v.block&&!G.ended){const opts=G.drivers.filter(d=>!d.v).map(d=>`<option value="${esc(d.n)}" ${G.sel[v.id]===d.n?'selected':''}>${esc(d.n)}${d.sick?' (krank)':d.from>G.t?' (ab '+hm(d.from)+')':''}</option>`).join('');
+   act=`<div class="row"><select data-sel="${v.id}" aria-label="Fahrer für ${esc(v.name)}"><option value="">Fahrer wählen …</option>${opts}</select><button class="mini go" data-on="${v.id}">Anmelden</button></div>`}
+  if(v.state==='free'&&!G.ended)act=`<div class="row"><button class="mini" data-offv="${v.id}">Abmelden</button></div>`;
+  if(v.state==='defect'&&!v.tRep)act=`<div class="row"><button class="mini go" data-rep="${v.id}">Werkstatt rufen (250 €)</button></div>`;
+  return `<div class="vc${nos?' nosig':''}" style="--c:${col}"><i style="background:${col}"></i><div><div class="top"><b>${esc(v.name)}</b><span class="pl">${esc(v.plate)} · ${TYPES[v.type].replace(/^\S+ /,'')}</span><button class="mapb" data-map="${v.id}" aria-label="${esc(v.name)} auf der Karte zeigen">Karte</button></div><span class="stl">${lab}</span><div class="det">${det}</div>${act}</div></div>`}).join('')
+ +(free.length?`<p class="prog" style="font-size:14px">Fahrer ohne Fahrzeug: ${free.map(d=>esc(d.n)+(d.sick?' (krank)':'')).join(', ')}</p>`:'')}
+function olist(){$('#olist').innerHTML=G.orders.map((O,oi)=>{const u=O.kind==='kies'?'t':'m³';
+ const lds=O.loads.map((L,li)=>{const v=L.vid?vById(L.vid):null;const c=L.st==='done'?'#1f9d55':L.st==='open'?'#d93025':L.st==='plan'?'#7c4dff':'#d99a00';
+  return `<span class="ld" style="--c:${c}"><i></i>${li+1} · ${L.amt} ${u} · ${hm(L.soll)}${v?' · '+esc(v.name):''}${L.late?' · <span class="warn">+'+L.late+'′</span>':''}${L.st==='plan'?`<button data-un="${oi},${li}" aria-label="Zuweisung lösen">✕</button>`:''}</span>`}).join('');
+ let nx='';
+ if(!O.done&&!G.ended){
+  if(O.pump&&!O.pumpVid){const ps=G.veh.filter(v=>v.type==='pump'&&v.state==='free');
+   nx+=`<div class="nx"><p><b>Pumpe fehlt.</b> Sie muss um ${hm(O.start-15)} aufgebaut stehen, also spätestens um ${hm(O.start-15-O.drive)} abfahren.</p><div class="chips">${ps.length?ps.map(v=>`<button class="vchip" data-as="${oi},${v.id}">${esc(v.name)} schicken</button>`).join(''):'<span class="prog">Keine Pumpe frei und angemeldet.</span>'}</div></div>`}
+  else if(O.pump&&O.pumpVid){const pv=vById(O.pumpVid);nx+=`<p class="prog" style="margin:4px 0">Pumpe: ${esc(pv.name)} · ${ST[pv.state][0]}${pv.state==='plan'?` <button class="mini" data-unp="${oi}">lösen</button>`:''}</p>`}
+  const li=O.loads.findIndex(L=>L.st==='open');
+  if(li>=0){const L=O.loads[li];const ab=Math.max(G.t,L.soll-O.drive-ldDur(O,L));const vs=G.veh.filter(v=>vType(O).includes(v.type)&&v.state==='free');
+   nx+=`<div class="nx"><p>Nächste Fuhre <b>${li+1}</b> · ${L.amt} ${u} · Soll an Baustelle <b>${hm(L.soll)}</b> · Beladen ab <b>${hm(ab)}</b>${ab<=G.t&&L.soll-O.drive-ldDur(O,L)<G.t?' <span class="warn">(schon knapp)</span>':''}</p>
+   <div class="chips">${G.offline?'<span class="warn">Kein Signal – Status der LKW unbekannt.</span>':vs.length?vs.map(v=>`<button class="vchip" data-as="${oi},${v.id}">${esc(v.name)}</button>`).join(''):`<span class="prog">Kein ${O.kind==='kies'?'Kipper':'Fahrmischer'} frei.</span>`}</div></div>`}}
+ return `<article class="oc${O.done?' done':''}"><h3>${O.k} · ${esc(O.site)}${O.done?' ✓':''}</h3><div class="cu">${esc(O.cust)}</div>
+ <div class="tags"><span class="tag">${esc(O.sorte)}</span><span class="tag">${O.qty} ${u}</span><span class="tag">ab ${hm(O.start)}</span>${O.loads.length>1?`<span class="tag">Takt ${O.takt} min</span>`:''}<span class="tag">Fahrzeit ${O.drive} min</span>${O.pump?'<span class="tag pu">mit Pumpe</span>':''}</div>
+ <div class="lds">${lds}</div>${nx}</article>`}).join('')}
+function funk(){$('#funk').innerHTML=G.log.map(l=>`<p class="${l.cls}"><time>${hm(l.t)}</time>${esc(l.text)}</p>`).join('');
+ $('#legend').innerHTML=Object.entries(ST).filter(([k])=>k!=='load'&&k!=='coming').map(([k,[l,c]])=>`<span class="stl" style="--c:${c};font-weight:600">${l}</span>`).join('')}
+
+/* ---------- Karte: vereinfacht nach dem Kreis Soest ---------- */
+const MW=2400,MH=1640,Y0=-70;
+const NODES={W:[1165,860],SO:[908,711],LS:[1615,219],WE:[335,792],ER:[1597,515],GE:[2114,382],WA:[1630,1316],RU:[2031,1083],BS:[1098,653],KB:[980,1064],DL:[831,1097],EN:[505,1064],AN:[1582,734],WI:[202,1064],WV:[469,491],HZ:[1006,272],LB:[689,267],BL:[1588,1126],
+ AW:[-90,860],XKW:[255,873],XWS:[416,882],XS:[891,825],XSO:[1069,782],XEA:[1574,644],XGE:[2108,491],AE:[2490,430],XWN:[312,715],XWZ:[297,787],XWI:[230,1010],AS:[640,1700],
+ B1W:[-90,760],B1E:[2490,330],B55N:[1660,-90],B55S:[1560,1620],B229S:[790,1620],B475N:[650,-90],B516S:[2050,1620],B63N:[40,-40]};
+const WK={x:NODES.W[0],y:NODES.W[1]};
+const EDGES=[
+ ['AW','XKW','a',[]],['XKW','XWS','a',[]],['XWS','XS','a',[[650,862]]],['XS','XSO','a',[]],['XSO','XEA','a',[[1320,718]]],['XEA','XGE','a',[[1850,562]]],['XGE','AE','a',[]],
+ ['XWN','XWZ','a',[]],['XWZ','XKW','a',[]],['XKW','XWI','a',[]],['XWI','AS','a',[[330,1170],[475,1288],[560,1430]]],
+ ['B1W','WE','b',[[100,775]]],['XWZ','WE','b',[]],['WE','SO','b',[[620,752]]],['ER','GE','b',[[1850,452]]],['GE','B1E','b',[]],
+ ['B55N','LS','b',[]],['LS','ER','b',[[1600,360]]],['ER','XEA','b',[]],['XEA','AN','b',[]],['AN','BL','b',[[1592,930]]],['BL','B55S','b',[[1575,1380]]],
+ ['SO','XS','b',[]],['XS','DL','b',[[862,960]]],['DL','B229S','b',[[815,1320]]],
+ ['B475N','LB','b',[]],['LB','SO','b',[[800,480]]],['SO','XSO','b',[[990,752]]],
+ ['XWS','KB','b',[[700,1000]]],['KB','WA','b',[[1300,1182]]],['WA','B516S','b',[[1840,1460]]],
+ ['B63N','XWN','b',[[230,480]]],['XWN','WE','b',[]],['WE','XWI','b',[[270,920]]],['XWI','WI','b',[]],
+ ['SO','BS','l',[]],['BS','ER','l',[[1350,590]]],['W','XSO','l',[[1110,840]]],['W','KB','l',[[1080,960]]],
+ ['SO','WV','l',[[690,600]]],['WV','WE','l',[[400,650]]],['WV','LB','l',[[560,380]]],['LB','HZ','l',[]],['HZ','LS','l',[[1300,250]]],['HZ','BS','l',[[1050,450]]],
+ ['LS','GE','l',[[1870,290]]],['AN','RU','l',[[1800,900]]],['RU','GE','l',[[2080,750]]],['RU','BL','l',[[1800,1112]]],['BL','WA','l',[[1612,1222]]],
+ ['EN','XWS','l',[[460,960]]],['EN','WI','l',[]],['EN','DL','l',[[680,1078]]],['DL','KB','l',[]],['KB','BS','l',[[1040,860]]]];
+const SPD={a:57,b:45,l:38,s:18};
+const TOWNS=[{k:'SO',n:'Soest',r:150,city:1},{k:'LS',n:'Lippstadt',r:140,city:1},{k:'WE',n:'Werl',r:115,city:1},{k:'ER',n:'Erwitte',r:85},{k:'GE',n:'Geseke',r:90},{k:'WA',n:'Warstein',r:95},{k:'RU',n:'Rüthen',r:75},
+ {k:'BS',n:'Bad Sassendorf',r:75},{k:'KB',n:'Möhnesee',r:70},{k:'EN',n:'Ense',r:65},{k:'AN',n:'Anröchte',r:70},{k:'WI',n:'Wickede (Ruhr)',r:75},{k:'WV',n:'Welver',r:65},{k:'HZ',n:'Lippetal-Herzfeld',r:60},{k:'LB',n:'Lippetal-Lippborg',r:55},{k:'BL',n:'Warstein-Belecke',r:55}];
+const EXITS=[['XKW','Kreuz Werl'],['XWS','Werl-Süd'],['XS','Soest'],['XSO','Soest-Ost'],['XEA','Erwitte/Anröchte'],['XGE','Geseke'],['XWN','Werl-Nord'],['XWZ','Werl-Zentrum'],['XWI','Wickede']];
+const INDS=[[1700,545,'Zementwerke'],[2200,430,'Zementwerke'],[1730,1300,'Steinbrüche'],[2120,1140,'Steinbruch']];
+const KREIS=[[1793, 0], [1885, -3], [1903, 14], [1975, -24], [1994, -6], [1995, 29], [2031, 28], [2032, 46], [1997, 82], [2015, 99], [2034, 99], [2053, 134], [2053, 151], [2035, 152], [2036, 170], [2091, 186], [2127, 185], [2147, 220], [2165, 237], [2184, 236], [2220, 253], [2238, 234], [2294, 286], [2312, 286], [2315, 356], [2337, 444], [2356, 461], [2358, 496], [2339, 479], [2303, 498], [2285, 517], [2250, 536], [2232, 555], [2214, 555], [2215, 573], [2197, 574], [2179, 592], [2124, 594], [2125, 612], [2108, 630], [2127, 648], [2090, 631], [2053, 633], [2054, 650], [2072, 650], [2073, 668], [2037, 687], [2019, 687], [2020, 723], [2039, 722], [2040, 740], [2021, 741], [2004, 759], [2024, 794], [2025, 830], [2064, 882], [2046, 882], [2065, 900], [2066, 917], [2083, 899], [2101, 898], [2138, 915], [2139, 933], [2121, 933], [2165, 1092], [2165, 1110], [2223, 1179], [2243, 1214], [2226, 1233], [2172, 1252], [2154, 1271], [2119, 1290], [2066, 1327], [2011, 1328], [2012, 1346], [1995, 1364], [2013, 1364], [1978, 1400], [1979, 1418], [1962, 1436], [1907, 1438], [1908, 1456], [1890, 1456], [1873, 1474], [1855, 1475], [1856, 1510], [1784, 1512], [1784, 1495], [1766, 1495], [1748, 1514], [1696, 1551], [1678, 1551], [1660, 1534], [1624, 1553], [1607, 1571], [1572, 1573], [1501, 1593], [1481, 1558], [1445, 1542], [1444, 1524], [1425, 1489], [1408, 1507], [1319, 1511], [1264, 1495], [1247, 1496], [1228, 1479], [1227, 1461], [1208, 1426], [1190, 1427], [1136, 1411], [1099, 1377], [1098, 1359], [1080, 1342], [1079, 1325], [1009, 1345], [955, 1330], [954, 1312], [935, 1295], [864, 1298], [830, 1317], [811, 1300], [794, 1301], [777, 1320], [721, 1269], [685, 1253], [684, 1235], [649, 1237], [630, 1220], [630, 1202], [593, 1168], [576, 1204], [541, 1206], [505, 1190], [487, 1191], [488, 1209], [453, 1210], [398, 1177], [381, 1196], [344, 1162], [361, 1144], [343, 1127], [324, 1092], [307, 1111], [308, 1129], [273, 1148], [239, 1185], [257, 1202], [240, 1203], [240, 1220], [223, 1239], [189, 1258], [188, 1241], [171, 1259], [152, 1225], [151, 1207], [132, 1173], [114, 1156], [149, 1154], [146, 1084], [128, 1084], [128, 1067], [109, 1032], [126, 1014], [107, 997], [106, 979], [123, 961], [122, 925], [103, 891], [102, 873], [119, 855], [135, 818], [135, 801], [117, 802], [134, 783], [116, 766], [96, 714], [94, 679], [112, 678], [129, 660], [163, 640], [181, 639], [180, 622], [215, 602], [321, 597], [339, 614], [339, 596], [356, 577], [336, 543], [335, 508], [352, 489], [368, 453], [403, 433], [401, 398], [437, 396], [454, 378], [453, 360], [435, 361], [434, 343], [451, 324], [469, 324], [465, 235], [500, 216], [554, 231], [589, 229], [588, 211], [569, 177], [515, 144], [443, 112], [442, 94], [460, 93], [476, 75], [474, 22], [491, 3], [544, 0], [563, 17], [616, 15], [617, 50], [635, 49], [634, 32], [686, 11], [705, 28], [776, 25], [776, 42], [848, 74], [848, 57], [866, 74], [867, 91], [902, 90], [918, 36], [917, 18], [970, 15], [970, 33], [1041, 30], [1060, 47], [1060, 65], [1096, 63], [1096, 81], [1132, 97], [1151, 132], [1168, 113], [1221, 111], [1223, 147], [1189, 184], [1190, 201], [1209, 236], [1175, 273], [1176, 291], [1247, 306], [1246, 288], [1264, 287], [1281, 269], [1317, 285], [1335, 284], [1387, 265], [1404, 246], [1456, 226], [1473, 208], [1468, 119], [1501, 65], [1517, 29], [1532, -25], [1550, -26], [1550, -44], [1569, -27], [1569, -9], [1662, -13], [1663, 5], [1719, 3], [1737, 20], [1756, 2], [1793, 0]];
+const NEIGH=[["Hamm", 224, 278], ["Hochsauerlandkreis", 1080, 1400], ["Märkischer Kreis", 131, 1350], ["Kreis Unna", 70, 949], ["Kreis Gütersloh", 1663, -40], ["Kreis Paderborn", 2326, 514], ["Kreis Warendorf", 810, 28]];
+const NBR=[[[-168, -70], [-133, -72], [-132, -54], [-114, -38], [-96, -38], [-95, -21], [-77, -4], [-77, -22], [-42, -23], [-25, -42], [28, -45], [27, -62], [44, -81], [62, -82], [79, -100], [97, -101], [115, -84], [98, -66], [135, -32], [189, -17], [224, -37], [242, -20], [243, -2], [280, 31], [264, 85], [370, 80], [424, 95], [442, 94], [443, 112], [515, 144], [569, 177], [588, 211], [589, 229], [554, 231], [500, 216], [465, 235], [469, 324], [451, 324], [434, 343], [435, 361], [453, 360], [454, 378], [437, 396], [401, 398], [403, 433], [368, 453], [352, 489], [335, 508], [336, 543], [356, 577], [339, 596], [339, 614], [321, 597], [215, 602], [180, 622], [181, 639], [163, 640], [129, 660], [112, 678], [76, 680], [76, 662], [56, 610], [37, 576], [54, 557], [53, 539], [33, 487], [-91, 493], [-109, 477], [-110, 459], [-128, 460], [-145, 478], [-198, 463], [-216, 464], [-215, 500], [-232, 518], [-249, 519], [-266, 538], [-285, 521], [-320, 523], [-328, 346], [-347, 312], [-364, 312], [-365, 295], [-348, 276], [-330, 275], [-312, 292], [-278, 255], [-243, 253], [-208, 234], [-210, 198], [-228, 199], [-246, 182], [-265, 148], [-284, 131], [-287, 42], [-270, 41], [-235, 22], [-218, 3], [-219, -14], [-202, -33], [-184, -34], [-168, -70]], [[3328, 914], [3346, 914], [3349, 949], [3461, 999], [3481, 1016], [3535, 1015], [3428, 1071], [3410, 1090], [3374, 1090], [3338, 1109], [3303, 1146], [3304, 1200], [3341, 1216], [3378, 1251], [3378, 1269], [3361, 1287], [3397, 1321], [3380, 1358], [3381, 1393], [3469, 1390], [3470, 1426], [3484, 1465], [3471, 1479], [3453, 1480], [3454, 1551], [3437, 1587], [3419, 1588], [3366, 1572], [3277, 1574], [3224, 1630], [3189, 1648], [3171, 1631], [3134, 1615], [3134, 1597], [3098, 1598], [3098, 1580], [3044, 1582], [2990, 1601], [2936, 1603], [2901, 1640], [2865, 1641], [2847, 1659], [2757, 1662], [2720, 1645], [2683, 1646], [2648, 1665], [2648, 1683], [2667, 1700], [2668, 1718], [2632, 1737], [2633, 1755], [2596, 1756], [2579, 1774], [2581, 1828], [2544, 1811], [2526, 1812], [2472, 1831], [2474, 1884], [2438, 1886], [2420, 1904], [2422, 1940], [2387, 1994], [2369, 1995], [2371, 2030], [2336, 2067], [2299, 2068], [2283, 2122], [2321, 2157], [2340, 2156], [2340, 2174], [2359, 2191], [2380, 2244], [2380, 2262], [2416, 2261], [2453, 2277], [2505, 2222], [2505, 2204], [2540, 2186], [2612, 2183], [2611, 2165], [2665, 2164], [2700, 2127], [2700, 2145], [2718, 2144], [2736, 2126], [2790, 2142], [2791, 2178], [2827, 2194], [2810, 2213], [2810, 2230], [2793, 2249], [2811, 2266], [2812, 2302], [2831, 2337], [2831, 2355], [2850, 2407], [2869, 2425], [2904, 2441], [2923, 2458], [2905, 2477], [2888, 2478], [2870, 2496], [2873, 2620], [2839, 2657], [2821, 2658], [2822, 2676], [2770, 2731], [2752, 2731], [2718, 2768], [2701, 2804], [2702, 2840], [2720, 2857], [2721, 2893], [2774, 2891], [2775, 2926], [2740, 2945], [2687, 2929], [2652, 2948], [2618, 2985], [2583, 3004], [2565, 3004], [2512, 2988], [2476, 2972], [2441, 2973], [2405, 2956], [2262, 2961], [2260, 2907], [2206, 2891], [2150, 2839], [2132, 2839], [2131, 2822], [2093, 2787], [2073, 2734], [2020, 2752], [1985, 2789], [1986, 2807], [1949, 2789], [1931, 2790], [1930, 2772], [1894, 2772], [1877, 2790], [1806, 2809], [1789, 2845], [1755, 2881], [1757, 2917], [1721, 2917], [1722, 2953], [1687, 2953], [1687, 2971], [1670, 2989], [1599, 2990], [1580, 2973], [1545, 2974], [1436, 2941], [1418, 2942], [1419, 2959], [1366, 2961], [1365, 2943], [1311, 2945], [1328, 2909], [1291, 2892], [1272, 2875], [1290, 2875], [1290, 2857], [1235, 2841], [1218, 2842], [1200, 2860], [1183, 2860], [1182, 2843], [1200, 2842], [1178, 2755], [1159, 2738], [1142, 2738], [1105, 2722], [1108, 2775], [1090, 2775], [1053, 2759], [1036, 2760], [1036, 2777], [1018, 2760], [1000, 2761], [999, 2743], [1016, 2707], [1049, 2671], [1065, 2617], [1046, 2600], [990, 2532], [936, 2516], [934, 2481], [916, 2464], [913, 2411], [929, 2375], [963, 2338], [961, 2286], [943, 2286], [926, 2305], [908, 2305], [908, 2288], [837, 2290], [800, 2274], [800, 2256], [746, 2259], [765, 2276], [766, 2311], [731, 2312], [677, 2297], [695, 2296], [694, 2278], [675, 2262], [658, 2262], [658, 2280], [589, 2318], [535, 2303], [534, 2285], [516, 2286], [481, 2288], [482, 2305], [464, 2306], [445, 2289], [428, 2290], [411, 2308], [429, 2325], [411, 2326], [392, 2292], [391, 2274], [356, 2275], [354, 2240], [371, 2222], [370, 2204], [352, 2187], [351, 2170], [314, 2136], [313, 2101], [330, 2100], [330, 2082], [347, 2064], [346, 2046], [363, 2028], [344, 1993], [308, 1995], [307, 1977], [325, 1977], [342, 1958], [360, 1957], [359, 1940], [376, 1921], [412, 1920], [392, 1885], [390, 1832], [372, 1815], [317, 1783], [316, 1765], [334, 1764], [332, 1729], [314, 1712], [312, 1677], [330, 1658], [329, 1641], [273, 1590], [273, 1572], [290, 1554], [270, 1520], [269, 1484], [287, 1484], [284, 1413], [265, 1396], [248, 1397], [264, 1361], [244, 1309], [207, 1275], [206, 1257], [189, 1258], [223, 1239], [240, 1220], [240, 1203], [257, 1202], [239, 1185], [273, 1148], [308, 1129], [307, 1111], [324, 1092], [343, 1127], [361, 1144], [344, 1162], [381, 1196], [398, 1177], [453, 1210], [488, 1209], [487, 1191], [505, 1190], [541, 1206], [576, 1204], [593, 1168], [630, 1202], [630, 1220], [649, 1237], [684, 1235], [685, 1253], [721, 1269], [777, 1320], [794, 1301], [811, 1300], [830, 1317], [864, 1298], [935, 1295], [954, 1312], [955, 1330], [1009, 1345], [1079, 1325], [1080, 1342], [1098, 1359], [1099, 1377], [1136, 1411], [1190, 1427], [1208, 1426], [1227, 1461], [1228, 1479], [1247, 1496], [1264, 1495], [1319, 1511], [1408, 1507], [1425, 1489], [1444, 1524], [1445, 1542], [1481, 1558], [1501, 1593], [1572, 1573], [1607, 1571], [1624, 1553], [1660, 1534], [1678, 1551], [1696, 1551], [1748, 1514], [1766, 1495], [1784, 1495], [1784, 1512], [1856, 1510], [1855, 1475], [1873, 1474], [1890, 1456], [1908, 1456], [1907, 1438], [1962, 1436], [1979, 1418], [1978, 1400], [2013, 1364], [1995, 1364], [2012, 1346], [2011, 1328], [2066, 1327], [2119, 1290], [2154, 1271], [2172, 1252], [2226, 1233], [2243, 1214], [2335, 1211], [2333, 1176], [2369, 1157], [2386, 1138], [2404, 1138], [2460, 1154], [2588, 1150], [2589, 1167], [2608, 1185], [2663, 1183], [2682, 1200], [2683, 1218], [2720, 1217], [2739, 1234], [2776, 1251], [2794, 1250], [2812, 1232], [2848, 1213], [2866, 1213], [2868, 1248], [2886, 1248], [2887, 1266], [2925, 1300], [2943, 1300], [2942, 1282], [2997, 1262], [3013, 1226], [3012, 1190], [3048, 1172], [3081, 1099], [3117, 1080], [3135, 1080], [3133, 1026], [3096, 1010], [3075, 957], [3056, 957], [3036, 922], [3036, 904], [3072, 903], [3070, 868], [3161, 865], [3159, 830], [3304, 826], [3287, 844], [3291, 897], [3310, 914], [3328, 914]], [[189, 1258], [206, 1257], [207, 1275], [244, 1309], [264, 1361], [248, 1397], [265, 1396], [284, 1413], [287, 1484], [269, 1484], [270, 1520], [290, 1554], [273, 1572], [273, 1590], [329, 1641], [330, 1658], [312, 1677], [314, 1712], [332, 1729], [334, 1764], [316, 1765], [317, 1783], [372, 1815], [390, 1832], [392, 1885], [412, 1920], [376, 1921], [359, 1940], [360, 1957], [342, 1958], [325, 1977], [307, 1977], [308, 1995], [344, 1993], [363, 2028], [346, 2046], [347, 2064], [330, 2082], [330, 2100], [313, 2101], [314, 2136], [351, 2170], [352, 2187], [370, 2204], [371, 2222], [354, 2240], [356, 2275], [391, 2274], [392, 2292], [411, 2326], [447, 2324], [450, 2395], [380, 2433], [400, 2485], [419, 2502], [423, 2590], [406, 2608], [407, 2626], [389, 2627], [388, 2609], [369, 2575], [351, 2576], [333, 2559], [300, 2631], [301, 2648], [248, 2651], [212, 2635], [194, 2636], [196, 2671], [125, 2674], [124, 2657], [71, 2659], [55, 2696], [38, 2714], [20, 2715], [-14, 2734], [39, 2749], [40, 2767], [78, 2818], [96, 2817], [95, 2800], [114, 2816], [114, 2834], [64, 2889], [66, 2925], [83, 2924], [84, 2942], [67, 2960], [73, 3083], [56, 3084], [39, 3103], [-16, 3070], [-33, 3089], [-69, 3073], [-104, 3075], [-174, 3096], [-191, 3097], [-192, 3080], [-228, 3082], [-244, 3100], [-245, 3082], [-264, 3066], [-299, 3068], [-318, 3033], [-335, 3052], [-405, 3073], [-509, 3115], [-564, 3065], [-582, 3066], [-583, 3048], [-602, 3031], [-568, 2994], [-569, 2976], [-588, 2960], [-641, 2945], [-642, 2927], [-677, 2947], [-730, 2950], [-817, 2972], [-888, 2959], [-907, 2942], [-908, 2924], [-874, 2887], [-878, 2816], [-912, 2853], [-949, 2820], [-950, 2802], [-932, 2801], [-933, 2784], [-952, 2767], [-968, 2786], [-988, 2751], [-973, 2697], [-956, 2678], [-957, 2661], [-1009, 2681], [-1027, 2682], [-1064, 2649], [-1065, 2631], [-1086, 2579], [-1102, 2598], [-1122, 2563], [-1124, 2528], [-1142, 2511], [-1143, 2494], [-1126, 2475], [-1109, 2474], [-1093, 2438], [-1059, 2400], [-1060, 2383], [-1079, 2366], [-1061, 2365], [-1044, 2346], [-1026, 2345], [-990, 2361], [-991, 2344], [-955, 2342], [-921, 2322], [-887, 2285], [-906, 2268], [-906, 2250], [-872, 2213], [-855, 2212], [-856, 2177], [-803, 2174], [-804, 2157], [-786, 2156], [-785, 2173], [-768, 2172], [-734, 2135], [-699, 2116], [-683, 2080], [-684, 2044], [-649, 2042], [-650, 2025], [-633, 1989], [-652, 1972], [-656, 1866], [-622, 1829], [-604, 1828], [-606, 1793], [-588, 1792], [-606, 1776], [-627, 1706], [-629, 1636], [-613, 1600], [-631, 1583], [-596, 1563], [-561, 1562], [-578, 1580], [-560, 1597], [-542, 1596], [-526, 1560], [-492, 1523], [-492, 1505], [-529, 1472], [-531, 1436], [-495, 1434], [-514, 1400], [-516, 1365], [-534, 1348], [-535, 1331], [-553, 1314], [-536, 1295], [-483, 1292], [-467, 1256], [-432, 1254], [-432, 1237], [-415, 1218], [-344, 1214], [-310, 1195], [-293, 1176], [-239, 1191], [-204, 1190], [-185, 1206], [-185, 1224], [-167, 1223], [-168, 1205], [-151, 1187], [-133, 1186], [-132, 1204], [-115, 1203], [-96, 1219], [-79, 1201], [-26, 1198], [-8, 1215], [10, 1214], [9, 1196], [26, 1178], [44, 1177], [44, 1195], [62, 1194], [97, 1174], [96, 1157], [114, 1156], [132, 1173], [151, 1207], [152, 1225], [171, 1259], [188, 1241], [189, 1258]], [[-287, 42], [-284, 131], [-265, 148], [-246, 182], [-228, 199], [-210, 198], [-208, 234], [-243, 253], [-278, 255], [-312, 292], [-330, 275], [-348, 276], [-365, 295], [-364, 312], [-347, 312], [-328, 346], [-320, 523], [-285, 521], [-266, 538], [-249, 519], [-232, 518], [-215, 500], [-216, 464], [-198, 463], [-145, 478], [-128, 460], [-110, 459], [-109, 477], [-91, 493], [33, 487], [53, 539], [54, 557], [37, 576], [56, 610], [76, 662], [76, 680], [94, 679], [96, 714], [116, 766], [134, 783], [117, 802], [135, 801], [135, 818], [119, 855], [102, 873], [103, 891], [122, 925], [123, 961], [106, 979], [107, 997], [126, 1014], [109, 1032], [128, 1067], [128, 1084], [146, 1084], [149, 1154], [96, 1157], [97, 1174], [62, 1194], [44, 1195], [44, 1177], [26, 1178], [9, 1196], [10, 1214], [-8, 1215], [-26, 1198], [-79, 1201], [-96, 1219], [-115, 1203], [-132, 1204], [-133, 1186], [-151, 1187], [-168, 1205], [-167, 1223], [-185, 1224], [-185, 1206], [-204, 1190], [-239, 1191], [-293, 1176], [-310, 1195], [-344, 1214], [-415, 1218], [-432, 1237], [-432, 1254], [-467, 1256], [-483, 1292], [-536, 1295], [-553, 1314], [-535, 1331], [-534, 1348], [-516, 1365], [-514, 1400], [-495, 1434], [-531, 1436], [-529, 1472], [-492, 1505], [-492, 1523], [-526, 1560], [-542, 1596], [-560, 1597], [-578, 1580], [-561, 1562], [-596, 1563], [-631, 1583], [-649, 1584], [-668, 1550], [-686, 1550], [-739, 1536], [-756, 1554], [-792, 1556], [-793, 1521], [-775, 1520], [-794, 1503], [-829, 1505], [-830, 1488], [-848, 1471], [-866, 1472], [-849, 1453], [-868, 1419], [-852, 1383], [-781, 1379], [-766, 1308], [-766, 1290], [-749, 1289], [-732, 1270], [-750, 1254], [-752, 1219], [-734, 1218], [-699, 1198], [-682, 1197], [-665, 1178], [-646, 1213], [-645, 1230], [-610, 1229], [-593, 1210], [-576, 1174], [-559, 1155], [-579, 1103], [-598, 1086], [-600, 1034], [-565, 1014], [-531, 977], [-496, 975], [-497, 957], [-479, 956], [-480, 939], [-500, 869], [-484, 833], [-502, 816], [-520, 817], [-555, 836], [-574, 802], [-575, 767], [-558, 748], [-559, 730], [-576, 749], [-611, 751], [-613, 716], [-597, 679], [-615, 662], [-632, 681], [-633, 663], [-686, 666], [-686, 649], [-704, 650], [-739, 669], [-756, 670], [-791, 690], [-879, 694], [-880, 677], [-863, 658], [-882, 624], [-917, 626], [-969, 646], [-1004, 666], [-1021, 667], [-1038, 686], [-1092, 671], [-1127, 655], [-1110, 654], [-1093, 635], [-1094, 618], [-1112, 601], [-1113, 583], [-1061, 563], [-1044, 544], [-1026, 543], [-992, 523], [-994, 470], [-977, 452], [-996, 417], [-1015, 400], [-997, 399], [-1052, 349], [-1036, 330], [-1037, 295], [-1142, 301], [-1145, 248], [-1092, 245], [-1074, 261], [-1023, 223], [-1026, 152], [-1063, 101], [-1082, 84], [-1099, 85], [-1102, 32], [-1084, 31], [-1067, 12], [-1068, -6], [-1033, -8], [-1016, -26], [-965, -65], [-928, -31], [-927, -13], [-944, 5], [-943, 23], [-890, 20], [-856, 1], [-821, -1], [-817, 88], [-798, 104], [-798, 122], [-760, 173], [-759, 191], [-742, 172], [-724, 172], [-725, 154], [-691, 134], [-674, 116], [-621, 113], [-604, 94], [-570, 75], [-552, 74], [-551, 91], [-534, 73], [-535, 55], [-553, 38], [-500, 36], [-499, 71], [-482, 52], [-446, 50], [-446, 68], [-427, 85], [-410, 66], [-411, 49], [-394, 48], [-377, 29], [-378, -6], [-326, -27], [-307, -10], [-305, 43], [-287, 42]], [[1811, -1882], [1867, -1831], [1885, -1831], [1920, -1850], [1956, -1851], [1957, -1833], [1975, -1834], [1993, -1816], [1995, -1781], [1960, -1744], [1962, -1709], [1945, -1673], [1927, -1672], [1930, -1602], [1948, -1584], [1931, -1566], [1895, -1565], [1860, -1546], [1842, -1546], [1861, -1529], [1880, -1494], [1881, -1476], [1918, -1441], [1954, -1442], [1973, -1425], [1973, -1407], [1955, -1407], [1956, -1389], [1940, -1353], [1958, -1336], [1941, -1318], [1923, -1317], [1942, -1282], [1889, -1263], [1890, -1245], [1855, -1227], [1856, -1209], [1820, -1208], [1803, -1190], [1785, -1189], [1784, -1207], [1766, -1224], [1730, -1223], [1713, -1205], [1731, -1206], [1749, -1188], [1767, -1189], [1769, -1136], [1841, -1138], [1859, -1120], [1879, -1085], [1896, -1086], [1985, -1106], [1986, -1088], [2004, -1089], [2022, -1071], [2040, -1072], [2059, -1055], [2060, -1037], [2098, -967], [2100, -932], [2117, -950], [2187, -987], [2206, -970], [2225, -935], [2260, -953], [2260, -971], [2296, -972], [2332, -955], [2349, -974], [2385, -974], [2402, -993], [2420, -993], [2456, -994], [2493, -977], [2494, -960], [2511, -960], [2548, -943], [2638, -946], [2638, -928], [2751, -807], [2810, -684], [2828, -667], [2829, -649], [2596, -643], [2579, -625], [2540, -695], [2502, -747], [2469, -675], [2416, -656], [2399, -638], [2294, -582], [2241, -563], [2224, -544], [2206, -544], [2188, -526], [2172, -490], [2173, -472], [2157, -419], [2139, -418], [2122, -400], [2104, -400], [2087, -381], [2052, -363], [2016, -362], [1964, -307], [1946, -307], [1895, -252], [1843, -180], [1826, -144], [1810, -54], [1811, -36], [1793, 0], [1756, 2], [1737, 20], [1719, 3], [1663, 5], [1662, -13], [1569, -9], [1569, -27], [1550, -44], [1550, -26], [1532, -43], [1513, -78], [1513, -96], [1495, -95], [1494, -167], [1458, -165], [1457, -201], [1439, -200], [1421, -218], [1420, -236], [1402, -253], [1366, -251], [1348, -268], [1347, -322], [1364, -340], [1363, -394], [1308, -428], [1308, -446], [1289, -498], [1217, -495], [1199, -512], [1198, -530], [1215, -566], [1233, -550], [1251, -550], [1251, -568], [1233, -567], [1250, -586], [1250, -604], [1213, -638], [1213, -656], [1194, -691], [1140, -688], [1138, -742], [1121, -741], [1120, -777], [1101, -794], [1065, -810], [1064, -845], [1082, -846], [1081, -864], [1046, -844], [1045, -862], [1063, -881], [1081, -882], [1116, -920], [1115, -956], [1097, -973], [1115, -992], [1077, -1026], [1040, -1042], [984, -1110], [947, -1125], [929, -1124], [946, -1161], [928, -1178], [926, -1214], [945, -1215], [944, -1233], [925, -1286], [924, -1304], [942, -1341], [868, -1335], [830, -1386], [829, -1404], [847, -1442], [902, -1629], [936, -1648], [984, -1684], [1001, -1684], [1070, -1703], [1123, -1687], [1122, -1705], [1140, -1687], [1176, -1688], [1175, -1706], [1191, -1742], [1190, -1759], [1224, -1796], [1223, -1813], [1258, -1832], [1257, -1850], [1274, -1868], [1292, -1868], [1291, -1886], [1326, -1923], [1379, -1924], [1378, -1942], [1396, -1960], [1395, -1978], [1414, -1960], [1431, -1961], [1449, -1979], [1449, -1961], [1487, -1927], [1523, -1910], [1541, -1911], [1540, -1928], [1558, -1947], [1704, -1880], [1704, -1862], [1794, -1864], [1811, -1882]], [[3452, -328], [3470, -328], [3471, -293], [3490, -275], [3491, -258], [3509, -258], [3492, -240], [3510, -223], [3528, -223], [3548, -188], [3565, -206], [3584, -189], [3584, -171], [3567, -153], [3568, -136], [3550, -135], [3534, -99], [3536, -64], [3555, -47], [3538, -29], [3540, 7], [3557, -11], [3578, 59], [3597, 76], [3598, 94], [3580, 77], [3545, 95], [3528, 113], [3548, 148], [3516, 220], [3518, 255], [3537, 272], [3557, 307], [3564, 413], [3546, 414], [3565, 431], [3567, 466], [3532, 485], [3552, 520], [3572, 537], [3574, 572], [3611, 589], [3647, 588], [3651, 641], [3671, 675], [3672, 693], [3619, 694], [3620, 712], [3586, 731], [3515, 750], [3498, 768], [3483, 804], [3465, 804], [3448, 822], [3414, 841], [3433, 858], [3434, 876], [3380, 877], [3381, 895], [3345, 896], [3328, 914], [3310, 914], [3291, 897], [3287, 844], [3304, 826], [3159, 830], [3161, 865], [3070, 868], [3072, 903], [3036, 904], [3036, 922], [3056, 957], [3075, 957], [3096, 1010], [3133, 1026], [3135, 1080], [3117, 1080], [3081, 1099], [3048, 1172], [3012, 1190], [3013, 1226], [2997, 1262], [2942, 1282], [2943, 1300], [2925, 1300], [2887, 1266], [2886, 1248], [2868, 1248], [2866, 1213], [2848, 1213], [2812, 1232], [2794, 1250], [2776, 1251], [2739, 1234], [2720, 1217], [2683, 1218], [2682, 1200], [2663, 1183], [2608, 1185], [2589, 1167], [2588, 1150], [2460, 1154], [2404, 1138], [2386, 1138], [2369, 1157], [2333, 1176], [2335, 1211], [2243, 1214], [2223, 1179], [2165, 1110], [2165, 1092], [2121, 933], [2139, 933], [2138, 915], [2101, 898], [2083, 899], [2066, 917], [2065, 900], [2046, 882], [2064, 882], [2025, 830], [2024, 794], [2004, 759], [2021, 741], [2040, 740], [2039, 722], [2020, 723], [2019, 687], [2037, 687], [2073, 668], [2072, 650], [2054, 650], [2053, 633], [2090, 631], [2127, 648], [2108, 630], [2125, 612], [2124, 594], [2179, 592], [2197, 574], [2215, 573], [2214, 555], [2232, 555], [2250, 536], [2285, 517], [2303, 498], [2339, 479], [2358, 496], [2356, 461], [2337, 444], [2315, 356], [2312, 286], [2294, 286], [2238, 234], [2220, 253], [2184, 236], [2165, 237], [2147, 220], [2127, 185], [2091, 186], [2036, 170], [2035, 152], [2053, 151], [2053, 134], [2034, 99], [2015, 99], [1997, 82], [2032, 46], [2031, 28], [1995, 29], [1994, -6], [1975, -24], [1903, 14], [1885, -3], [1793, 0], [1811, -36], [1810, -54], [1826, -144], [1843, -180], [1895, -252], [1946, -307], [1964, -307], [2016, -362], [2052, -363], [2087, -381], [2104, -400], [2122, -400], [2139, -418], [2157, -419], [2173, -472], [2172, -490], [2188, -526], [2206, -544], [2224, -544], [2241, -563], [2294, -582], [2399, -638], [2416, -656], [2469, -675], [2502, -747], [2540, -695], [2579, -625], [2596, -643], [2829, -649], [2866, -614], [2869, -561], [2888, -526], [2891, -455], [2967, -369], [3164, -374], [3216, -393], [3270, -394], [3304, -430], [3340, -431], [3376, -414], [3359, -396], [3342, -396], [3342, -378], [3380, -344], [3433, -345], [3414, -380], [3432, -380], [3432, -363], [3452, -328]], [[256, -1729], [273, -1730], [332, -1625], [369, -1609], [353, -1573], [407, -1557], [517, -1509], [553, -1511], [585, -1584], [620, -1603], [638, -1604], [690, -1661], [709, -1663], [710, -1645], [765, -1650], [765, -1668], [784, -1670], [803, -1654], [882, -1663], [902, -1629], [847, -1442], [829, -1404], [830, -1386], [868, -1335], [942, -1341], [924, -1304], [925, -1286], [944, -1233], [945, -1215], [926, -1214], [928, -1178], [946, -1161], [929, -1124], [947, -1125], [984, -1110], [1040, -1042], [1077, -1026], [1115, -992], [1097, -973], [1115, -956], [1116, -920], [1081, -882], [1063, -881], [1045, -862], [1046, -844], [1081, -864], [1082, -846], [1064, -845], [1065, -810], [1101, -794], [1120, -777], [1121, -741], [1138, -742], [1140, -688], [1194, -691], [1213, -656], [1213, -638], [1250, -604], [1250, -586], [1233, -567], [1251, -568], [1251, -550], [1233, -550], [1215, -566], [1198, -530], [1199, -512], [1217, -495], [1289, -498], [1308, -446], [1308, -428], [1363, -394], [1364, -340], [1347, -322], [1348, -268], [1366, -251], [1402, -253], [1420, -236], [1421, -218], [1439, -200], [1457, -201], [1458, -165], [1494, -167], [1495, -95], [1513, -96], [1513, -78], [1532, -43], [1550, -26], [1532, -25], [1517, 29], [1501, 65], [1468, 119], [1473, 208], [1456, 226], [1404, 246], [1387, 265], [1335, 284], [1317, 285], [1281, 269], [1264, 287], [1246, 288], [1247, 306], [1176, 291], [1175, 273], [1209, 236], [1190, 201], [1189, 184], [1223, 147], [1221, 111], [1168, 113], [1151, 132], [1132, 97], [1096, 81], [1096, 63], [1060, 65], [1060, 47], [1041, 30], [970, 33], [970, 15], [917, 18], [918, 36], [902, 90], [867, 91], [866, 74], [848, 57], [848, 74], [776, 42], [776, 25], [705, 28], [686, 11], [634, 32], [635, 49], [617, 50], [616, 15], [563, 17], [544, 0], [491, 3], [474, 22], [476, 75], [460, 93], [424, 95], [370, 80], [264, 85], [280, 31], [243, -2], [242, -20], [224, -37], [189, -17], [135, -32], [98, -66], [115, -84], [97, -101], [79, -100], [62, -82], [44, -81], [27, -62], [28, -45], [-25, -42], [-42, -23], [-77, -22], [-77, -4], [-95, -21], [-96, -38], [-114, -38], [-132, -54], [-133, -72], [-168, -70], [-187, -87], [-206, -122], [-207, -139], [-224, -138], [-241, -120], [-244, -191], [-263, -208], [-264, -225], [-302, -294], [-338, -293], [-338, -310], [-322, -347], [-324, -382], [-360, -398], [-362, -451], [-418, -502], [-453, -482], [-470, -482], [-490, -534], [-526, -532], [-544, -549], [-545, -567], [-528, -568], [-528, -586], [-546, -585], [-530, -621], [-531, -639], [-513, -640], [-495, -623], [-460, -642], [-443, -661], [-444, -679], [-462, -696], [-446, -714], [-429, -751], [-412, -752], [-393, -735], [-340, -738], [-304, -721], [-285, -704], [-250, -724], [-289, -793], [-325, -792], [-310, -864], [-293, -882], [-276, -883], [-221, -868], [-166, -835], [-113, -838], [-83, -946], [-65, -947], [-66, -965], [-84, -982], [-86, -1017], [-122, -1033], [-141, -1050], [-160, -1085], [-143, -1104], [-144, -1121], [-164, -1156], [-181, -1155], [-185, -1226], [-203, -1243], [-187, -1280], [-168, -1263], [-152, -1299], [-153, -1317], [-171, -1316], [-191, -1351], [-194, -1422], [-231, -1456], [-233, -1492], [-269, -1490], [-270, -1508], [-254, -1545], [-202, -1583], [-203, -1601], [-221, -1618], [-222, -1635], [-189, -1691], [-172, -1691], [-172, -1709], [-140, -1764], [-141, -1800], [-106, -1802], [0, -1824], [57, -1773], [146, -1777], [164, -1760], [201, -1744], [256, -1729]]];
+const RIV={"Lippe": [[[2989.2, 1025.8], [2967.0, 942.3], [2931.5, 876.7], [2877.1, 836.4], [2816.2, 831.3], [2703.2, 884.9], [2621.0, 912.0], [2515.4, 908.2], [2398.7, 866.6], [2309.6, 798.3], [2269.7, 730.4], [2291.9, 666.3], [2351.6, 608.5], [2426.7, 552.2], [2534.5, 439.6], [2633.1, 386.1], [2671.3, 343.4], [2695.2, 254.5], [2709.0, 118.2], [2709.9, -20.8], [2703.9, -117.0], [2671.3, -168.7], [2608.2, -200.5], [2518.3, -199.7], [2421.2, -172.9], [2073.3, 32.4], [1872.0, 57.7], [1635.2, 155.1], [1454.5, 204.0], [1246.9, 232.1], [899.2, 239.3], [784.5, 254.9], [720.0, 242.0], [628.1, 197.4], [422.3, 60.8], [342.3, 32.0], [257.0, 44.7], [-118.5, 153.9], [-539.1, 310.4]]], "Ruhr": [[[2004.4, 2183.7], [2032.7, 1976.4], [2035.6, 1840.2], [1999.6, 1725.3], [1922.2, 1663.2], [1833.3, 1652.7], [1675.3, 1688.0], [1286.1, 1738.9], [1220.1, 1736.6], [1162.8, 1720.4], [1117.9, 1685.7], [1093.0, 1631.0], [1083.1, 1566.9], [1038.2, 1525.0], [813.5, 1528.9], [762.0, 1501.3], [713.7, 1438.8], [503.9, 1282.8], [459.7, 1225.7], [431.5, 1167.1], [365.5, 1086.7], [268.6, 1040.2], [165.7, 1063.8], [35.2, 1115.1], [-370.9, 1149.8], [-556.5, 1250.9]]]};
+const BSH=[[620,752,'B 1'],[1850,452,'B 1'],[1600,360,'B 55'],[1592,930,'B 55'],[862,960,'B 229'],[800,480,'B 475'],[1300,1182,'B 516'],[230,480,'B 63']];
+const ASH=[[600,866,'A 44'],[1850,562,'A 44'],[400,1225,'A 445']];
+const geo=(la,lo)=>[(lo-7.80)*2969,(51.72-la)*4770];
+function cr(pts,n=8,closed=false){if(pts.length<3&&!closed)return pts.slice();const P=closed?[pts[pts.length-1],...pts,pts[0],pts[1]]:[pts[0],...pts,pts[pts.length-1]];const out=[];
+ for(let i=1;i<P.length-2;i++){const p0=P[i-1],p1=P[i],p2=P[i+1],p3=P[i+2];for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t;out.push([0,1].map(j=>.5*(2*p1[j]+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3)))}}
+ if(!closed)out.push(pts[pts.length-1]);return out}
+function wig(a,b,t,i){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(t==='a'||L<70)return[];const o=(((i*37)%7)-3)/3*L*.06;return[[(a[0]+b[0])/2-dy/L*o,(a[1]+b[1])/2+dx/L*o]]}
+const EP=EDGES.map(([a,b,t,via],i)=>cr([NODES[a],...(via.length?via:wig(NODES[a],NODES[b],t,i)),NODES[b]],10));
+const same=(p,q)=>Math.abs(p[0]-q[0])<.6&&Math.abs(p[1]-q[1])<.6;
+const ADJ={};EDGES.forEach(([a,b,t],i)=>{const pts=EP[i];(ADJ[a]=ADJ[a]||[]).push({to:b,t,pts});(ADJ[b]=ADJ[b]||[]).push({to:a,t,pts:pts.slice().reverse()})});
+const VIL=[['Ampen',51.566,8.058],['Ostönnen',51.556,8.010],['Deiringsen',51.548,8.096],['Lohne',51.594,8.233],['Bad Westernkotten',51.633,8.278],['Benninghausen',51.657,8.230],['Eickelborn',51.660,8.196],['Cappel',51.690,8.323],['Bad Waldliesborn',51.708,8.334],['Lipperode',51.703,8.400],['Störmede',51.645,8.452],['Kallenhardt',51.447,8.418],['Suttrop',51.457,8.300],['Allagen',51.468,8.232],['Sichtigvor',51.466,8.259],['Hirschberg',51.428,8.275],['Delecke',51.494,8.081],['Günne',51.484,8.036],['Völlinghausen',51.501,8.204],['Niederense',51.476,7.987],['Echthausen',51.484,7.884],['Büderich',51.556,7.861],['Hilbeck',51.583,7.880],['Borgeln',51.604,8.023],['Hovestadt',51.668,8.054],['Oestinghausen',51.646,8.097]].map(([n,a,b])=>({n,p:geo(a,b)}));
+const RAIL=[[[51.69,7.76],[51.678,7.808],[51.640,7.900],[51.617,7.958],[51.590,8.040],[51.571,8.106],[51.583,8.170],[51.620,8.215],[51.655,8.235],[51.669,8.347],[51.655,8.440],[51.645,8.510],[51.66,8.62]],
+ [[51.538,7.76],[51.551,7.915],[51.560,8.010],[51.571,8.106]],
+ [[51.669,8.347],[51.613,8.340],[51.566,8.333],[51.520,8.336],[51.484,8.335],[51.444,8.350]]].map(l=>cr(l.map(p=>geo(p[0],p[1])),8));
+
+const segLen=(p,q)=>Math.hypot(q[0]-p[0],q[1]-p[1]);
+const etime=e=>{let s=0;for(let i=1;i<e.pts.length;i++)s+=segLen(e.pts[i-1],e.pts[i]);return s/SPD[e.t]};
+function path(from,to){const dist={},prev={},done={};Object.keys(NODES).forEach(k=>dist[k]=1e9);dist[from]=0;
+ for(;;){let u=null;for(const k in dist)if(!done[k]&&(u===null||dist[k]<dist[u]))u=k;if(u===null||dist[u]>=1e9||u===to)break;done[u]=1;
+  for(const e of ADJ[u]||[]){const d=dist[u]+etime(e);if(d<dist[e.to]){dist[e.to]=d;prev[e.to]={u,e}}}}
+ const es=[];let k=to;while(k!==from&&prev[k]){es.unshift(prev[k].e);k=prev[k].u}return es}
+function mkRoute(es,extra){const pts=[es.length?es[0].pts[0]:extra[0]],typ=[];
+ es.forEach(e=>e.pts.slice(1).forEach(p=>{pts.push(p);typ.push(e.t)}));(extra||[]).slice(1).forEach(p=>{pts.push(p);typ.push('s')});
+ const st=[];let T=0;for(let i=1;i<pts.length;i++){const t=segLen(pts[i-1],pts[i])/SPD[typ[i-1]];st.push(t);T+=t}
+ let via='';const aes=es.filter(e=>e.t==='a');if(aes.length){const first=aes[0],last=aes[aes.length-1];
+  const ein=EXITS.find(x=>same(NODES[x[0]],first.pts[0])),aus=EXITS.find(x=>same(NODES[x[0]],last.pts[last.pts.length-1]));
+  const A445=['XWN','XWZ','XWI'];via='über die '+(aus&&A445.includes(aus[0])?'A 445':'A 44')+(ein&&aus&&ein!==aus?', '+ein[1]+' bis '+aus[1]:aus?', Ausfahrt '+aus[1]:'')}
+ return {pts,st,T,via}}
+let MAP=null,mv={z:1,cx:MW/2,cy:MH/2},msel=null,mfollow=false,mpS='',drag=null;
+function candidates(){const C=[];TOWNS.forEach(tw=>{const [x,y]=NODES[tw.k],r=tw.r;const offs=tw.city?[[.6,-.5],[-.55,.5],[.35,.7]]:[[.55,-.4],[-.5,.45]];
+ offs.forEach(([a,b])=>{const ox=a*r,oy=b*r,ex=[[x,y],[x+ox,y],[x+ox,y+oy]];const R=mkRoute(path('W',tw.k),ex);C.push({...R,x:x+ox,y:y+oy,town:tw.n,tk:tw.k,ex})})});return C}
+function buildMap(){const key=G.day+'|'+G.orders.map(o=>o.drive+o.cust).join(',');if(MAP&&MAP.key===key)return;
+ const C=candidates(),Tn=Math.min(...C.map(c=>c.T)),Tx=Math.max(...C.map(c=>c.T)),used={},R=[];
+ G.orders.forEach(O=>{const want=Math.max(Tn,Math.min(Tx,O.drive));let best=null,bs=1e9;C.forEach((c,i)=>{if(used['c'+i])return;const sc=Math.abs(c.T-want)+(used[c.tk]?6:0);if(sc<bs){bs=sc;best=i}});used['c'+best]=1;used[C[best].tk]=1;R.push(C[best])});
+ const come=mkRoute(path('AW','W'),null);
+ let h=`<rect class="ml" x="-3000" y="-3000" width="${MW+6000}" height="${MH+6000}"/>`;
+ let sd=11;const rnd=()=>{sd=(sd*9301+49297)%233280;return sd/233280};
+ const D=(pts,c)=>'M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L ')+(c?' Z':'');
+ const blob=(x,y,r,n=9,f=.85)=>{const pts=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,rr=r*(.7+.5*rnd());pts.push([x+Math.cos(a)*rr,y+Math.sin(a)*rr*f])}return D(cr(pts,6,true),1)};
+ h+=`<path class="mf" d="${D(cr([[430,1222],[620,1172],[860,1178],[1100,1188],[1300,1205],[1480,1225],[1600,1300],[1720,1365],[1880,1420],[2050,1430],[2250,1395],[2330,1620],[400,1620]],6,true),1)}"/>`;
+ [[1250,1000,80],[2300,900,90],[300,1250,90],[1900,780,60],[600,330,55],[2150,250,70],[1480,990,45],[720,990,50],[1880,1250,110],[2000,1330,90],[150,1350,80],[2300,1100,70],[1180,470,40],[400,600,40]].forEach(([x,y,r])=>h+=`<path class="mf" d="${blob(x,y,r,10,.75)}"/>`);
+ [[1720,560,46],[2200,450,40],[1735,1300,52],[2125,1150,38],[2260,470,28]].forEach(([x,y,r])=>h+=`<path class="mq" d="${blob(x,y,r,8,.8)}"/>`);
+ TOWNS.forEach(tw=>{const [x,y]=NODES[tw.k];h+=`<path class="mres" d="${blob(x,y,tw.r*(tw.city?1.05:1.1),tw.city?14:9,.85)}"/>`;if(tw.city)h+=`<path class="mres d" d="${blob(x,y,tw.r*.38,8,.9)}"/>`});
+ VIL.forEach(v=>h+=`<path class="mres" d="${blob(v.p[0],v.p[1],20+rnd()*12,7,.85)}"/>`);
+ [[1700,545,50],[2200,430,40],[1735,1290,40],[1090,745,45],[1165,862,42],[1650,165,55],[330,720,40],[960,640,35]].forEach(([x,y,r])=>h+=`<path class="mind" d="${blob(x,y,r,8,.8)}"/>`);
+ h+=`<path class="mq" d="${blob(1215,880,26,7,.8)}"/>`;
+ TOWNS.forEach(tw=>{const [x,y]=NODES[tw.k],r=tw.r;let d='';
+  if(tw.city){d+=D(cr(Array.from({length:10},(_,i)=>{const a=i/10*Math.PI*2;return[x+Math.cos(a)*r*.5,y+Math.sin(a)*r*.45]}),6,true),1);
+   for(let i=0;i<9;i++){const a=i/9*Math.PI*2+.3,rr=r*(.85+rnd()*.15);d+=D(cr([[x+Math.cos(a)*r*.45,y+Math.sin(a)*r*.4],[x+Math.cos(a+.15)*r*.7,y+Math.sin(a+.15)*r*.62],[x+Math.cos(a+.05)*rr,y+Math.sin(a+.05)*rr*.85]],5))}
+   for(let i=0;i<14;i++){const a=rnd()*Math.PI*2,r1=r*(.5+rnd()*.35),l=.3+rnd()*.4;d+=D(cr([[x+Math.cos(a)*r1,y+Math.sin(a)*r1*.85],[x+Math.cos(a+l/2)*r1*1.04,y+Math.sin(a+l/2)*r1*.89],[x+Math.cos(a+l)*r1,y+Math.sin(a+l)*r1*.85]],5))}}
+  else for(let i=0;i<4;i++){const a=rnd()*Math.PI*2,rr=r*(.5+rnd()*.4);d+=D(cr([[x,y],[x+Math.cos(a)*rr*.5+(rnd()-.5)*10,y+Math.sin(a)*rr*.5],[x+Math.cos(a+.3)*rr,y+Math.sin(a+.3)*rr*.85]],5))}
+  h+=`<path class="mrs c" d="${d}"/><path class="mrs" d="${d}"/>`});
+ const nodesXY=Object.entries(NODES).filter(([k])=>TOWNS.some(t=>t.k===k)).map(([,p])=>p);
+ let vd='';VIL.forEach(v=>{let best=null,bd=1e9;nodesXY.concat(VIL.filter(w=>w!==v).map(w=>w.p)).forEach(p=>{const d=segLen(p,v.p);if(d>30&&d<bd){bd=d;best=p}});if(best)vd+=D(cr([v.p,...wig(v.p,best,'l',Math.round(v.p[0])),best],8))});
+ h+=`<path class="mrm c" d="${vd}"/><path class="mrm" d="${vd}"/>`;
+ h+=RIV.Lippe.concat(RIV.Ruhr).map(l=>`<path class="mw" d="${D(cr(l,5))}"/>`).join('');
+ h+=`<path class="mw n" d="${D(cr([[1194,1100],[1350,1114],[1480,1142],[1588,1132],[1760,1118],[1900,1096],[2100,1062],[2300,1010],[2490,962]],8))}"/>`;
+ h+=`<path class="msee" d="${D(cr([[690,1118],[730,1100],[800,1092],[880,1086],[940,1082],[990,1078],[1050,1074],[1110,1076],[1160,1084],[1194,1098],[1150,1108],[1080,1112],[1000,1118],[930,1122],[905,1150],[890,1172],[872,1150],[840,1132],[780,1138],[720,1138]],6,true),1)}"/>`;
+ [[1290,298,22],[1350,282,18],[1420,262,24],[1480,250,15],[760,252,18],[1115,300,14]].forEach(([x,y,r])=>h+=`<path class="msee" d="${blob(x,y,r,7,.6)}"/>`);
+ h+=RAIL.map((l,i)=>`<path class="mrl${i===2?' f':''}" d="${D(l)}"/><path class="mrl2${i===2?' f':''}" d="${D(l)}"/>`).join('');
+ const P=pts=>'M'+pts.map(p=>p[0].toFixed(0)+' '+p[1].toFixed(0)).join(' L ');
+ const by=t=>EDGES.map((e,i)=>e[2]===t?P(EP[i]):null).filter(Boolean);
+ const sites=R.map(r=>P(r.ex)),L=by('l'),B=by('b'),A=by('a');
+ h+=sites.map(d=>`<path class="mrs c" d="${d}"/>`).join('')+sites.map(d=>`<path class="mrs" d="${d}"/>`).join('');
+ h+=L.map(d=>`<path class="mrc" d="${d}"/>`).join('')+L.map(d=>`<path class="mr" d="${d}"/>`).join('');
+ h+=B.map(d=>`<path class="mrc b" d="${d}"/>`).join('')+B.map(d=>`<path class="mr main" d="${d}"/>`).join('');
+ const [kx,ky]=NODES.XKW;h+=[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b])=>`<circle class="mac" cx="${kx+a*20}" cy="${ky+b*20}" r="14"/>`).join('');
+ h+=A.map(d=>`<path class="mac" d="${d}"/>`).join('')+[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b])=>`<circle class="ma s" cx="${kx+a*20}" cy="${ky+b*20}" r="14"/>`).join('')+A.map(d=>`<path class="ma" d="${d}"/>`).join('');
+ const kp='M'+KREIS.map(p=>p.join(' ')).join(' L ')+' Z';
+ h+=NBR.map(r=>`<path class="mnb" d="M${r.map(p=>p.join(' ')).join(' L ')} Z"/>`).join('');
+ h+=`<path class="mout" fill-rule="evenodd" d="M-3000 -3000 H${MW+3000} V${MH+3000} H-3000 Z ${kp}"/><path class="mkg" d="${kp}"/>`;
+ MAP={key,R,come};$('#mbg').innerHTML=h;
+ const W=$('#map').clientWidth||900;mv={z:W<640?2.6:1.6,cx:WK.x+60,cy:WK.y-120}}
+function at(r,f,dir){f=Math.max(0,Math.min(1,f));let d=f*r.T;for(let j=0;j<r.st.length;j++){const l=r.st[j];if(d<=l||j===r.st.length-1){const a=r.pts[j],b=r.pts[j+1],q=l?Math.min(1,d/l):0;
+  let ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;if(dir<0)ang+=180;return {x:a[0]+(b[0]-a[0])*q,y:a[1]+(b[1]-a[1])*q,ang,mov:f>0&&f<1}}d-=l}}
+function mapLabels(u){let s='';const g=(x,y,inner)=>`<g transform="translate(${x} ${y}) scale(${u.toFixed(4)})">${inner}</g>`;
+ NEIGH.forEach(([n,x,y])=>s+=g(x,y,`<text class="mtn out">${esc(n)}</text>`));
+ INDS.forEach(([x,y,n])=>s+=g(x,y+50,`<text class="mtn ind">${esc(n)}</text>`));
+ s+=g(1180,1150,`<text class="mtn lake">Möhnesee</text>`)+g(1300,262,`<text class="mtn lake">Lippe</text>`);
+ if(mv.z>=1.5)VIL.forEach(v=>s+=g(v.p[0],v.p[1]+4,`<text class="mtn vil">${esc(v.n)}</text>`));
+ TOWNS.forEach(tw=>{const [x,y]=NODES[tw.k];s+=g(x,y,`<text class="${tw.city?'mtn city':'mtn'}" y="${tw.city?-10:22}">${esc(tw.n)}</text>`)});
+ const big=mv.z>=1.5;
+ BSH.forEach(([x,y,n])=>s+=g(x,y,`<rect x="-20" y="-11" width="40" height="22" rx="4" fill="#ffd24a" stroke="#1e2124" stroke-width="1.5"/><text y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#1e2124">${n}</text>`));
+ ASH.forEach(([x,y,n])=>s+=g(x,y,`<rect x="-24" y="-12" width="48" height="24" rx="5" fill="#1e4fa3" stroke="#fff" stroke-width="2"/><text y="6" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${n}</text>`));
+ EXITS.forEach(([k,n])=>{const [x,y]=NODES[k];s+=g(x,y,`<circle r="6" fill="#fff" stroke="#1e4fa3" stroke-width="3"/>${big?`<text class="mex" x="10" y="20">${esc(n)}</text>`:''}`)});
+ return s}
+function mtime(){return G.offline?G.offAt:G.t+(G.speed?G.frac:0)}
+function vpos(v){const O=v.job?G.orders[v.job.o]:null,r=O&&MAP?MAP.R[v.job.o]:null,t=mtime();
+ if(r&&v.state==='out')return at(r,(t-v.t0)/Math.max(1,v.t1-v.t0),1);
+ if(r&&v.state==='back')return at(r,1-(t-v.t0)/Math.max(1,v.t1-v.t0),-1);
+ if(r&&(v.state==='site'||v.state==='unl'))return {x:r.x,y:r.y,site:1};
+ if(v.state==='coming'&&MAP)return at(MAP.come,1-(v.tArr-t)/30,1);
+ return {x:WK.x,y:WK.y,lot:1}}
+const short=v=>v.name.replace('Kipper ','K').replace(/^Pumpe.*/,'P').replace('Fremd ','R').replace('FM ','');
+function mkBody(v,p,col,sel,nos){const t=v.type;let shape;
+ if(t==='kip')shape=`<rect x="-13" y="-13" width="26" height="26" rx="6" fill="${col}" stroke="#fff" stroke-width="2.5"/>`;
+ else if(t==='pump')shape=`<path d="M0 -16L16 0 0 16-16 0Z" fill="${col}" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>`;
+ else shape=`<circle r="13" fill="${col}" stroke="${t==='rent'?'#1e2124':'#fff'}" stroke-width="2.5" ${t==='rent'?'stroke-dasharray="4 3"':''}/>`;
+ const arrow=p.mov&&!nos?`<path d="M19 0l-7 -6v12z" fill="${col}" stroke="#fff" stroke-width="1.5" transform="rotate(${p.ang.toFixed(0)})"/>`:'';
+ const lab=(!p.lot||sel)?`<g class="mlb" transform="translate(17 -27)"><rect width="${v.name.length*7.6+12}" height="20" rx="5" ${sel?'style="stroke:var(--acc);stroke-width:2"':''}/><text x="6" y="15">${esc(v.name)}</text></g>`:'';
+ return `${sel?'<circle r="22" fill="none" stroke="var(--acc)" stroke-width="3"/>':''}${arrow}${shape}<text text-anchor="middle" y="5" font-size="13" font-weight="700" fill="#fff">${esc(short(v))}</text>${lab}`}
+function siteBody(O,i,sel){const act=O.loads.some(L=>L.st==='run'||L.st==='plan')||G.veh.some(v=>v.job&&v.job.o===i&&['site','unl','out'].includes(v.state));
+ const col=O.done?'#1f9d55':act?'#2563eb':'#5b5f63',w=O.cust.length*7.4+12;
+ return `<path d="M0 0C-15-17-15-40 0-40S15-17 0 0Z" fill="${col}" stroke="${sel?'var(--acc)':'#fff'}" stroke-width="${sel?4:2.5}"/><text y="-18" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${O.k}</text><g class="mlb" transform="translate(${-w/2} -66)"><rect width="${w}" height="20" rx="5"/><text x="6" y="15">${esc(O.cust)}</text></g>`}
+function werkBody(wsel){return `<rect x="-36" y="-30" width="72" height="56" rx="8" fill="#ff8a33" stroke="${wsel?'var(--ink)':'#fff'}" stroke-width="3"/><rect x="-26" y="-22" width="18" height="40" fill="#fff" opacity=".9"/><rect x="-2" y="-22" width="12" height="40" rx="5" fill="#fff" opacity=".9"/><rect x="0" y="${(16-34*G.silo/SILO).toFixed(1)}" width="8" height="${(34*G.silo/SILO).toFixed(1)}" fill="${G.silo<8?'#d93025':'#6b7075'}"/><path d="M14 18l8-16 9 16z" fill="#b59a6a"/><text class="mtn" y="-38">Werk · Silo ${G.silo.toFixed(0)} t</text>`}
+function vlayout(){const vs=shownVeh().filter(v=>G.veh.some(x=>x.id===v.id)),P={};let lot=0;const site={};
+ vs.forEach(v=>{const p=vpos(v);p.ox=0;p.oy=0;if(p.lot){const q=lot++;p.ox=-50+(q%5)*26;p.oy=48+Math.floor(q/5)*26;if(v.state==='load'){p.ox=48;p.oy=-6}}
+  else if(p.site){const k=site[v.job.o]=(site[v.job.o]||0)+1,a=k*1.25+2.2;p.ox=Math.cos(a)*30;p.oy=Math.sin(a)*30}P[v.id]=p});return {vs,P}}
+function selRoute(){if(!msel||!msel.v||!MAP)return null;const v=G.veh.find(x=>x.id===msel.v);return v&&v.job&&MAP.R[v.job.o]&&['plan','queue','load','out','site','unl','back'].includes(v.state)?MAP.R[v.job.o]:null}
+const vcol=(v,nos)=>nos&&v.state!=='off'?'#8a8f96':ST[v.state][1];
+function badge(){const nos=G.offline,b=$('#mbadge');b.style.setProperty('--c',nos?'#d93025':'#1f9d55');b.innerHTML=nos?`<i></i>Kein Signal seit ${hm(G.offAt)}`:`<i></i>${lonline?'Online-Karte':'GPS live'} · ${hm(G.t)}`}
+function scene(){if(!G)return;buildMap();if(lonline&&LM){fetchRoutes();return lscene()}
+ const svg=$('#map');if(svg.closest('[hidden]'))return;
+ const W=Math.max(300,svg.clientWidth||900),H=svg.clientHeight||420,s0=Math.min(W/MW,H/(MH-Y0)),sc=s0*mv.z,vw=W/sc,vh=H/sc,u=1/sc,nos=G.offline;
+ const {vs,P}=vlayout();
+ if(mfollow&&msel&&msel.v&&P[msel.v]){mv.cx=P[msel.v].x;mv.cy=P[msel.v].y}
+ mv.cx=vw>=MW?MW/2:Math.max(vw/2,Math.min(MW-vw/2,mv.cx));mv.cy=vh>=MH-Y0?(MH+Y0)/2:Math.max(Y0+vh/2,Math.min(MH-vh/2,mv.cy));
+ svg.setAttribute('viewBox',`${(mv.cx-vw/2).toFixed(1)} ${(mv.cy-vh/2).toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`);
+ svg.style.touchAction=mv.z>1?'none':'pan-y';
+ {const ppk=42.9*sc;const km=[1,2,5,10,20].find(k=>k*ppk>=70)||20;$('#msbar').style.width=(km*ppk).toFixed(0)+'px';$('#mstxt').textContent=km+' km'}
+ let f='';const r=selRoute();
+ if(r)f+=`<path d="M${r.pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L ')}" fill="none" stroke="var(--acc)" stroke-width="${(5*u).toFixed(2)}" stroke-dasharray="${(10*u).toFixed(1)} ${(7*u).toFixed(1)}" stroke-linejoin="round"/>`;
+ f+=mapLabels(u);
+ MAP.R.forEach((r,i)=>{f+=`<g data-site="${i}" transform="translate(${r.x.toFixed(1)} ${r.y.toFixed(1)}) scale(${u.toFixed(4)})">${siteBody(G.orders[i],i,msel&&msel.s===i)}</g>`});
+ f+=`<g data-werk="1" transform="translate(${WK.x} ${WK.y}) scale(${u.toFixed(4)})">${werkBody(msel&&msel.w)}</g>`;
+ vs.slice().sort((a,b)=>(msel&&a.id===msel.v)-(msel&&b.id===msel.v)).forEach(v=>{const p=P[v.id];
+  f+=`<g data-mk="${v.id}" transform="translate(${(p.x+p.ox*u).toFixed(1)} ${(p.y+p.oy*u).toFixed(1)}) scale(${u.toFixed(4)})" opacity="${v.state==='off'?.55:1}">${mkBody(v,p,vcol(v,nos),msel&&msel.v===v.id,nos)}</g>`});
+ $('#mfg').innerHTML=f;badge();mpanel(vs,P)}
+
+/* ---------- Online-Karte: OpenStreetMap + OSRM, nur auf normalen Webseiten ---------- */
+const ung=(x,y)=>[51.72-y/4770,x/2969+7.80],prj=(la,lo)=>[(lo-7.80)*2969,(51.72-la)*4770];
+let LM=null,LOK=false,lonline=false,LMK={},LRT=null,LRK='',LKEY='';const RC={};
+function probeOnline(){try{const img=new Image();let off=false;const t=setTimeout(()=>{off=true},7000);img.onload=()=>{clearTimeout(t);if(!off)loadLeaflet()};img.onerror=()=>clearTimeout(t);img.src='https://tile.openstreetmap.org/9/267/170.png'}catch(e){}}
+function loadLeaflet(){if(window.L&&L.map)return leafletReady();const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);
+ const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=leafletReady;document.head.appendChild(s)}
+function leafletReady(){LOK=true;$('#zmode').hidden=false;setMode(true)}
+function setMode(on){lonline=!!on&&LOK;$('#scwrap').classList.toggle('online',lonline);$('#map').style.display=lonline?'none':'';$('#lmap').hidden=!lonline;$('#zmode').textContent=lonline?'Spielkarte':'Online-Karte';
+ if(lonline&&!LM)initLM();if(lonline&&LM)setTimeout(()=>LM.invalidateSize(),30);LKEY='';LRK='';scene()}
+function initLM(){LM=L.map('lmap',{zoomControl:false,minZoom:9,maxZoom:18}).setView(ung(WK.x,WK.y),12);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende · Routen: <a href="https://project-osrm.org/">OSRM</a>'}).addTo(LM);
+ L.polygon(KREIS.map(p=>ung(p[0],p[1])),{fill:false,color:'#ac46ac',weight:3,dashArray:'12 6',interactive:false}).addTo(LM);
+ L.control.scale({imperial:false,position:'bottomleft'}).addTo(LM);
+ LM.on('click',()=>{msel=null;mfollow=false;scene()});LM.on('dragstart',()=>{mfollow=false;mpS=''})}
+const lwrap=h=>`<svg viewBox="-60 -80 200 130" width="200" height="130" style="position:absolute;left:-60px;top:-80px;overflow:visible">${h}</svg>`;
+function lmark(key,ll,html,click,z){let m=LMK[key];
+ if(!m){m=L.marker(ll,{icon:L.divIcon({className:'lmk',html:lwrap(html),iconSize:[0,0]}),zIndexOffset:z,keyboard:false}).addTo(LM);m.on('click',click);m._h=html;LMK[key]=m}
+ else{m.setLatLng(ll);if(m._h!==html){m._h=html;const el=m.getElement();if(el)el.innerHTML=lwrap(html)}m.setZIndexOffset(z)}m._seen=1}
+function lscene(){if($('#game').hidden||$('#v-leit').hidden)return;{const el=$('#lmap'),sz=el.clientWidth+'x'+el.clientHeight;if(LM._sz!==sz){const first=!LM._sz||/^0x|x0$/.test(LM._sz);LM._sz=sz;LM.invalidateSize();if(first&&el.clientWidth)LM.setView(ung(WK.x,WK.y),12)}}const nos=G.offline;Object.values(LMK).forEach(m=>m._seen=0);
+ const {vs,P}=vlayout();
+ MAP.R.forEach((r,i)=>lmark('s'+i,ung(r.x,r.y),siteBody(G.orders[i],i,msel&&msel.s===i),()=>{msel={s:i};mfollow=false;scene()},100));
+ lmark('werk',ung(WK.x,WK.y),werkBody(msel&&msel.w),()=>{msel={w:1};mfollow=false;scene()},200);
+ vs.forEach(v=>{const p=P[v.id],sel=msel&&msel.v===v.id;lmark('v'+v.id,ung(p.x,p.y),`<g transform="translate(${p.ox.toFixed(0)} ${p.oy.toFixed(0)})" opacity="${v.state==='off'?.55:1}">${mkBody(v,p,vcol(v,nos),sel,nos)}</g>`,()=>{msel={v:v.id};mfollow=false;scene()},sel?2000:1000)});
+ Object.keys(LMK).forEach(k=>{if(!LMK[k]._seen){LMK[k].remove();delete LMK[k]}});
+ const r=selRoute(),rk=r?r.pts.length+'|'+r.x+'|'+r.y:'';if(rk!==LRK){LRK=rk;if(LRT){LRT.remove();LRT=null}if(r)LRT=L.polyline(r.pts.map(p=>ung(p[0],p[1])),{color:'#d9600b',weight:5,opacity:.9,dashArray:'10 8',interactive:false}).addTo(LM)}
+ if(mfollow&&msel&&msel.v&&P[msel.v])LM.panTo(ung(P[msel.v].x,P[msel.v].y),{animate:false});
+ badge();mpanel(vs,P)}
+async function osrm(from,to){const a=ung(from[0],from[1]),b=ung(to[0],to[1]),k=[a[1],a[0],b[1],b[0]].map(n=>n.toFixed(5)).join(',');if(RC[k])return RC[k];
+ const res=await fetch(`https://router.project-osrm.org/route/v1/driving/${a[1].toFixed(5)},${a[0].toFixed(5)};${b[1].toFixed(5)},${b[0].toFixed(5)}?overview=full&geometries=geojson&annotations=duration&steps=true`);
+ if(!res.ok)throw new Error('osrm');const j=await res.json(),rt=j.routes&&j.routes[0];if(!rt)throw new Error('osrm');
+ const pts=rt.geometry.coordinates.map(c=>prj(c[1],c[0]));let st=(rt.legs[0].annotation&&rt.legs[0].annotation.duration)||[];
+ if(st.length!==pts.length-1){st=[];for(let i=1;i<pts.length;i++)st.push(segLen(pts[i-1],pts[i])/SPD.b)}else st=st.map(d=>Math.max(.001,d/60));
+ const refs=[];(rt.legs[0].steps||[]).forEach(s=>String(s.ref||'').split(';').forEach(rf=>{rf=rf.trim().replace(/^([AB])\s*(\d)/,'$1 $2');if(/^[AB] \d/.test(rf)&&!refs.includes(rf))refs.push(rf)}));
+ return RC[k]={pts,st,T:st.reduce((x,y)=>x+y,0),via:refs.length?'über '+refs.slice(0,4).join(', '):'',km:rt.distance/1000,min:rt.duration/60,osrm:1}}
+function fetchRoutes(){if(!lonline||!G||!MAP||LKEY===MAP.key)return;const key=LKEY=MAP.key;
+ MAP.R.forEach((r,i)=>{if(r.osrm)return;const end=r.ex?r.ex[r.ex.length-1]:[r.x,r.y];osrm([WK.x,WK.y],end).then(o=>{if(!MAP||MAP.key!==key)return;const last=o.pts[o.pts.length-1];MAP.R[i]=Object.assign({},r,o,{x:last[0],y:last[1]});LRK='';scene()}).catch(()=>{})});
+ if(!MAP.come.osrm)osrm(NODES.AW,[WK.x,WK.y]).then(o=>{if(MAP&&MAP.key===key)MAP.come=o}).catch(()=>{})}
+function mpanel(vs,P){const pn=$('#mpanel');if(!msel){pn.hidden=true;mpS='';return}let t='',b='',c='#888';const nos=G.offline;
+ if(msel.v){const v=vs.find(x=>x.id===msel.v)||G.veh.find(x=>x.id===msel.v);if(!v){msel=null;pn.hidden=true;return}
+  const O=v.job?G.orders[v.job.o]:null,live=G.veh.find(x=>x.id===v.id);c=nos&&v.state!=='off'?'#8a8f96':ST[v.state][1];t=v.name;
+  b=`<p><span>${esc(v.plate)} · ${TYPES[v.type]}</span></p><p><b style="color:${c}">● ${nos&&v.state!=='off'?'kein Signal':ST[v.state][0]}</b></p>`;
+  if(v.driver)b+=`<p><span>Fahrer:</span> ${esc(v.driver)}</p>`;
+  if(v.state==='off')b+=`<p>${v.block?'Gesperrt: '+esc(v.block):'Nicht angemeldet. Für die Ortung zählt er erst nach der Anmeldung.'}</p>`;
+  if(v.state==='defect')b+=`<p class="warn">${esc(v.why||'Störung')}</p>`;
+  if(O){const r=MAP.R[v.job.o];b+=`<p><span>Auftrag:</span> ${O.k} · ${esc(O.cust)}${v.job.pump?' (Pumpe)':' · Fuhre '+(v.job.l+1)}</p><p><span>Ziel:</span> ${esc(r.town)}, ${esc(O.site)}</p>${r.via?`<p><span>Route:</span> ${esc(r.via)}</p>`:''}${r.osrm?`<p><span>Routenplaner:</span> ${r.km.toFixed(1)} km · ca. ${Math.round(r.min)} min</p>`:''}`;
+   if(v.state==='out')b+=`<p><span>Ankunft ca.:</span> ${hm(v.t1)}</p>`;if(v.state==='back')b+=`<p><span>Zurück im Werk ca.:</span> ${hm(v.t1)}</p>`;
+   if(v.state==='plan')b+=`<p><span>${v.job.pump?'Abfahrt':'Beladen ab'}:</span> ${hm(v.job.pump?v.tDep:v.tLoad)}</p>`;
+   if(v.state==='unl')b+=`<p><span>Entladen bis:</span> ${hm(v.t1)}</p>`;
+   if(O.kind==='beton'&&!v.job.pump&&['out','site','unl'].includes(v.state)){const age=Math.round(mtime()-v.tL);b+=`<p><span>Beton geladen:</span> ${hm(v.tL)} · Alter <b class="${age>70?'warn':''}">${age} min</b> von 90</p>`}}
+  b+=`<p><span>Letzte Meldung:</span> ${hm(nos&&v.state!=='off'?G.offAt:G.t)}</p>`;
+  if(nos&&live&&live.state!=='off')b+=`<p class="warn">Position ist eingefroren, bis die Telematik wieder verbunden ist.</p>`}
+ else if(msel.s!=null){const O=G.orders[msel.s],r=MAP.R[msel.s];t=O.k+' · '+O.site;c=O.done?'#1f9d55':'#2563eb';const d=O.loads.filter(L=>L.st==='done').length,nx=O.loads.find(L=>L.st!=='done');
+  b=`<p><span>${esc(O.cust)} · ${esc(r.town)}</span></p><p>${esc(O.sorte)} · ${O.qty} ${O.kind==='kies'?'t':'m³'}</p><p><span>Geliefert:</span> ${d} / ${O.loads.length} Fuhren</p>${nx?`<p><span>Nächste Fuhre soll:</span> ${hm(nx.soll)}</p>`:''}<p><span>Fahrzeit vom Werk:</span> ${O.drive} min${r.via?' · '+esc(r.via):''}</p>${r.osrm?`<p><span>Routenplaner:</span> ${r.km.toFixed(1)} km · ca. ${Math.round(r.min)} min</p>`:''}${O.pump?`<p><span>Pumpe:</span> ${O.pumpVid?esc(vById(O.pumpVid).name)+' · '+ST[vById(O.pumpVid).state][0]:'<b class="warn">nicht eingeplant</b>'}</p>`:''}`}
+ else if(msel.w){t='Werk';c='#ff8a33';const q=G.veh.filter(v=>v.state==='queue').length,ld=G.veh.find(v=>v.state==='load'&&v.type!=='kip');
+  b=`<p><span>Zementsilo:</span> <b class="${G.silo<8?'warn':''}">${G.silo.toFixed(1)} t</b> von ${SILO} t${G.siloAt?' · Silozug kommt '+hm(G.siloAt):''}</p><p><span>Mischanlage:</span> ${ld?'belädt '+esc(ld.name)+' bis '+hm(ld.t1):'frei'}</p><p><span>Warten auf Beladung:</span> ${q}</p><p><span>Im Werk:</span> ${G.veh.filter(v=>['free','plan','off','defect'].includes(v.state)).length} Fahrzeuge</p>`}
+ const S=t+b+c+mfollow;if(S===mpS)return;mpS=S;pn.hidden=false;pn.style.setProperty('--c',c);$('#mpt').textContent=t;$('#mpb').innerHTML=b;
+ const fb=$('#mpf');fb.hidden=!msel.v;fb.setAttribute('aria-pressed',mfollow)}
+function mapFocus(id){msel={v:id};mfollow=false;if(lonline&&LM){const v=G.veh.find(x=>x.id===id);const {P}=vlayout();const p=P[id];if(p)LM.setView(ung(p.x,p.y),Math.max(LM.getZoom(),14));scene();$('#scwrap').scrollIntoView({block:'nearest',behavior:'smooth'});return}scene();const p=(()=>{const v=G.veh.find(x=>x.id===id);return v?vpos(v):null})();if(p){mv.z=Math.max(mv.z,2.6);mv.cx=p.x;mv.cy=p.y}if(p&&p.lot){mv.cx=WK.x;mv.cy=WK.y}scene();$('#scwrap').scrollIntoView({block:'nearest',behavior:'smooth'})}
+function zoom(k){if(lonline&&LM){k>1?LM.zoomIn():LM.zoomOut();return}mv.z=Math.max(1,Math.min(7,mv.z*k));scene()}
+$('#zin').onclick=()=>zoom(1.5);$('#zout').onclick=()=>zoom(1/1.5);$('#zfit').onclick=()=>{if(lonline&&LM){mfollow=false;LM.fitBounds(KREIS.map(p=>ung(p[0],p[1])));return}mv={z:1,cx:MW/2,cy:(MH+Y0)/2};mfollow=false;scene()};
+$('#zfs').onclick=()=>{const w=$('#scwrap');try{if(document.fullscreenElement)document.exitFullscreen();else w.requestFullscreen().catch(()=>{})}catch(e){}};
+document.addEventListener('fullscreenchange',()=>{$('#zfs').textContent=document.fullscreenElement?'Vollbild aus':'Vollbild';setTimeout(()=>{if(LM)LM.invalidateSize();scene()},80)});
+$('#zmode').onclick=()=>setMode(!lonline);
+$('#mpx').onclick=()=>{msel=null;mfollow=false;scene()};$('#mpf').onclick=()=>{mfollow=!mfollow;if(mfollow&&mv.z<2.6)mv.z=2.6;mpS='';scene()};
+{const svg=$('#map');
+ svg.addEventListener('pointerdown',e=>{if(!G)return;drag={x:e.clientX,y:e.clientY,cx:mv.cx,cy:mv.cy,moved:false,pan:e.pointerType==='mouse'||mv.z>1,tg:e.target.closest('[data-mk],[data-site],[data-werk]')};if(drag.pan)try{svg.setPointerCapture(e.pointerId)}catch(x){}});
+ svg.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>5)drag.moved=true;
+  if(drag.pan&&drag.moved){const W=svg.clientWidth,H=svg.clientHeight,sc=Math.min(W/MW,H/(MH-Y0))*mv.z;mv.cx=drag.cx-dx/sc;mv.cy=drag.cy-dy/sc;mfollow=false;svg.classList.add('drag');scene()}});
+ const end=()=>{if(!drag)return;const d=drag;drag=null;svg.classList.remove('drag');if(d.moved)return;const tg=d.tg;
+  if(!tg)msel=null;else if(tg.dataset.mk)msel={v:tg.dataset.mk};else if(tg.dataset.site!=null)msel={s:+tg.dataset.site};else msel={w:1};mfollow=false;scene()};
+ svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',()=>{drag=null;svg.classList.remove('drag')});}
+
+/* ---------- Auftragsbuch ---------- */
+function buch(){if(!G){$('#lsl').innerHTML='<p class="empty">Starte im Leitstand einen Tag. Dann erscheinen hier die Lieferscheine.</p>';$('#ovl').innerHTML='';return}
+ $('#lsl').innerHTML=G.ls.length?`<div class="scroll"><table class="stack"><thead><tr><th>Nr.</th><th>Beladen</th><th>Fahrzeug</th><th>Kunde · Baustelle</th><th>Sorte</th><th>Menge</th></tr></thead><tbody>${G.ls.slice().reverse().map(l=>`<tr><td>${l.no}</td><td>${hm(l.t)}</td><td>${esc(l.v)}</td><td>${esc(l.cust)} · ${esc(l.site)} (Fuhre ${l.li})</td><td>${esc(l.sorte)}</td><td>${esc(l.amt)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Noch keine Fuhre beladen.</p>';
+ $('#ovl').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Auftrag</th><th>Kunde</th><th>Menge</th><th>Beginn</th><th>Geliefert</th><th>Wartezeit</th></tr></thead><tbody>${G.orders.map(O=>{const d=O.loads.filter(L=>L.st==='done').length;return`<tr><td>${O.k} · ${esc(O.site)}</td><td>${esc(O.cust)}</td><td>${O.qty} ${O.kind==='kies'?'t':'m³'}</td><td>${hm(O.start)}</td><td>${d} / ${O.loads.length}</td><td>${O.loads.reduce((a,L)=>a+L.late,0)} min</td></tr>`}).join('')}</tbody></table></div>`}
+
+/* ---------- Fuhrpark ---------- */
+function fuhr(){const list=Object.entries(BASE).map(([id,v])=>({id,...v})).concat(boughtList());const blk=G?G.D.block:{};
+ $('#stamm').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Fahrzeug</th><th>Kennzeichen</th><th>Typ</th><th>HU bis</th><th>Sperre</th></tr></thead><tbody>${list.map(v=>`<tr><td><b>${esc(v.name)}</b></td><td>${esc(v.plate)}</td><td>${TYPES[v.type]}</td><td>${esc(v.hu)}</td><td>${blk[v.id]?'<span class="warn">gesperrt: '+esc(blk[v.id])+'</span>':'–'}</td></tr>`).join('')}</tbody></table></div><p class="prog" style="font-size:14px">Im Spiel ist heute der 18.12.2026. Die gekauften Fahrzeuge stehen ab dem freien Spiel bereit, jeweils mit einer Aushilfe als Fahrer.</p>`;
+ const ic={fm:'<ellipse cx="60" cy="30" rx="34" ry="18" fill="#ff8a33" transform="rotate(-12 60 30)"/>',kip:'<path d="M26 18h64l-6 24H32z" fill="#e0b000"/>',pump:'<path d="M30 40l80-30" stroke="#c42b1c" stroke-width="7" stroke-linecap="round"/>'};
+ $('#shop').innerHTML=SHOP.map(s=>`<div class="sh"><svg viewBox="0 0 160 70" aria-hidden="true">${ic[s.t]}<rect x="18" y="44" width="96" height="10" fill="#4a4f55"/><rect x="112" y="22" width="28" height="32" rx="4" fill="#1f9d55"/><circle cx="40" cy="58" r="8" fill="#1e2124"/><circle cx="124" cy="58" r="8" fill="#1e2124"/></svg><h3>${s.name}</h3><p>${s.txt}</p><p>Im Bestand gekauft: ${P.buy[s.t]}</p><span class="pr">${eur(s.price)}</span><button class="pri" data-buy="${s.t}" ${P.money<s.price?'disabled':''}>Kaufen</button></div>`).join('')}
+
+/* ---------- Lernecke ---------- */
+function lern(){const sets={t:TROUBLE,k:KNOW};const done=k=>Object.keys(P.quiz).filter(x=>x.startsWith(k)).length;
+ $('#lcards').innerHTML=`<div class="sh"><h3>Störungssuche: Warum ist mein LKW rot?</h3><p>Sechs Situationen aus dem Leitstand. Finde die wahrscheinlichste Ursache.</p><p class="prog">${done('t')} / ${TROUBLE.length} richtig gelöst</p><button class="pri" data-quiz="t">Starten</button></div>
+ <div class="sh"><h3>Dispo-Wissen</h3><p>Beladezeit rückwärts rechnen, Takt, 90-Minuten-Regel, Lieferschein, Pumpe, Silo.</p><p class="prog">${done('k')} / ${KNOW.length} richtig gelöst</p><button class="pri" data-quiz="k">Starten</button></div>`;
+ const q=$('#quiz');if(!quizState){q.innerHTML='';return}
+ const S=sets[quizState.k],i=quizState.i;if(i>=S.length){q.innerHTML=`<div class="qz"><h3>Geschafft</h3><p>${quizState.ok} von ${S.length} beim ersten Versuch richtig.</p><button class="pri" data-qend>Zurück</button></div>`;return}
+ const it=S[i],a=quizState.a;
+ q.innerHTML=`<div class="qz"><span class="prog">${quizState.k==='t'?'Störungssuche':'Dispo-Wissen'} · ${i+1} von ${S.length}</span><p class="sit">${esc(it.s)}</p><div class="opts">${it.o.map((o,j)=>`<button data-ans="${j}" class="${a!=null?(j===it.r?'r':j===a?'f':''):''}" ${a!=null?'disabled':''}>${esc(o)}</button>`).join('')}</div>
+ ${a!=null?`<div class="ex"><b>${a===it.r?'Richtig.':'Nicht ganz.'}</b> ${esc(it.e)}</div><div class="acts" style="margin-top:10px"><button class="pri" data-qnext>Weiter</button></div>`:''}</div>`}
+function answer(j){const S=quizState.k==='t'?TROUBLE:KNOW,it=S[quizState.i];if(quizState.a!=null)return;quizState.a=j;
+ if(j===it.r){quizState.ok++;const key=quizState.k+quizState.i;if(!P.quiz[key]){P.quiz[key]=1;P.xp+=15;P.money+=50;save()}beep(880,.1)}else alarm();renderAll()}
+
+/* ---------- Handbuch & Dialog ---------- */
+const dl=$('#dlg');
+function dlg(h){$('#dlgb').innerHTML=h;if(!dl.open)try{dl.showModal()}catch(e){dl.setAttribute('open','')}}
+function closeD(){try{dl.close()}catch(e){dl.removeAttribute('open')}}
+function handbuch(){dlg(`<h2>Handbuch</h2>
+<h3>So läuft ein Tag</h3><ol><li><b>Anmelden:</b> Jedem LKW einen Fahrer zuordnen und anmelden. Vorher ist er rot.</li><li><b>Einplanen:</b> Beim Auftrag auf einen grünen LKW klicken. Er wird für die nächste offene Fuhre eingeplant.</li><li><b>Zeit laufen lassen:</b> Der LKW wartet bis „Beladen ab", lädt an der Mischanlage, fährt los, entlädt und kommt zurück.</li><li><b>Feierabend:</b> Wenn alles geliefert ist und alle LKW zurück sind.</li></ol>
+<h3>Farben in der Fahrzeugleiste</h3><div class="legend">${Object.entries(ST).map(([k,[l,c]])=>`<span class="stl" style="--c:${c};font-weight:600">${l}</span>`).join('')}<span class="stl" style="--c:#8a8f96;font-weight:600">kein Signal (Telematik getrennt)</span></div>
+<p>In echten Dispo-Programmen können die Farben anders belegt sein. Maßgeblich ist immer die Legende eures Programms.</p>
+<h3>Ortungskarte</h3><p>Die Karte ist vereinfacht dem Kreis Soest nachgebaut, in den Farben von OpenStreetMap: Soest, Lippstadt, Werl, die übrigen Orte mit vielen Ortsteilen, die Bahnlinien, die A 44 und die A 445 mit ihren Anschlussstellen, die Bundesstraßen B 1, B 55, B 63, B 229, B 475 und B 516, die Lippe und der Möhnesee. Die gestrichelte Linie ist die Kreisgrenze. Läuft das Spiel auf einer normalen Webseite (z. B. GitHub Pages), lädt es automatisch die echte OpenStreetMap-Karte und berechnet die Routen mit dem Routenplaner OSRM über die echten Straßen. Mit „Spielkarte“/„Online-Karte“ wechselst du zwischen beiden. Die LKW nehmen den schnellsten Weg, auf der Autobahn fahren sie schneller. Lage und Straßenverlauf sind nur ungefähr, das Werk ist erfunden. Sie zeigt jedes Fahrzeug mit seiner Statusfarbe: Kreis = Fahrmischer, Quadrat = Kipper, Raute = Pumpe, gestrichelt = Fremdfahrzeug. Der kleine Pfeil zeigt die Fahrtrichtung. Klick auf ein Fahrzeug, eine Baustelle oder das Werk öffnet das Infofenster, bei Fahrmischern mit dem Alter des Betons. Mit „Folgen“ bleibt die Karte am Fahrzeug, mit + und − zoomst du, „Vollbild“ zeigt die Karte bildschirmfüllend. Fällt die Telematik aus, bleiben alle Marker grau an der letzten gemeldeten Position stehen.</p><h3>Beladen ab: rückwärts rechnen</h3><p>Sollzeit an der Baustelle − Fahrzeit − Ladezeit. Ein Fahrmischer mit 8 m³ lädt 6 Minuten und entlädt 10 Minuten. Die Mischanlage kann immer nur einen LKW gleichzeitig beladen. Stehen zwei an, wartet einer.</p>
+<h3>Takt und Umlauf</h3><p>Der Takt ist der Abstand zwischen zwei Fuhren an der Baustelle. Ein Umlauf dauert Laden + Hinfahrt + Entladen + Rückfahrt. Du brauchst mindestens Umlauf ÷ Takt Fahrzeuge.</p>
+<h3>90-Minuten-Regel</h3><p>Beton muss in der Regel spätestens 90 Minuten nach dem Beladen entladen sein (Faustregel nach DIN 1045-3). Wartet ein Fahrmischer zu lange an der Baustelle, wird die Fuhre zu Rückbeton. Das kostet 350 € und die Fuhre muss neu geliefert werden. Fahrmischer deshalb nicht zu früh losschicken.</p>
+<h3>Pumpe</h3><p>Bei Aufträgen „mit Pumpe" muss die Autobetonpumpe vor dem ersten Fahrmischer an der Baustelle sein und 15 Minuten aufbauen. Ohne Pumpe kann niemand entladen.</p>
+<h3>Silo und Kies</h3><p>Jeder Kubikmeter Beton braucht im Spiel 0,3 t Zement. Wird das Silo knapp, bestell rechtzeitig einen Silozug (25 t, 45 Minuten, 1.400 €). Kipper laden Kies am Radlader, getrennt von der Mischanlage, und haben keine Zeitgrenze.</p>
+<h3>Störungen</h3><p>Eine Störung macht einen LKW rot. Ruf die Werkstatt (45 Minuten) und plane seine Fuhren um. Fehlen Fahrzeuge, kannst du bis zu drei Fremd-Fahrmischer anfordern. Bricht die Telematik ab, siehst du keinen Status mehr. Dann die Schnittstelle neu verbinden.</p>
+<h3>Bewertung</h3><p>Drei Sterne: alles geliefert, höchstens 10 Minuten Wartezeit auf allen Baustellen zusammen, kein Rückbeton. Kosten entstehen für angemeldete Fahrzeuge, Wartezeit (3 €/min), Rückbeton, Silozug, Werkstatt und Fremdfahrzeuge.</p>
+<p class="prog" style="font-size:14px">Alle Aufträge, Firmen, Preise und Zeiten im Spiel sind ausgedacht.</p>
+<div class="acts"><button class="pri" id="dclose">Schließen</button></div>`);$('#dclose').onclick=closeD}
+
+/* ---------- Events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.v)return show(d.v);
+ if(d.day)return startDay(+d.day);
+ if(d.s!=null&&G){G.speed=+d.s;if(G.speed&&G.ended)G.speed=0;try{AC&&AC.resume()}catch(x){}return tb()}
+ if(d.on)return anmelden(d.on);if(d.offv)return abmelden(d.offv);if(d.rep)return werkstatt(d.rep);
+ if(d.map)return mapFocus(d.map);
+ if(d.as){const[o,v]=d.as.split(',');return assign(+o,v)}
+ if(d.un){const[o,l]=d.un.split(',');return unassign(+o,+l)}
+ if(d.unp)return unpump(+d.unp);
+ if(d.buy){const s=SHOP.find(x=>x.t===d.buy);if(s&&P.money>=s.price){P.money-=s.price;P.buy[s.t]++;save();beep(880,.1);renderAll()}return}
+ if(d.quiz){quizState={k:d.quiz,i:0,a:null,ok:0};return renderAll()}
+ if(d.ans!=null)return answer(+d.ans);
+ if(d.qnext!=null){quizState.i++;quizState.a=null;return renderAll()}
+ if(d.qend!=null){quizState=null;return renderAll()}
+});
+document.addEventListener('change',e=>{const s=e.target.closest('select[data-sel]');if(s&&G){G.sel[s.dataset.sel]=s.value}});
+$('#tele').onclick=()=>G&&reconnect();$('#silobtn').onclick=()=>G&&siloOrder();$('#rent').onclick=()=>G&&rent();
+$('#endbtn').onclick=()=>G&&canEnd()&&endDay(false);
+$('#snd').onclick=()=>{P.sound=!P.sound;save();hdr()};$('#help').onclick=handbuch;
+document.addEventListener('keydown',e=>{if(!G||view!=='leit'||dl.open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key===' '){e.preventDefault();G.speed=G.speed?0:1;tb()}});
+new ResizeObserver(()=>{if(G&&view==='leit')scene()}).observe($('#scwrap'));
+
+/* ---------- Schleife ---------- */
+function loop(now){const dt=Math.min(.25,(now-last)/1000);last=now;
+ if(G&&G.speed&&!G.ended&&!dl.open){acc+=dt*RATE*G.speed;while(acc>=1&&G.speed&&!G.ended){acc-=1;step()}G.frac=acc;if(view==='leit'){tb();panels();scene()}}
+ requestAnimationFrame(loop)}
+
+/* ---------- Start ---------- */
+function boot(d){setTimeout(probeOnline,300);if(d&&d.P)P=Object.assign(P0(),d.P);if(d&&d.G)G=d.G;show(G?'leit':'leit');requestAnimationFrame(loop)}
+hot?.snapshot?.(()=>({P,G}));
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+window.__dm={get G(){return G},get MAP(){return MAP},cand:()=>candidates().map(c=>[c.town,Math.round(c.T),c.via]),get P(){return P},startDay,anmelden,assign,step,siloOrder,rent,reconnect,werkstatt,endDay,canEnd,sel:(v,d)=>{G.sel[v]=d}};
+}
+</script>
+</body>
+</html>
