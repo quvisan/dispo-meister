@@ -647,7 +647,7 @@ function show(v){view=v;['leit','buch','fuhr','lern'].forEach(x=>$('#v-'+x).hidd
 function renderAll(){hdr();sig='';if(view==='leit')leit();if(view==='buch')buch();if(view==='fuhr')fuhr();if(view==='lern')lern()}
 function leit(){$('#start').hidden=!!G;$('#game').hidden=!G;if(!G){days();return}
  tb();panels();scene()}
-function days(){$('#days').innerHTML=DAYS.concat([FREE]).map(d=>{const lock=d.id>P.unlocked&&!(d.free&&P.unlocked>6);const s=P.best[d.id]||0;
+function days(){$('#days').innerHTML=DAYS.concat([FREE]).map(d=>{const lock=d.free?!(P.unlocked>6||P.freeOpen):d.id>P.unlocked;const s=P.best[d.id]||0;
  return `<button class="dc${lock?' lock':''}" data-day="${d.id}" ${lock?'disabled':''}><span class="prog">${d.free?'Ab Tag 6':'Tag '+d.id}</span><h3>${esc(d.title)}</h3><p>${esc(d.sub)}</p>${d.free?`<p>Woche ${P.season.week}, Tag ${P.season.day+1} · ${P.free} Schichten gespielt</p>`:`<span class="st" aria-label="${s} von 3 Sternen">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>`}${(P.rank[d.id]||[])[0]?`<p>Bestwert: ${P.rank[d.id][0].s} Punkte</p>`:''}${lock?'<p>Noch gesperrt</p>':''}</button>`}).join('')}
 function tb(){$('#clock').textContent=hm(G.t);$('#dayt').innerHTML=`${G.day<7?'Tag '+G.day+' · ':''}${esc(G.D.title)}<small>${esc(G.D.sub)} · ${G.wx.k}, ${G.wx.temp} °C</small>`;
  document.querySelectorAll('#spd button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===G.speed));
@@ -1005,16 +1005,18 @@ $('#tele').onclick=()=>G&&reconnect();$('#silobtn').onclick=()=>G&&siloOrder();$
 $('#endbtn').onclick=()=>G&&canEnd()&&endDay(false);
 $('#snd').onclick=()=>{P.sound=!P.sound;save();hdr()};$('#help').onclick=handbuch;
 /* ---------- Cheats: „profidispo“ tippen ---------- */
-let kbuf='';
+let kbuf='',taps=[];
+$('.brand').addEventListener('click',()=>{const n=Date.now();taps=taps.filter(t=>n-t<3000);taps.push(n);if(taps.length>=7){taps=[];cheatMenu()}});
 document.addEventListener('keydown',e=>{if(e.key&&e.key.length===1){kbuf=(kbuf+e.key.toLowerCase()).slice(-10);if(kbuf==='profidispo'){kbuf='';cheatMenu()}}});
 function cheatMenu(){if(G)G.speed=0;beep(523,.08);setTimeout(()=>beep(659,.08),90);setTimeout(()=>beep(784,.12),180);
- const C=[['money','+50.000 €','Sofort mehr Geld für Fahrzeuge, Kieswerk und Wartung.'],['unlock','Alle Tage freischalten','Tag 1 bis 6 und das freie Spiel sind offen.'],['xp','+1.000 Erfahrung','Schneller zum Dispo-Meister.'],['fleet','Fuhrpark neu','Verschleiß auf 0 %, alle HU erneuert.'],['kunden','Alle Kunden zufrieden','Kundenzufriedenheit auf 100 %, Großaufträge sofort möglich.']];
+ const C=[['money','+50.000 €','Sofort mehr Geld für Fahrzeuge, Kieswerk und Wartung.'],['free','Freies Spiel freischalten','Die Saison mit zufälligen Aufträgen ist sofort spielbar.'],['unlock','Alle Tage freischalten','Tag 1 bis 6 und das freie Spiel sind offen.'],['xp','+1.000 Erfahrung','Schneller zum Dispo-Meister.'],['fleet','Fuhrpark neu','Verschleiß auf 0 %, alle HU erneuert.'],['kunden','Alle Kunden zufrieden','Kundenzufriedenheit auf 100 %, Großaufträge sofort möglich.']];
  const D=G&&!G.ended?[['silo','Silos voll','CEM I und CEM III auf 60 t.'],['fix','Alles repariert','Störungen weg, Telematik verbunden, Stau aufgelöst.'],['rest','Fahrer ausgeruht','Lenkzeit aller Fahrer auf 0, Pausen beendet.'],['rent','Fremd-Fahrmischer auffüllen','Wieder 3 Fremd-Fahrmischer verfügbar.'],['time','Uhr 30 min zurück','Die Uhr springt 30 Minuten zurück. Aufträge und Fahrten bleiben, wie sie sind.']]:[];
  const btn=([k,l,t])=>`<button class="sec" data-cheat="${k}" style="text-align:left;display:block;width:100%;padding:8px 12px;min-height:52px"><b>${l}</b><br><span style="font-weight:400;color:var(--mut);font-size:14px">${t}</span></button>`;
- dlg(`<h2>Profi-Dispo</h2><p class="prog">Cheats sind an. Tage, an denen du Cheats benutzt, kommen nicht in die Bestenliste.</p><h3>Allgemein</h3><div style="display:grid;gap:6px">${C.map(btn).join('')}</div>${D.length?`<h3>Heutige Schicht</h3><div style="display:grid;gap:6px">${D.map(btn).join('')}</div>`:''}<div class="acts"><button class="pri" id="cx">Fertig</button></div>`);$('#cx').onclick=()=>{closeD();renderAll()}}
+ dlg(`<h2>Profi-Dispo</h2><p class="prog">Cheats sind an (mit „profidispo“ tippen oder 7-mal schnell aufs Logo tippen). Tage, an denen du Cheats benutzt, kommen nicht in die Bestenliste.</p><h3>Allgemein</h3><div style="display:grid;gap:6px">${C.map(btn).join('')}</div>${D.length?`<h3>Heutige Schicht</h3><div style="display:grid;gap:6px">${D.map(btn).join('')}</div>`:''}<div class="acts"><button class="pri" id="cx">Fertig</button></div>`);$('#cx').onclick=()=>{closeD();renderAll()}}
 function cheat(k){if(G&&!G.ended)G.cheat=true;
  if(k==='money')P.money+=50000;
- if(k==='unlock')P.unlocked=7;
+ if(k==='unlock'){P.unlocked=7;P.freeOpen=true}
+ if(k==='free')P.freeOpen=true;
  if(k==='xp')P.xp+=1000;
  if(k==='fleet'){Object.keys(P.wear).forEach(i=>P.wear[i]=0);Object.keys(BASE).concat(boughtList().map(v=>v.id)).forEach(i=>P.hu[i]='12/2028')}
  if(k==='kunden'){['Bau Hartmann','Wohnbau Kaiser','Gemeinde Talheim','Familie Krüger','Autohaus Meier','Landwirt Böhm','Schule am Park','Firma Stahlbau Kern','Hotel Seeblick','Bäckerei Hof'].concat(Object.keys(P.kz)).forEach(c=>P.kz[c]=100);P.season.week=Math.max(2,P.season.week)}
@@ -1024,7 +1026,7 @@ function cheat(k){if(G&&!G.ended)G.cheat=true;
   if(k==='rest'){G.veh.forEach(v=>{v.drv=0;if(v.state==='pause')v.state='free'});G.drivers.forEach(d=>d.from=Math.min(d.from,G.t-1))}
   if(k==='rent')G.rented=0;
   if(k==='time')G.t=Math.max(G.D.start||360,G.t-30)}
- save();if(G)log('Cheat benutzt: '+({money:'+50.000 €',unlock:'alle Tage frei',xp:'+1.000 Erfahrung',fleet:'Fuhrpark neu',kunden:'Kunden zufrieden',silo:'Silos voll',fix:'alles repariert',rest:'Fahrer ausgeruht',rent:'Fremd-Fahrmischer aufgefüllt',time:'Uhr 30 min zurück'}[k]||k)+'.','ok');beep(880,.08);sig='';hdr();if(G)renderAll()}
+ save();if(G)log('Cheat benutzt: '+({money:'+50.000 €',free:'freies Spiel frei',unlock:'alle Tage frei',xp:'+1.000 Erfahrung',fleet:'Fuhrpark neu',kunden:'Kunden zufrieden',silo:'Silos voll',fix:'alles repariert',rest:'Fahrer ausgeruht',rent:'Fremd-Fahrmischer aufgefüllt',time:'Uhr 30 min zurück'}[k]||k)+'.','ok');beep(880,.08);sig='';hdr();if(G)renderAll()}
 document.addEventListener('keydown',e=>{if(!G||view!=='leit'||dl.open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key===' '){e.preventDefault();G.speed=G.speed?0:1;tb()}});
 new ResizeObserver(()=>{if(G&&view==='leit')scene()}).observe($('#scwrap'));
 
