@@ -349,8 +349,16 @@ const eur=n=>Math.round(n).toLocaleString('de-DE')+' €';
 const RATE=2, END=1080, AGE=90, CEM=0.3, SILO=60;
 const WXD={1:['sonnig',14],2:['Regen',9],3:['sonnig',18],4:['heiß',31],5:['Regen',7],6:['Frost',-3]};
 const ageMax=()=>G&&G.wx&&G.wx.k==='heiß'?70:AGE;
-const cemOf=o=>o.kind==='kies'?'':(/XA/.test(o.sorte)||o.qty>=40?'III':'I');
-const CEMN={I:'CEM I 42,5 R',III:'CEM III/A 42,5 N'};
+const CEMS=[['I','CEM I 42,5 R','Portlandzement','Erhärtet schnell. Für Decken, Treppen und Stützen, die früh ausgeschalt werden, und bei Kälte.'],
+ ['IIA','CEM II/A-LL 42,5 R','Portlandkalksteinzement','Der Standard im Hochbau: Fundamente, Bodenplatten, Garagen. Weniger CO₂ als CEM I.'],
+ ['IIB','CEM II/B-S 42,5 N','Portlandhüttenzement','Mit Hüttensand. Robust für Außenbauteile und Wände, etwas langsamere Festigkeitsentwicklung.'],
+ ['IIIA','CEM III/A 42,5 N','Hochofenzement','Wenig Hydratationswärme. Für massige Bauteile ab 40 m³ und leichten chemischen Angriff (XA1).'],
+ ['IIIB','CEM III/B 42,5 N-LH/SR','Hochofenzement, niedrige Wärme, hoher Sulfatwiderstand','Für starken chemischen Angriff (XA2, XA3), z. B. Gülle- und Siloanlagen.']];
+const CEMN=Object.fromEntries(CEMS.map(c=>[c[0],c[1]]));const CEMK=CEMS.map(c=>c[0]);
+function cemOf(o,frost){if(o.kind==='kies')return'';const t=o.sorte+' '+o.site;
+ if(/XA[23]|Gülle|Silo/.test(t))return'IIIB';if(/XA1/.test(t)||o.qty>=40)return'IIIA';
+ if(frost||/Decke|Treppe|Stütz/.test(t))return'I';if(/XC4|XF[1-4]|Wände|Wand|Mauer/.test(t))return'IIB';return'IIA'}
+const cemShort=k=>CEMN[k].replace(/ (42,5|52,5|32,5).*/,'');
 const usesA=oi=>{const r=MAP&&MAP.R[oi];return r&&r.via?/A ?4/.test(r.via):G.orders[oi].drive>=22};
 function drv(O,oi,m,plan){let f=1;if((m>=390&&m<=510)||(m>=960&&m<=1050))f+=.2;if(G.wx&&G.wx.k==='Regen')f+=.1;let d=Math.round(O.drive*f);if(G.stau&&m<G.stau.until&&usesA(oi)&&(!plan||m>=G.stau.at))d+=G.stau.add;return d}
 function ldStart(O,oi,L){let dep=L.soll-O.drive;for(let i=0;i<2;i++)dep=L.soll-drv(O,oi,dep,1);return Math.round(dep-ldDur(O,L))}
@@ -383,9 +391,9 @@ const DAYS=[
   orders:[C('Wohnbau Kaiser','Geschossdecke Haus 3','beton','C30/37 XC1 F3',32,420,20,20),C('Schreinerei Vogt','Hallenboden','beton','C25/30 XC2 F3',12,570,20,15),C('Stadt Werkhof','Fundament Salzhalle','beton','C30/37 XF2 F3',8,660,0,30)],events:[]},
  {id:3,title:'Mit Pumpe',sub:'Die Pumpe muss vor dem ersten Fahrmischer stehen',start:360,fleet:['FM1','FM2','FM3','P1'],drivers:[['Kemal',360],['Jana',360],['Piotr',360],['Mirko',360]],silo:50,
   orders:[C('Bau Hartmann','Kellerwände Mehrfamilienhaus','beton','C30/37 XC4 F4',24,480,20,25,1),C('Praxis Dr. Imhof','Kellersohle','beton','C25/30 XC2 F3',16,630,15,15),C('Hof Brandt','Siloplatte','beton','C35/45 XA1 F3',20,780,20,30,1)],events:[]},
- {id:4,title:'Kies und Silo',sub:'Kipper fahren Schüttgut, das Zementsilo ist knapp',start:360,fleet:['FM1','FM2','FM3','K1','K2','P1'],drivers:[['Kemal',360],['Jana',360],['Piotr',360],['Mirko',360],['Svenja',360],['Ali',390]],silo:14,
+ {id:4,title:'Kies und Silo',sub:'Kipper fahren Schüttgut, das Zementsilo ist knapp',start:360,fleet:['FM1','FM2','FM3','K1','K2','P1'],drivers:[['Kemal',360],['Jana',360],['Piotr',360],['Mirko',360],['Svenja',360],['Ali',390]],silo:6,
   orders:[C('Straßenbau Röder','Frostschutzschicht','kies','Kies 0/32',75,450,30,20),C('Bau Hartmann','Decke Mehrfamilienhaus','beton','C30/37 XC1 F3',24,510,20,25,1),C('GaLa Fink','Pflasterbett','kies','Splitt 2/5',25,600,0,15),C('Neubau Özdemir','Bodenplatte','beton','C25/30 XC2 F3',24,660,15,20)],
-  events:[{t:362,type:'note',text:'Laborant: „Im Zementsilo sind nur noch 14 t. Für heute reicht das nicht."'}]},
+  events:[{t:362,type:'note',text:'Laborant: „Im Silo CEM II/A-LL sind nur noch 6 t. Für heute reicht das nicht."'}]},
  {id:5,title:'Störungen',sub:'Fahrer krank, Hydraulikschaden, Funkloch',start:360,fleet:['FM1','FM2','FM3','FM4','K1','P1'],drivers:[['Kemal',360],['Jana',360,1],['Piotr',360],['Lea',360],['Svenja',360],['Mirko',360]],silo:55,
   orders:[C('Wohnbau Kaiser','Bodenplatte Haus 4','beton','C25/30 XC2 F3',40,420,20,20),C('Kiesgrube Nord','Wegebau','kies','Kies 0/45',50,480,70,25),C('Sporthalle Ost','Tribünenwände','beton','C30/37 XC4 F4',24,540,15,25,1),C('Kita Sonnenschein','Fundamentplatte','beton','C25/30 XC2 F3',16,720,20,15)],
   events:[{t:550,type:'defect',v:'FM2',why:'Hydraulikschaden an der Trommel'},{t:600,type:'offline'},{t:660,type:'shift',o:3,by:30,text:'Kita Sonnenschein ruft an: „Die Bewehrung ist noch nicht abgenommen. Bitte alles 30 Minuten später."'}]},
@@ -426,6 +434,9 @@ const LSX=[
  {set:{t:'07:05',arr:'08:50'},bad:['t','arr'],e:'Zwischen Beladung (07:05) und Ankunft (08:50) liegen 105 Minuten. Das ist mehr als die üblichen 90 Minuten bis zum Entladen.'},
  {set:{dat:'31.12.2025'},bad:['dat'],e:'Das Datum passt nicht zum Liefertag. Ein falsches Datum macht den Lieferschein als Nachweis wertlos.'}];
 const KNOW=[
+ {s:'Für eine Güllegrube (Expositionsklasse XA3) liefert das Werk Beton mit welchem Zement?',o:['CEM I 42,5 R','CEM III/B 42,5 N-LH/SR','CEM II/A-LL 42,5 R'],r:1,e:'CEM III/B hat einen hohen Sulfatwiderstand (SR) und entwickelt wenig Wärme (LH). Deshalb wird er bei starkem chemischem Angriff eingesetzt.'},
+ {s:'Eine Geschossdecke soll schon am nächsten Tag ausgeschalt werden, es ist kalt. Welcher Zement passt am besten?',o:['CEM I 42,5 R','CEM III/A 42,5 N','CEM III/B 42,5 N-LH/SR'],r:0,e:'CEM I 42,5 R erhärtet am schnellsten. Das „R“ steht für hohe Anfangsfestigkeit (rapid), das „N“ für normale.'},
+ {s:'Wofür steht „LL“ in CEM II/A-LL?',o:['Leichter Lastbeton','Kalkstein als Hauptbestandteil neben Portlandzementklinker','Lange Lagerzeit'],r:1,e:'CEM II/A-LL ist ein Portlandkalksteinzement. Er ist heute im Hochbau weit verbreitet, weil er weniger Klinker und damit weniger CO₂ braucht.'},
  {s:'Der Fahrmischer soll um 08:00 Uhr an der Baustelle sein. Die Fahrzeit beträgt 25 Minuten, das Beladen dauert 6 Minuten. Wann muss das Beladen spätestens beginnen?',o:['07:35 Uhr','07:29 Uhr','07:54 Uhr'],r:1,e:'Rückwärts rechnen: 08:00 − 25 min Fahrt = 07:35 Abfahrt, minus 6 min Beladen = 07:29 Uhr.'},
  {s:'Wie lange darf Transportbeton im Fahrmischer in der Regel unterwegs sein, bis er entladen ist (ohne Verzögerer)?',o:['30 Minuten','90 Minuten','4 Stunden'],r:1,e:'Faustregel nach DIN 1045-3: spätestens 90 Minuten nach der ersten Wasserzugabe entladen. Mit Verzögerer kann eine längere Zeit vereinbart werden.'},
  {s:'Eine Baustelle bekommt alle 15 Minuten einen Fahrmischer. Ein Umlauf (laden, hin, entladen, zurück) dauert 60 Minuten. Wie viele Fahrmischer brauchst du mindestens?',o:['2','4','8'],r:1,e:'Umlaufzeit geteilt durch Takt: 60 / 15 = 4. Mit weniger Fahrzeugen reißt der Takt ab.'},
@@ -474,7 +485,8 @@ function genFree(){const r=rng(Date.now()%1e9),pick=a=>a[Math.floor(r()*a.length
  if(r()<.6)ev.push({t:480+Math.floor(r()*180),type:'defect',v:'FM'+(1+Math.floor(r()*3)),why:pick(['Reifenschaden','Hydraulikschaden an der Trommel','Bremsdruck zu niedrig'])});
  if(r()<.5)ev.push({t:540+Math.floor(r()*120),type:'offline'});
  const fleet=['FM1','FM2','FM3','FM4','K1','P1'];const names=['Kemal','Jana','Piotr','Lea','Svenja','Mirko'];
- return {id:7,title:'Saison · Woche '+P.season.week+', Tag '+(P.season.day+1),sub:(avg>=80?'Großaufträge möglich · ':'')+'Ø Kundenzufriedenheit '+Math.round(avg)+' %',start:360,free:true,wx:{k:W[0],temp:W[1]},fleet,drivers:fleet.map((f,i)=>[names[i],360]),silo:25+Math.floor(r()*30),orders,events:ev}}
+ const si={};CEMK.forEach(k=>si[k]=15+Math.floor(r()*40));
+ return {si,id:7,title:'Saison · Woche '+P.season.week+', Tag '+(P.season.day+1),sub:(avg>=80?'Großaufträge möglich · ':'')+'Ø Kundenzufriedenheit '+Math.round(avg)+' %',start:360,free:true,wx:{k:W[0],temp:W[1]},fleet,drivers:fleet.map((f,i)=>[names[i],360]),silo:25+Math.floor(r()*30),orders,events:ev}}
 function startDay(id){MAP=null;msel=null;mfollow=false;const D=id===7?genFree():DAYS.find(d=>d.id===id);if(!D)return;
  const wx=id===7?D.wx:{k:WXD[id][0],temp:WXD[id][1]},ev=D.events.slice();
  if(id===7){D.block=D.block||{};D.fleet.concat(boughtList().map(v=>v.id)).forEach(k=>{const v=BASE[k]||boughtList().find(x=>x.id===k);if(v&&huDue(k,v.hu))D.block[k]='HU abgelaufen ('+(P.hu[k]||v.hu)+')'});
@@ -484,9 +496,9 @@ function startDay(id){MAP=null;msel=null;mfollow=false;const D=id===7?genFree():
  const veh=D.fleet.map(k=>({id:k,...BASE[k]})).concat(boughtList());
  const drivers=D.drivers.map(([n,from,sick])=>({n,from,sick:!!sick,v:null}));
  const HN=['Tobias','Aylin','Marco','Nina','Sergej','Frank','Elif','Dennis'];for(let i=0;i<P.hire;i++)drivers.push({n:HN[i%HN.length]+(i>=HN.length?' '+(i+1):''),from:360,sick:false,v:null,hired:1});
- G={day:id,D:{title:D.title,sub:D.sub,hints:!!D.hints,events:ev,block:D.block||{},start:D.start},wx,kz:{},stau:null,t:D.start,speed:0,silo:D.silo,siloAt:0,silo3:D.silo3||40,silo3At:0,plantUntil:0,yardUntil:0,
+ G={day:id,D:{title:D.title,sub:D.sub,hints:!!D.hints,events:ev,block:D.block||{},start:D.start},wx,kz:{},stau:null,t:D.start,speed:0,si:Object.assign({I:40,IIA:D.silo,IIB:40,IIIA:45,IIIB:30},D.si||{}),siAt:{},plantUntil:0,yardUntil:0,
   veh:veh.map(v=>Object.assign(v,{state:'off',driver:null,job:null,block:(D.block||{})[v.id]||'',drv:0,idle:0,hist:[]})),drivers,
-  orders:D.orders.map((o,i)=>({...o,cem:cemOf(o),k:'ABCDEFGH'[i],no:'AU '+(24100+id*10+i),done:false,pumpVid:null,pumpReady:0,siteUntil:0,
+  orders:D.orders.map((o,i)=>({...o,cem:cemOf(o,wx.k==='Frost'),k:'ABCDEFGH'[i],no:'AU '+(24100+id*10+i),done:false,pumpVid:null,pumpReady:0,siteUntil:0,
    loads:split(o).map((a,j)=>({amt:a,soll:o.start+j*o.takt,st:'open',vid:null,late:0}))})),
   fired:[],log:[],ls:[],lsNo:4711+Math.floor(Math.random()*400),rev:0,cost:0,late:0,rueck:0,offline:false,offAt:0,snap:null,recon:0,rented:0,ended:false,sel:{},frac:0};
  if(P.hire){G.cost+=P.hire*180}
@@ -523,9 +535,10 @@ function unassign(oi,li){const O=G.orders[oi],L=O.loads[li];if(L.st!=='plan')ret
  if(v&&v.state==='plan'){v.state='free';v.job=null}L.st='open';L.vid=null;renderAll()}
 function unpump(oi){const O=G.orders[oi],v=vById(O.pumpVid);if(v&&v.state==='plan'){v.state='free';v.job=null;O.pumpVid=null;renderAll()}}
 function werkstatt(id){const v=vById(id);if(!v||v.state!=='defect'||v.tRep)return;v.tRep=G.t+45;G.cost+=250;log('Werkstatt für '+v.name+' gerufen (250 €). Fertig gegen '+hm(v.tRep)+'.','');renderAll()}
-function siloOrder(t){if(!t){G.speed=0;dlg(`<h2>Silozug bestellen</h2><p>Ein Silozug bringt 25 t Zement, kostet 1.400 € und ist nach 45 Minuten da.</p><div class="kv"><span>${CEMN.I}</span><b>${G.silo.toFixed(1)} t${G.siloAt?' · kommt '+hm(G.siloAt):''}</b><span>${CEMN.III}</span><b>${G.silo3.toFixed(1)} t${G.silo3At?' · kommt '+hm(G.silo3At):''}</b></div><p class="prog">CEM III (Hochofenzement) entwickelt weniger Wärme und widersteht chemischem Angriff besser. Er kommt deshalb in massige Bauteile und Beton für XA. Für alles andere nimmt das Werk CEM I.</p><div class="acts"><button class="pri" id="s1" ${G.siloAt?'disabled':''}>CEM I bestellen</button><button class="pri" id="s3" ${G.silo3At?'disabled':''}>CEM III bestellen</button><button class="sec" id="s0">Abbrechen</button></div>`);
-  $('#s1').onclick=()=>{closeD();siloOrder('I')};$('#s3').onclick=()=>{closeD();siloOrder('III')};$('#s0').onclick=closeD;return}
- if(t==='I'){if(G.siloAt)return;G.siloAt=G.t+45}else{if(G.silo3At)return;G.silo3At=G.t+45}G.cost+=1400;log('Silozug mit 25 t '+CEMN[t]+' bestellt (1.400 €). Ankunft gegen '+hm(G.t+45)+'.','ok');renderAll()}
+function siloOrder(t){if(!t){G.speed=0;dlg(`<h2>Silozug bestellen</h2><p>Ein Silozug bringt 25 t Zement, kostet 1.400 € und ist nach 45 Minuten da. Jede Sorte hat ihr eigenes Silo mit 60 t. Ein Zug passt nur rein, wenn höchstens 35 t im Silo sind.</p>
+ <div style="display:grid;gap:6px">${CEMS.map(([k,n,typ,txt])=>{const v=G.si[k],at=G.siAt[k];return `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:8px 10px"><div><b>${n}</b> <span class="prog">· ${typ}</span><br><span style="font-size:14px;color:var(--mut)">${txt}</span><br><meter min="0" max="${SILO}" low="10" optimum="50" value="${v.toFixed(1)}" style="width:120px;vertical-align:middle"></meter> <b class="${v<8?'warn':''}">${v.toFixed(1)} t</b>${at?' · Zug kommt '+hm(at):''}</div><button class="pri" data-silo="${k}" ${at||v>SILO-25?'disabled':''}>${at?'unterwegs':v>SILO-25?'kein Platz':'Bestellen'}</button></div>`}).join('')}</div>
+ <div class="acts"><button class="sec" id="s0">Schließen</button></div>`);$('#s0').onclick=closeD;return}
+ if(G.siAt[t])return;G.siAt[t]=G.t+45;G.cost+=1400;log('Silozug mit 25 t '+CEMN[t]+' bestellt (1.400 €). Ankunft gegen '+hm(G.t+45)+'.','ok');renderAll()}
 function rent(){if(G.rented>=3)return;G.rented++;G.cost+=120;const v={id:'R'+G.rented,name:'Fremd '+G.rented,plate:'Subunternehmer',type:'rent',cap:8,hu:'',state:'coming',tArr:G.t+30,driver:'Fremdfahrer',job:null,block:''};
  G.veh.push(v);log('Fremd-Fahrmischer angefordert (120 € Anfahrt, danach 96 €/h). Da gegen '+hm(v.tArr)+'.','');renderAll()}
 function reconnect(){if(!G.offline||G.recon)return;G.recon=G.t+2;log('Schnittstelle wird neu verbunden …','');renderAll()}
@@ -562,9 +575,8 @@ function call(e){const ok=(O)=>O&&!O.done;let oi=e.o%G.orders.length,O=G.orders[
 /* ---------- Simulation ---------- */
 function step(){const m=++G.t;
  G.D.events.forEach((e,i)=>{if(e.t===m&&!G.fired.includes(i)){G.fired.push(i);fire(e)}});
- if(G.siloAt&&m>=G.siloAt){G.silo=Math.min(SILO,G.silo+25);G.siloAt=0;log('Silozug ist da: +25 t Zement.','ok');beep(820,.1)}
+ CEMK.forEach(k=>{if(G.siAt[k]&&m>=G.siAt[k]){G.si[k]=Math.min(SILO,G.si[k]+25);G.siAt[k]=0;log('Silozug ist da: +25 t '+CEMN[k]+'.','ok');beep(820,.1)}});
  if(G.stau&&m>=G.stau.until){log('Verkehrsfunk: Der Stau auf der '+G.stau.road+' hat sich aufgelöst.','ok');G.stau=null}
- if(G.silo3At&&m>=G.silo3At){G.silo3=Math.min(SILO,G.silo3+25);G.silo3At=0;log('Silozug ist da: +25 t CEM III.','ok');beep(820,.1)}
  if(G.recon&&m>=G.recon){G.offline=false;G.recon=0;G.snap=null;log('Telematik wieder verbunden. Die Fahrzeuge melden ihren Status.','ok');beep(820,.1)}
  for(const v of G.veh){
   if(v.state!=='off'&&v.state!=='coming')G.cost+=COST[v.type];
@@ -581,9 +593,9 @@ function step(){const m=++G.t;
   else if(v.state==='back'&&m>=v.t1){H(v,'back',v.t0,m,v.job&&v.job.o);v.state='free';v.job=null;if(v.pend)applyDefect(v);else if((v.drv||0)>=270&&v.type!=='rent'){v.state='pause';v.tP=m+45;v.drv=0;log(v.name+': '+v.driver+' hat 4,5 Stunden gelenkt und macht jetzt 45 Minuten Pause (Lenkzeitunterbrechung).','w')}}
  }
  const pick=types=>G.veh.filter(v=>v.state==='queue'&&types.includes(v.type)).sort((a,b)=>a.tLoad-b.tLoad||a.q-b.q)[0];
- if(G.plantUntil<=m){const v=pick(['fm','rent']);if(v){const O=G.orders[v.job.o],L=O.loads[v.job.l],need=L.amt*CEM,c3=O.cem==='III',have=c3?G.silo3:G.silo;
+ if(G.plantUntil<=m){const v=pick(['fm','rent']);if(v){const O=G.orders[v.job.o],L=O.loads[v.job.l],need=L.amt*CEM,have=G.si[O.cem];
   if(have+1e-9<need){if(G.siloWarn!==m-1)log('Mischanlage steht: zu wenig '+CEMN[O.cem]+' im Silo ('+have.toFixed(1)+' t). Silozug bestellen!','w');if(!G.siloWarn){alarm();G.speed=0}G.siloWarn=m;G.siloStop=(G.siloStop||0)+1}
-  else{G.siloWarn=0;if(c3)G.silo3-=need;else G.silo-=need;L.q=m-v.q;L.ls=m;H(v,'queue',v.q,m,v.job.o);v.ls=m;v.state='load';v.t1=m+ldDur(O,L);v.tL=v.t1;G.plantUntil=v.t1;L.st='run';lschein(v,O,L,m)}}}
+  else{G.siloWarn=0;G.si[O.cem]-=need;L.q=m-v.q;L.ls=m;H(v,'queue',v.q,m,v.job.o);v.ls=m;v.state='load';v.t1=m+ldDur(O,L);v.tL=v.t1;G.plantUntil=v.t1;L.st='run';lschein(v,O,L,m)}}}
  if(G.yardUntil<=m){const v=pick(['kip']);if(v){const O=G.orders[v.job.o],L=O.loads[v.job.l];H(v,'queue',v.q,m,v.job.o);v.ls=m;L.q=m-v.q;L.ls=m;v.state='load';let w=Math.round(L.amt*(.95+Math.random()*.17)*10)/10,ex=0;if(w>v.cap+.5){log('Waage: '+v.name+' wiegt '+w.toFixed(1).replace('.',',')+' t Ladung, erlaubt sind '+v.cap+' t. Überladen! Der Radlader nimmt ab, Nachwiegen kostet 4 Minuten.','w');w=Math.round((v.cap-.4)*10)/10;ex=4}L.w=w;v.t1=m+ldDur(O,L)+ex;v.tL=v.t1;G.yardUntil=v.t1;L.st='run';lschein(v,O,L,m)}}
  G.orders.forEach((O,oi)=>{if(O.done)return;
   const wait=G.veh.filter(v=>v.state==='site'&&v.job&&v.job.o===oi&&!v.job.pump).sort((a,b)=>a.arr-b.arr);
@@ -652,17 +664,17 @@ function days(){$('#days').innerHTML=DAYS.concat([FREE]).map(d=>{const lock=d.fr
 function tb(){$('#clock').textContent=hm(G.t);$('#dayt').innerHTML=`${G.day<7?'Tag '+G.day+' · ':''}${esc(G.D.title)}<small>${esc(G.D.sub)} · ${G.wx.k}, ${G.wx.temp} °C</small>`;
  document.querySelectorAll('#spd button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===G.speed));
  const te=$('#tele');te.textContent=G.offline?(G.recon?'Verbinde …':'Telematik neu verbinden'):'Telematik ✓';te.classList.toggle('bad',G.offline&&!G.recon);
- const sb=$('#silobtn');sb.textContent=G.siloAt||G.silo3At?'Silozug unterwegs':'Silozug bestellen';sb.disabled=(G.siloAt&&G.silo3At)||G.ended;sb.classList.toggle('bad',(G.silo<8&&!G.siloAt)||(G.silo3<8&&!G.silo3At));
+ const sb=$('#silobtn');const lowS=CEMK.some(k=>G.si[k]<8&&!G.siAt[k]&&G.orders.some(O=>O.cem===k&&!O.done)),onW=CEMK.filter(k=>G.siAt[k]).length;sb.textContent=onW?'Silozug · '+onW+' unterwegs':'Silozug';sb.disabled=G.ended;sb.classList.toggle('bad',lowS);
  const r=$('#rent');r.textContent='Fremd-FM anfordern ('+(3-G.rented)+')';r.disabled=G.rented>=3||G.ended;
  $('#endbtn').disabled=!canEnd()||G.ended;
  const h=$('#hint');const ht=hint();h.hidden=!ht;if(h._h!==ht){h._h=ht;h.innerHTML=ht||''}
- if(tb._t!==G.t+'|'+G.silo+'|'+G.silo3+'|'+G.offline+'|'+G.logN){tb._t=G.t+'|'+G.silo+'|'+G.silo3+'|'+G.offline+'|'+G.logN;sbar();gantt()}}
+ const sk=G.t+'|'+CEMK.map(k=>G.si[k].toFixed(1)).join()+'|'+G.offline+'|'+G.logN;if(tb._t!==sk){tb._t=sk;sbar();gantt()}}
 function sbar(){const ld=G.veh.find(v=>v.state==='load'&&v.type!=='kip'),q=G.veh.filter(v=>v.state==='queue').length,act=G.veh.filter(v=>!['off','coming'].includes(v.state)).length;
  const loads=G.orders.flatMap(O=>O.loads),dn=loads.filter(L=>L.st==='done').length,res=G.rev-G.cost;
- $('#sbar').innerHTML=`<span><b>Werk Soest</b>${P.kw2?' + Kieswerk Lippstadt':''}</span><span>Mischanlage: <b>${ld?'belädt '+esc(ld.name)+' bis '+hm(ld.t1):'frei'}</b>${q?' · '+q+' wartend':''}</span><span>CEM I <meter min="0" max="${SILO}" low="10" optimum="50" value="${G.silo.toFixed(1)}"></meter> <b>${G.silo.toFixed(1)} t</b>${G.siloAt?' (Zug '+hm(G.siloAt)+')':''}</span><span>CEM III <meter min="0" max="${SILO}" low="10" optimum="50" value="${G.silo3.toFixed(1)}"></meter> <b>${G.silo3.toFixed(1)} t</b>${G.silo3At?' (Zug '+hm(G.silo3At)+')':''}</span><span>Verkehr: <b class="${G.stau&&G.t<G.stau.until?'warn':''}">${trafficTxt()}</b></span><span>Wetter: <b>${G.wx.k}, ${G.wx.temp} °C</b></span><span>Telematik: <b class="${G.offline?'warn':''}">${G.offline?'getrennt':'verbunden'}</b></span><span>Fahrzeuge: <b>${act}/${G.veh.length}</b></span><span>Fuhren: <b>${dn}/${loads.length}</b></span><span>Wartezeit Baustellen: <b>${G.late} min</b></span><span class="r">Ergebnis heute: ${eur(res)}</span>`}
+ $('#sbar').innerHTML=`<span><b>Werk Soest</b>${P.kw2?' + Kieswerk Lippstadt':''}</span><span>Mischanlage: <b>${ld?'belädt '+esc(ld.name)+' bis '+hm(ld.t1):'frei'}</b>${q?' · '+q+' wartend':''}</span><span>Silos: ${CEMK.map(k=>`<b class="${G.si[k]<8?'warn':''}" title="${CEMN[k]}">${cemShort(k).replace('CEM ','')} ${G.si[k].toFixed(0)} t${G.siAt[k]?'↑':''}</b>`).join(' · ')}</span><span>Verkehr: <b class="${G.stau&&G.t<G.stau.until?'warn':''}">${trafficTxt()}</b></span><span>Wetter: <b>${G.wx.k}, ${G.wx.temp} °C</b></span><span>Telematik: <b class="${G.offline?'warn':''}">${G.offline?'getrennt':'verbunden'}</b></span><span>Fahrzeuge: <b>${act}/${G.veh.length}</b></span><span>Fuhren: <b>${dn}/${loads.length}</b></span><span>Wartezeit Baustellen: <b>${G.late} min</b></span><span class="r">Ergebnis heute: ${eur(res)}</span>`}
 function hint(){if(!G||G.ended)return'';const D=G.D;
  if(G.offline)return'<b>Kein Signal:</b> Alle Fahrzeuge zeigen „kein Signal". Klicke oben auf <b>Telematik getrennt – neu verbinden</b> und lass die Zeit laufen.';
- if(G.siloWarn)return'<b>Silo leer:</b> Die Mischanlage kann nicht laden. Bestell einen Silozug.';
+ if(G.siloWarn)return'<b>Silo leer:</b> Für die nächste Fuhre fehlt Zement der passenden Sorte. Bestell einen Silozug.';
  if(!D.hints)return'';
  const on=G.veh.filter(v=>v.state!=='off');
  if(!on.length)return'<b>Tipp:</b> Alle LKW sind rot, weil sie noch nicht angemeldet sind. Wähle links für jeden Fahrmischer einen Fahrer und klicke auf <b>Anmelden</b>.';
@@ -710,7 +722,7 @@ function olist(){const loads=G.orders.flatMap(O=>O.loads);$('#ocnt').textContent
  const place=O.geo?(O.geo.street?esc(O.geo.street)+', ':'')+esc(O.geo.town):'';
  return `<article class="oc2${O.done?' done':''}"><div class="oh"><span class="ok">${O.k}</span><b>${esc(O.site)}</b>${pill}</div>
  <div class="om">${O.no} · ${esc(O.cust)}${place?' · '+place:''}</div>
- <div class="om">${esc(O.sorte)}${O.cem?' · '+CEMN[O.cem].split(' ').slice(0,2).join(' '):''} · ${O.qty} ${u} · ab ${hm(O.start)}${O.loads.length>1?' · Takt '+O.takt+' min':''} · ${O.drive} min Fahrt${O.pump?' · mit Pumpe':''}</div>
+ <div class="om">${esc(O.sorte)}${O.cem?' · '+cemShort(O.cem):''} · ${O.qty} ${u} · ab ${hm(O.start)}${O.loads.length>1?' · Takt '+O.takt+' min':''} · ${O.drive} min Fahrt${O.pump?' · mit Pumpe':''}</div>
  <div class="lbar">${lbar}</div>${nx}</article>`}).join('')}
 function funk(){$('#lcnt').textContent=G.log.length+' Einträge';$('#funk').innerHTML=G.log.map(l=>`<p class="${l.cls}"><time>${hm(l.t)}</time><span>${esc(l.text)}</span></p>`).join('')}
 const GC={queue:['an der Anlage','#7fb7bd'],load:['laden','#0e9aa7'],out:['Hinfahrt','#d99a00'],wait:['warten','#e0794f'],unl:['entladen','#2563eb'],back:['Rückfahrt','#64748b'],pump:['Pumpe im Einsatz','#c42b1c'],rueck:['Rückbeton','#7f1d1d'],def:['Störung','#9b1c1c'],come:['Anfahrt','#94a3b8'],pause:['Pause','#0891b2']};
@@ -820,7 +832,7 @@ function mkBody(v,p,col,sel,nos){const t=v.type;let shape;
 function siteBody(O,i,sel){const act=O.loads.some(L=>L.st==='run'||L.st==='plan')||G.veh.some(v=>v.job&&v.job.o===i&&['site','unl','out'].includes(v.state));
  const col=O.done?'#1f9d55':act?'#2563eb':'#5b5f63',w=O.cust.length*7.4+12;
  return `<path d="M0 0C-15-17-15-40 0-40S15-17 0 0Z" fill="${col}" stroke="${sel?'var(--acc)':'#fff'}" stroke-width="${sel?4:2.5}"/><text y="-18" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${O.k}</text><g class="mlb" transform="translate(${-w/2} -66)"><rect width="${w}" height="20" rx="5"/><text x="6" y="15">${esc(O.cust)}</text></g>`}
-function werkBody(wsel){return `<rect x="-36" y="-30" width="72" height="56" rx="8" fill="#ff8a33" stroke="${wsel?'var(--ink)':'#fff'}" stroke-width="3"/><rect x="-26" y="-22" width="18" height="40" fill="#fff" opacity=".9"/><rect x="-2" y="-22" width="12" height="40" rx="5" fill="#fff" opacity=".9"/><rect x="0" y="${(16-34*G.silo/SILO).toFixed(1)}" width="8" height="${(34*G.silo/SILO).toFixed(1)}" fill="${G.silo<8?'#d93025':'#6b7075'}"/><path d="M14 18l8-16 9 16z" fill="#b59a6a"/><text class="mtn" y="-38">Werk · Silo ${G.silo.toFixed(0)} t</text>`}
+function werkBody(wsel){return `<rect x="-36" y="-30" width="72" height="56" rx="8" fill="#ff8a33" stroke="${wsel?'var(--ink)':'#fff'}" stroke-width="3"/><rect x="-26" y="-22" width="18" height="40" fill="#fff" opacity=".9"/><rect x="-2" y="-22" width="12" height="40" rx="5" fill="#fff" opacity=".9"/><rect x="0" y="${(16-34*Math.min(...CEMK.map(k=>G.si[k]))/SILO).toFixed(1)}" width="8" height="${(34*Math.min(...CEMK.map(k=>G.si[k]))/SILO).toFixed(1)}" fill="${CEMK.some(k=>G.si[k]<8)?'#d93025':'#6b7075'}"/><path d="M14 18l8-16 9 16z" fill="#b59a6a"/><text class="mtn" y="-38">Werk Soest</text>`}
 function vlayout(){const vs=shownVeh().filter(v=>G.veh.some(x=>x.id===v.id)),P={};let lot=0;const site={};
  let lot2=0;vs.forEach(v=>{const p=vpos(v);p.ox=0;p.oy=0;if(p.lot&&v.type==='kip'&&P.kw2){p.x=KW2.x;p.y=KW2.y;const q=lot2++;p.ox=-24+q*26;p.oy=44;if(v.state==='load'){p.ox=44;p.oy=-6}}else if(p.lot){const q=lot++;p.ox=-50+(q%5)*26;p.oy=48+Math.floor(q/5)*26;if(v.state==='load'){p.ox=48;p.oy=-6}}
   else if(p.site){const k=site[v.job.o]=(site[v.job.o]||0)+1,a=k*1.25+2.2;p.ox=Math.cos(a)*30;p.oy=Math.sin(a)*30}P[v.id]=p});return {vs,P}}
@@ -913,7 +925,7 @@ function mpanel(vs,P){const pn=$('#mpanel');const sk=JSON.stringify(msel);if(mpa
   b=`<p><span>${esc(O.cust)} · ${r.street?esc(r.street)+', ':''}${esc(r.town)}</span></p><p>${esc(O.sorte)} · ${O.qty} ${O.kind==='kies'?'t':'m³'}</p><p><span>Geliefert:</span> ${d} / ${O.loads.length} Fuhren</p>${nx?`<p><span>Nächste Fuhre soll:</span> ${hm(nx.soll)}</p>`:''}<p><span>Fahrzeit vom Werk:</span> ${O.drive} min${r.via?' · '+esc(r.via):''}</p>${r.osrm?`<p><span>Routenplaner:</span> ${r.km.toFixed(1)} km · ca. ${Math.round(r.min)} min</p>`:''}${O.pump?`<p><span>Pumpe:</span> ${O.pumpVid?esc(vById(O.pumpVid).name)+' · '+ST[vById(O.pumpVid).state][0]:'<b class="warn">nicht eingeplant</b>'}</p>`:''}`}
  else if(msel.w===2){t='Kieswerk Lippstadt';c='#b7791f';const ld=G.veh.find(v=>v.state==='load'&&v.type==='kip');b=`<p><span>Radlader:</span> ${ld?'belädt '+esc(ld.name)+' bis '+hm(ld.t1):'frei'}</p><p><span>Kipper hier:</span> ${G.veh.filter(v=>v.type==='kip'&&['free','plan','queue','load','pause'].includes(v.state)).length}</p><p class="prog">Kies wird an der Lippe gebaggert und hier verladen.</p>`}
  else if(msel.w){t='Werk';c='#ff8a33';const q=G.veh.filter(v=>v.state==='queue').length,ld=G.veh.find(v=>v.state==='load'&&v.type!=='kip');
-  b=`<p><span>${CEMN.I}:</span> <b class="${G.silo<8?'warn':''}">${G.silo.toFixed(1)} t</b>${G.siloAt?' · Zug '+hm(G.siloAt):''}</p><p><span>${CEMN.III}:</span> <b class="${G.silo3<8?'warn':''}">${G.silo3.toFixed(1)} t</b>${G.silo3At?' · Zug '+hm(G.silo3At):''}</p><p><span>Mischanlage:</span> ${ld?'belädt '+esc(ld.name)+' bis '+hm(ld.t1):'frei'}</p><p><span>Warten auf Beladung:</span> ${q}</p><p><span>Im Werk:</span> ${G.veh.filter(v=>['free','plan','off','defect'].includes(v.state)).length} Fahrzeuge</p>`}
+  b=`${CEMS.map(([k,n])=>`<p><span>${n}:</span> <b class="${G.si[k]<8?'warn':''}">${G.si[k].toFixed(1)} t</b>${G.siAt[k]?' · Zug '+hm(G.siAt[k]):''}</p>`).join('')}<p><span>Mischanlage:</span> ${ld?'belädt '+esc(ld.name)+' bis '+hm(ld.t1):'frei'}</p><p><span>Warten auf Beladung:</span> ${q}</p><p><span>Im Werk:</span> ${G.veh.filter(v=>['free','plan','off','defect'].includes(v.state)).length} Fahrzeuge</p>`}
  const S=t+b+c+mfollow;if(S===mpS)return;mpS=S;pn.hidden=false;pn.style.setProperty('--c',c);$('#mpt').textContent=t;$('#mpb').innerHTML=b;
  const fb=$('#mpf');fb.hidden=!msel.v;fb.setAttribute('aria-pressed',mfollow)}
 function mapFocus(id){msel={v:id};mfollow=false;if(LM){const {P}=vlayout();const p=P[id];if(p)LM.setView(ung(p.x,p.y),Math.max(LM.getZoom(),14));$('#scwrap').scrollIntoView({block:'nearest',behavior:'smooth'})}scene()}
@@ -970,7 +982,7 @@ function handbuch(){dlg(`<h2>Handbuch</h2>
 <h3>90-Minuten-Regel</h3><p>Beton muss in der Regel spätestens 90 Minuten nach dem Beladen entladen sein (Faustregel nach DIN 1045-3). Wartet ein Fahrmischer zu lange an der Baustelle, wird die Fuhre zu Rückbeton. Das kostet 350 € und die Fuhre muss neu geliefert werden. Fahrmischer deshalb nicht zu früh losschicken.</p>
 <h3>Pumpe</h3><p>Bei Aufträgen „mit Pumpe" muss die Autobetonpumpe vor dem ersten Fahrmischer an der Baustelle sein und 15 Minuten aufbauen. Ohne Pumpe kann niemand entladen.</p>
 <h3>Silo und Kies</h3><p>Jeder Kubikmeter Beton braucht im Spiel 0,3 t Zement. Wird das Silo knapp, bestell rechtzeitig einen Silozug (25 t, 45 Minuten, 1.400 €). Kipper laden Kies am Radlader, getrennt von der Mischanlage, und haben keine Zeitgrenze.</p>
-<h3>Verkehr, Wetter, Lenkzeit</h3><p>Morgens zwischen 06:30 und 08:30 und nachmittags zwischen 16:00 und 17:30 ist Berufsverkehr: Alle Fahrten dauern 20 % länger, bei Regen noch einmal 10 % mehr. „Laden ab“ rechnet das schon ein. Ein Stau auf der Autobahn kommt plötzlich über den Verkehrsfunk. Bekannte Staus rechnet das Programm ab dann ein, LKW, die schon unterwegs sind, erwischt es trotzdem. Bei Hitze steift Beton schneller an, dann gilt im Spiel 70 statt 90 Minuten. Bei Frost fangen Baustellen später an. Nach 4,5 Stunden Lenkzeit macht ein Fahrer 45 Minuten Pause, nach 10 Stunden Arbeitszeit meldet er sich ab.</p><h3>Anrufe und Zement</h3><p>Kunden rufen an: Sie bestellen nach, wollen einen kürzeren Takt oder früher anfangen. Sagst du zu, steigt die Zufriedenheit, aber nur, wenn du es auch schaffst. Das Werk hat zwei Zementsilos: CEM I 42,5 R für normalen Beton und CEM III/A 42,5 N (Hochofenzement) für massige Bauteile ab 40 m³ und für Beton mit chemischem Angriff (XA). Kipper fahren über die Waage. Ist einer überladen, nimmt der Radlader ab, das kostet 4 Minuten.</p><h3>Störungen</h3><p>Eine Störung macht einen LKW rot. Ruf die Werkstatt (45 Minuten) und plane seine Fuhren um. Fehlen Fahrzeuge, kannst du bis zu drei Fremd-Fahrmischer anfordern. Bricht die Telematik ab, siehst du keinen Status mehr. Dann die Schnittstelle neu verbinden.</p>
+<h3>Verkehr, Wetter, Lenkzeit</h3><p>Morgens zwischen 06:30 und 08:30 und nachmittags zwischen 16:00 und 17:30 ist Berufsverkehr: Alle Fahrten dauern 20 % länger, bei Regen noch einmal 10 % mehr. „Laden ab“ rechnet das schon ein. Ein Stau auf der Autobahn kommt plötzlich über den Verkehrsfunk. Bekannte Staus rechnet das Programm ab dann ein, LKW, die schon unterwegs sind, erwischt es trotzdem. Bei Hitze steift Beton schneller an, dann gilt im Spiel 70 statt 90 Minuten. Bei Frost fangen Baustellen später an. Nach 4,5 Stunden Lenkzeit macht ein Fahrer 45 Minuten Pause, nach 10 Stunden Arbeitszeit meldet er sich ab.</p><h3>Anrufe und Zement</h3><p>Kunden rufen an: Sie bestellen nach, wollen einen kürzeren Takt oder früher anfangen. Sagst du zu, steigt die Zufriedenheit, aber nur, wenn du es auch schaffst. Das Werk hat fünf Zementsilos. Welche Sorte ein Auftrag braucht, steht auf der Auftragskarte: CEM I 42,5 R für Decken, Treppen, Stützen und bei Frost (erhärtet schnell), CEM II/A-LL 42,5 R als Standard für Fundamente und Bodenplatten, CEM II/B-S 42,5 N für Außenbauteile und Wände, CEM III/A 42,5 N für massige Bauteile ab 40 m³ und XA1, CEM III/B 42,5 N-LH/SR für starken chemischen Angriff (XA2/XA3). Wird eine Sorte knapp, bestellst du gezielt einen Silozug. Kipper fahren über die Waage. Ist einer überladen, nimmt der Radlader ab, das kostet 4 Minuten.</p><h3>Störungen</h3><p>Eine Störung macht einen LKW rot. Ruf die Werkstatt (45 Minuten) und plane seine Fuhren um. Fehlen Fahrzeuge, kannst du bis zu drei Fremd-Fahrmischer anfordern. Bricht die Telematik ab, siehst du keinen Status mehr. Dann die Schnittstelle neu verbinden.</p>
 <h3>Bewertung</h3><p>Bis 5 Minuten Verspätung nimmt dir keine Baustelle übel, gezählt wird erst, was darüber liegt. Drei Sterne: alles geliefert, höchstens 10 Minuten Wartezeit auf allen Baustellen zusammen, kein Rückbeton. Kosten entstehen für angemeldete Fahrzeuge, Wartezeit (3 €/min), Rückbeton, Silozug, Werkstatt und Fremdfahrzeuge.</p>
 <p class="prog" style="font-size:14px">Alle Aufträge, Firmen, Preise und Zeiten im Spiel sind ausgedacht.</p>
 <div class="acts"><button class="pri" id="dclose">Schließen</button></div>`);$('#dclose').onclick=closeD}
@@ -990,6 +1002,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.hire){P.hire=Math.max(0,P.hire+(+d.hire));save();renderAll();return}
  if(d.kw2){if(!P.kw2&&P.money>=20000){P.money-=20000;P.kw2=true;save();beep(880,.1);renderAll()}return}
  if(d.buy){const s=SHOP.find(x=>x.t===d.buy);if(s&&P.money>=s.price){P.money-=s.price;P.buy[s.t]++;save();beep(880,.1);renderAll()}return}
+ if(d.silo){closeD();siloOrder(d.silo);return}
  if(d.cheat){cheat(d.cheat);b.disabled=true;b.style.opacity=.55;return}
  if(d.lsq){lsNew();return renderAll()}
  if(d.lsf){if(quizState&&quizState.a==null){quizState.a=d.lsf;const ok=quizState.pool[quizState.i].bad.includes(d.lsf);if(ok){quizState.ok++;P.xp+=10;P.money+=30;save();beep(880,.1)}else alarm()}return renderAll()}
@@ -1010,7 +1023,7 @@ $('.brand').addEventListener('click',()=>{const n=Date.now();taps=taps.filter(t=
 document.addEventListener('keydown',e=>{if(e.key&&e.key.length===1){kbuf=(kbuf+e.key.toLowerCase()).slice(-10);if(kbuf==='profidispo'){kbuf='';cheatMenu()}}});
 function cheatMenu(){if(G)G.speed=0;beep(523,.08);setTimeout(()=>beep(659,.08),90);setTimeout(()=>beep(784,.12),180);
  const C=[['money','+50.000 €','Sofort mehr Geld für Fahrzeuge, Kieswerk und Wartung.'],['free','Freies Spiel freischalten','Die Saison mit zufälligen Aufträgen ist sofort spielbar.'],['unlock','Alle Tage freischalten','Tag 1 bis 6 und das freie Spiel sind offen.'],['xp','+1.000 Erfahrung','Schneller zum Dispo-Meister.'],['fleet','Fuhrpark neu','Verschleiß auf 0 %, alle HU erneuert.'],['kunden','Alle Kunden zufrieden','Kundenzufriedenheit auf 100 %, Großaufträge sofort möglich.']];
- const D=G&&!G.ended?[['silo','Silos voll','CEM I und CEM III auf 60 t.'],['fix','Alles repariert','Störungen weg, Telematik verbunden, Stau aufgelöst.'],['rest','Fahrer ausgeruht','Lenkzeit aller Fahrer auf 0, Pausen beendet.'],['rent','Fremd-Fahrmischer auffüllen','Wieder 3 Fremd-Fahrmischer verfügbar.'],['time','Uhr 30 min zurück','Die Uhr springt 30 Minuten zurück. Aufträge und Fahrten bleiben, wie sie sind.']]:[];
+ const D=G&&!G.ended?[['silo','Silos voll','Alle fünf Zementsilos auf 60 t.'],['fix','Alles repariert','Störungen weg, Telematik verbunden, Stau aufgelöst.'],['rest','Fahrer ausgeruht','Lenkzeit aller Fahrer auf 0, Pausen beendet.'],['rent','Fremd-Fahrmischer auffüllen','Wieder 3 Fremd-Fahrmischer verfügbar.'],['time','Uhr 30 min zurück','Die Uhr springt 30 Minuten zurück. Aufträge und Fahrten bleiben, wie sie sind.']]:[];
  const done={unlock:P.unlocked>6,free:P.unlocked>6||!!P.freeOpen};
  const btn=([k,l,t])=>`<button class="sec" data-cheat="${k}" ${done[k]?'disabled':''} style="text-align:left;display:block;width:100%;padding:8px 12px;min-height:52px"><b>${l}</b><br><span style="font-weight:400;color:var(--mut);font-size:14px">${done[k]?'Schon freigeschaltet.':t}</span></button>`;
  dlg(`<h2>Profi-Dispo</h2><p class="prog">Cheats sind an (mit „profidispo“ tippen oder 7-mal schnell aufs Logo tippen). Tage, an denen du Cheats benutzt, kommen nicht in die Bestenliste.</p><h3>Allgemein</h3><div style="display:grid;gap:6px">${C.map(btn).join('')}</div>${D.length?`<h3>Heutige Schicht</h3><div style="display:grid;gap:6px">${D.map(btn).join('')}</div>`:''}<div class="acts"><button class="pri" id="cx">Fertig</button></div>`);$('#cx').onclick=()=>{closeD();renderAll()}}
@@ -1022,7 +1035,7 @@ function cheat(k){if(G&&!G.ended)G.cheat=true;
  if(k==='fleet'){Object.keys(P.wear).forEach(i=>P.wear[i]=0);Object.keys(BASE).concat(boughtList().map(v=>v.id)).forEach(i=>P.hu[i]='12/2028')}
  if(k==='kunden'){['Bau Hartmann','Wohnbau Kaiser','Gemeinde Talheim','Familie Krüger','Autohaus Meier','Landwirt Böhm','Schule am Park','Firma Stahlbau Kern','Hotel Seeblick','Bäckerei Hof'].concat(Object.keys(P.kz)).forEach(c=>P.kz[c]=100);P.season.week=Math.max(2,P.season.week)}
  if(G&&!G.ended){
-  if(k==='silo'){G.silo=SILO;G.silo3=SILO;G.siloWarn=0}
+  if(k==='silo'){CEMK.forEach(c=>G.si[c]=SILO);G.siloWarn=0}
   if(k==='fix'){G.veh.forEach(v=>{if(v.state==='defect'){v.state='free';v.tRep=0}v.pend=null});G.offline=false;G.recon=0;G.snap=null;G.stau=null}
   if(k==='rest'){G.veh.forEach(v=>{v.drv=0;if(v.state==='pause')v.state='free'});G.drivers.forEach(d=>d.from=Math.min(d.from,G.t-1))}
   if(k==='rent')G.rented=0;
