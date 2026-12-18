@@ -283,6 +283,9 @@ th{font-size:14px;color:var(--mut)}
   <div id="lsl"></div>
   <h2>Auftragsübersicht</h2>
   <div id="ovl"></div>
+  <h2>Kunden</h2>
+  <p>Pünktliche Lieferungen und eingehaltene Zusagen machen Kunden zufrieden. Verspätungen, Rückbeton und Absagen kosten Zufriedenheit. Ab 85 % ist ein Kunde Stammkunde und bestellt öfter. Unter 35 % bestellt er woanders. Wenn die Kunden im Schnitt zu 80 % zufrieden sind, kommen ab Woche 2 der Saison Großaufträge.</p>
+  <div id="kund"></div>
 </section>
 
 <style>
@@ -296,7 +299,9 @@ th{font-size:14px;color:var(--mut)}
   <p>Die Stammdaten sagen dem Dispo-Programm, welche Fahrzeuge es gibt, was sie laden dürfen und ob eins gesperrt ist. Ein gesperrtes Fahrzeug lässt sich nicht anmelden und bleibt in der Fahrzeugleiste rot.</p>
   <h2>Stammdaten</h2>
   <div id="stamm"></div>
-  <h2>Fahrzeuge kaufen</h2>
+  <h2>Personal</h2>
+  <div id="pers"></div>
+  <h2>Kaufen und erweitern</h2>
   <div class="shop" id="shop"></div>
 </section>
 
@@ -412,9 +417,9 @@ const KNOW=[
 
 /* ---------- Zustand ---------- */
 const KEY='dispo-meister-v1';
-const P0=()=>({money:5000,xp:0,best:{},unlocked:1,sound:true,buy:{fm:0,kip:0,pump:0},quiz:{},free:0});
+const P0=()=>({money:5000,xp:0,best:{},unlocked:1,sound:true,buy:{fm:0,kip:0,pump:0},quiz:{},free:0,kz:{},wear:{},hu:{},hire:0,kw2:false,rank:{},season:{week:1,day:0,sum:0,stars:0,log:[]}});
 let P=P0(), G=null, view='leit', quizState=null, acc=0, last=performance.now(), sig='', fired=0;
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')P=Object.assign(P0(),s,{buy:Object.assign({fm:0,kip:0,pump:0},s.buy||{})})}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')P=Object.assign(P0(),s,{buy:Object.assign({fm:0,kip:0,pump:0},s.buy||{}),season:Object.assign(P0().season,s.season||{})})}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 const hot=window.claude?.hot;
 
@@ -425,6 +430,8 @@ const alarm=()=>{beep(440,.18,'square',.05);setTimeout(()=>beep(330,.25,'square'
 
 /* ---------- Tag aufbauen ---------- */
 function rng(seed){let s=seed>>>0||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const pick2=a=>a[Math.floor(Math.random()*a.length)];
+const huDue=(k,def)=>{const h=P.hu[k]||def;if(!h)return false;const [mm,yy]=h.split('/').map(Number);return yy<2026||(yy===2026&&mm<12)};
 function boughtList(){const L=[];let n=6;for(let i=0;i<P.buy.fm;i++)L.push({id:'XF'+i,name:'FM '+(n++),plate:'KW-B 1'+(10+i),type:'fm',cap:8,hu:'12/2028'});
  for(let i=0;i<P.buy.kip;i++)L.push({id:'XK'+i,name:'Kipper '+(3+i),plate:'KW-K 2'+(10+i),type:'kip',cap:25,hu:'12/2028'});
  for(let i=0;i<P.buy.pump;i++)L.push({id:'XP'+i,name:'Pumpe 3'+(8+i),plate:'KW-P 3'+(10+i),type:'pump',cap:0,hu:'12/2028'});return L}
@@ -432,10 +439,13 @@ function genFree(){const r=rng(Date.now()%1e9),pick=a=>a[Math.floor(r()*a.length
  const cust=['Bau Hartmann','Wohnbau Kaiser','Gemeinde Talheim','Familie Krüger','Autohaus Meier','Landwirt Böhm','Schule am Park','Firma Stahlbau Kern','Hotel Seeblick','Bäckerei Hof'];
  const site=['Bodenplatte','Kellerwände','Fundamente','Decke','Garagenboden','Stützmauer','Hofpflaster-Unterbau','Treppenhaus'];
  const sort=['C25/30 XC2 F3','C30/37 XC4 F4','C20/25 XC1 F3','C30/37 XF2 F3','C35/45 XA1 F3'];
- const orders=[];let t=420;const n=4+Math.floor(r()*2);
- for(let i=0;i<n;i++){const kies=i===1&&r()<.7;
-  if(kies)orders.push(C(pick(cust),pick(['Wegebau','Drainage','Frostschutz']),'kies',pick(['Kies 0/32','Kies 8/16','Sand 0/2']),25*(1+Math.floor(r()*3)),t,35,10+Math.floor(r()*25)));
-  else orders.push(C(pick(cust),pick(site),'beton',pick(sort),4*(2+Math.floor(r()*9)),t,15+5*Math.floor(r()*3),12+Math.floor(r()*22),r()<.35));
+ const kzv=c=>P.kz[c]??70,act=cust.filter(c=>kzv(c)>=35),stamm=act.filter(c=>kzv(c)>=85),avg=act.reduce((a,c)=>a+kzv(c),0)/Math.max(1,act.length);
+ const pc=()=>stamm.length&&r()<.4?pick(stamm):pick(act.length?act:cust);
+ const orders=[];let t=420;const n=(avg<50?3:4)+Math.floor(r()*2);
+ if(avg>=80&&P.season.week>=2&&r()<.7){orders.push(C(pick(stamm.length?stamm:act),pick(['Bodenplatte Lagerhalle','Fundamentplatte Windrad','Bodenplatte Supermarkt']),'beton','C30/37 XC4 F4',64+8*Math.floor(r()*5),450,12,14+Math.floor(r()*8),1));t=700}
+ for(let i=orders.length;i<n;i++){const kies=i===1&&r()<.7;
+  if(kies)orders.push(C(pc(),pick(['Wegebau','Drainage','Frostschutz']),'kies',pick(['Kies 0/32','Kies 8/16','Sand 0/2']),25*(1+Math.floor(r()*3)),t,35,10+Math.floor(r()*25)));
+  else orders.push(C(pc(),pick(site),'beton',pick(sort),4*(2+Math.floor(r()*9)),t,15+5*Math.floor(r()*3),12+Math.floor(r()*22),r()<.35));
   t=Math.min(840,t+50+Math.floor(r()*70))}
  const ev=[];const W=[['sonnig',16],['sonnig',22],['Regen',8],['heiß',30],['Frost',-2]][Math.floor(r()*5)];
  for(let i=0;i<1+Math.floor(r()*2);i++)ev.push({t:480+Math.floor(r()*240),type:'call',k:pick(['more','takt','early','more']),o:Math.floor(r()*5)});
@@ -443,19 +453,22 @@ function genFree(){const r=rng(Date.now()%1e9),pick=a=>a[Math.floor(r()*a.length
  if(r()<.6)ev.push({t:480+Math.floor(r()*180),type:'defect',v:'FM'+(1+Math.floor(r()*3)),why:pick(['Reifenschaden','Hydraulikschaden an der Trommel','Bremsdruck zu niedrig'])});
  if(r()<.5)ev.push({t:540+Math.floor(r()*120),type:'offline'});
  const fleet=['FM1','FM2','FM3','FM4','K1','P1'];const names=['Kemal','Jana','Piotr','Lea','Svenja','Mirko'];
- return {id:7,title:'Freies Spiel',sub:'Zufällige Aufträge',start:360,free:true,wx:{k:W[0],temp:W[1]},fleet,drivers:fleet.map((f,i)=>[names[i],360]),silo:25+Math.floor(r()*30),orders,events:ev}}
+ return {id:7,title:'Saison · Woche '+P.season.week+', Tag '+(P.season.day+1),sub:(avg>=80?'Großaufträge möglich · ':'')+'Ø Kundenzufriedenheit '+Math.round(avg)+' %',start:360,free:true,wx:{k:W[0],temp:W[1]},fleet,drivers:fleet.map((f,i)=>[names[i],360]),silo:25+Math.floor(r()*30),orders,events:ev}}
 function startDay(id){MAP=null;msel=null;mfollow=false;const D=id===7?genFree():DAYS.find(d=>d.id===id);if(!D)return;
  const wx=id===7?D.wx:{k:WXD[id][0],temp:WXD[id][1]},ev=D.events.slice();
+ if(id===7){D.block=D.block||{};D.fleet.concat(boughtList().map(v=>v.id)).forEach(k=>{const v=BASE[k]||boughtList().find(x=>x.id===k);if(v&&huDue(k,v.hu))D.block[k]='HU abgelaufen ('+(P.hu[k]||v.hu)+')'});
+  D.fleet.concat(boughtList().map(v=>v.id)).forEach(k=>{const w=P.wear[k]||0;if(w>=65&&Math.random()<(w-55)/70)ev.push({t:450+Math.floor(Math.random()*300),type:'defect',v:k,why:pick2(['Hydraulikschlauch an der Trommel undicht','Bremsdruck zu niedrig','Kupplung rutscht','Reifenschaden hinten links'])+' (Verschleiß '+Math.round(w)+' %)'})})}
  if(wx.k==='Frost')ev.push({t:D.start+3,type:'shift',o:0,by:45,text:'Frost: Der Bauleiter von '+D.orders[0].cust+' meldet: „Bei Frost fangen wir erst an, wenn es über 0 °C hat. Bitte 45 Minuten später.“'});
  ({3:[{t:600,type:'call',k:'more',o:1}],4:[{t:520,type:'call',k:'takt',o:3},{t:560,type:'stau',road:'A 44',add:15,dur:50}],5:[{t:470,type:'stau',road:'A 44',add:20,dur:45},{t:640,type:'call',k:'more',o:0}],6:[{t:780,type:'call',k:'early',o:1}]}[id]||[]).forEach(e=>ev.push(e));
  const veh=D.fleet.map(k=>({id:k,...BASE[k]})).concat(boughtList());
  const drivers=D.drivers.map(([n,from,sick])=>({n,from,sick:!!sick,v:null}));
- veh.filter(v=>v.id.startsWith('X')).forEach((v,i)=>drivers.push({n:'Aushilfe '+(i+1),from:360,sick:false,v:null}));
+ const HN=['Tobias','Aylin','Marco','Nina','Sergej','Frank','Elif','Dennis'];for(let i=0;i<P.hire;i++)drivers.push({n:HN[i%HN.length]+(i>=HN.length?' '+(i+1):''),from:360,sick:false,v:null,hired:1});
  G={day:id,D:{title:D.title,sub:D.sub,hints:!!D.hints,events:ev,block:D.block||{},start:D.start},wx,kz:{},stau:null,t:D.start,speed:0,silo:D.silo,siloAt:0,silo3:D.silo3||40,silo3At:0,plantUntil:0,yardUntil:0,
   veh:veh.map(v=>Object.assign(v,{state:'off',driver:null,job:null,block:(D.block||{})[v.id]||'',drv:0,idle:0,hist:[]})),drivers,
   orders:D.orders.map((o,i)=>({...o,cem:cemOf(o),k:'ABCDEFGH'[i],no:'AU '+(24100+id*10+i),done:false,pumpVid:null,pumpReady:0,siteUntil:0,
    loads:split(o).map((a,j)=>({amt:a,soll:o.start+j*o.takt,st:'open',vid:null,late:0}))})),
   fired:[],log:[],ls:[],lsNo:4711+Math.floor(Math.random()*400),rev:0,cost:0,late:0,rueck:0,offline:false,offAt:0,snap:null,recon:0,rented:0,ended:false,sel:{},frac:0};
+ if(P.hire){G.cost+=P.hire*180}
  log('Schichtbeginn. Wetter: '+wx.k+', '+wx.temp+' °C.'+(wx.k==='heiß'?' Bei Hitze steift Beton schneller an: Heute gilt im Spiel 70 statt 90 Minuten.':wx.k==='Regen'?' Auf nassen Straßen fahren die LKW etwas langsamer.':'')+' Alle Fahrzeuge sind noch nicht angemeldet und stehen deshalb rot in der Leiste.','');
  sig='';show('leit');renderAll();beep(520,.1)}
 function split(o){const cap=o.kind==='kies'?25:8,a=[];let r=o.qty;while(r>0){a.push(Math.min(cap,r));r-=cap}return a}
@@ -534,7 +547,7 @@ function step(){const m=++G.t;
  if(G.recon&&m>=G.recon){G.offline=false;G.recon=0;G.snap=null;log('Telematik wieder verbunden. Die Fahrzeuge melden ihren Status.','ok');beep(820,.1)}
  for(const v of G.veh){
   if(v.state!=='off'&&v.state!=='coming')G.cost+=COST[v.type];
-  if(v.state==='out'||v.state==='back')v.drv=(v.drv||0)+1;if(v.state==='free')v.idle=(v.idle||0)+1;
+  if(v.state==='out'||v.state==='back'){v.drv=(v.drv||0)+1;v.dt=(v.dt||0)+1}if(v.state==='free')v.idle=(v.idle||0)+1;
   if(v.state==='pause'&&m>=v.tP){v.state='free';log(v.name+': Pause von '+v.driver+' ist vorbei, wieder frei.','ok')}
   if(v.state==='free'&&v.driver&&v.type!=='rent'){const d=G.drivers.find(x=>x.n===v.driver);if(d&&m>=d.from+600){d.v=null;log(v.name+' abgemeldet: '+v.driver+' hat 10 Stunden Arbeitszeit erreicht.','w');v.driver=null;v.state='off';continue}}
   const O=v.job?G.orders[v.job.o]:null;
@@ -586,6 +599,9 @@ function endDay(forced){if(!G||G.ended)return;G.ended=true;G.speed=0;
  G.veh.forEach(v=>{if((v.idle||0)>=150&&v.type!=='rent'){rep.push(`<li><b>${esc(v.name)}</b> stand ${hm(v.idle)} h angemeldet ohne Auftrag (${eur(v.idle*COST[v.type])} Kosten).</li>`);tips.add('Fahrzeuge, die lange nichts zu tun haben, abmelden. Das spart Lohn und Fahrzeugkosten.')}});
  const kzl=Object.entries(G.kz).map(([c,d])=>`<span>${esc(c)}</span><b class="${d<0?'warn':''}">${d>0?'+':''}${d}</b>`).join('');
  G.report={rep,tips:[...tips],kzl};
+ G.veh.forEach(v=>{if(BASE[v.id]||v.id.startsWith('X'))P.wear[v.id]=Math.min(100,(P.wear[v.id]||0)+(v.dt||0)*.08+((v.state!=='off'||v.driver)?2:0))});
+ const score=Math.round((G.rev-G.cost)/10+st*150-G.late*3-G.rueck*100),rk=String(G.day),list=(P.rank[rk]=P.rank[rk]||[]);list.push({s:score,st,d:new Date().toLocaleDateString('de-DE')});list.sort((a,b)=>b.s-a.s);list.length=Math.min(list.length,5);G.report.place=list.findIndex(x=>x.s===score&&x.d===new Date().toLocaleDateString('de-DE'))+1;G.report.score=score;
+ if(G.day===7){const S=P.season;S.day++;S.sum+=G.rev-G.cost;S.stars+=st;if(S.day>=5){S.log.unshift({w:S.week,sum:S.sum,stars:S.stars});S.log.length=Math.min(S.log.length,10);G.report.week={...S};S.week++;S.day=0;S.sum=0;S.stars=0}}
  (P.kz=P.kz||{});Object.entries(G.kz).forEach(([c,d])=>P.kz[c]=Math.max(0,Math.min(100,(P.kz[c]??70)+d*3)));
  save();G.veh.forEach(v=>{if(v.state!=='coming'){v.state='off';v.job=null}});
  dlg(`<h2>${forced?'18:00 – Schichtende':'Feierabend'}</h2><div class="big" aria-label="${st} von 3 Sternen">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>
@@ -593,6 +609,8 @@ function endDay(forced){if(!G||G.ended)return;G.ended=true;G.speed=0;
  ${G.report.rep.length?`<h3>Auswertung</h3><ul>${G.report.rep.slice(0,8).join('')}</ul>`:'<h3>Auswertung</h3><p>Alles pünktlich, kein Rückbeton. Sauber disponiert.</p>'}
  ${G.report.tips.length?`<h3>So hätte es ein erfahrener Disponent gemacht</h3><ul>${G.report.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
  ${G.report.kzl?`<h3>Kundenzufriedenheit heute</h3><div class="kv">${G.report.kzl}</div>`:''}
+ <p><b>Punkte: ${G.report.score}</b>${G.report.place?` · Platz ${G.report.place} in deiner Bestenliste für diesen Tag`:''}</p>
+ ${G.report.week?`<h3>Woche ${G.report.week.week} abgeschlossen</h3><div class="kv"><span>Ergebnis der Woche</span><b>${eur(G.report.week.sum)}</b><span>Sterne</span><b>${G.report.week.stars} von 15</b></div>`:''}
  <p><b>Schau mal in die Fahrzeugleiste:</b> Jetzt sind alle LKW rot. Das ist kein Fehler, die Fahrer haben sich nach Schichtende abgemeldet. Morgen früh meldest du sie wieder an.</p>
  ${st<3?`<p class="prog">Für drei Sterne: alle Fuhren liefern, höchstens 10 Minuten Wartezeit insgesamt, kein Rückbeton.</p>`:''}
  <div class="acts"><button class="pri" id="dnext">${G.day<6&&st>=1?'Nächster Tag':'Zur Tagesauswahl'}</button>${st<3?'<button class="sec" id="dagain">Tag wiederholen</button>':''}</div>`);
@@ -609,7 +627,7 @@ function renderAll(){hdr();sig='';if(view==='leit')leit();if(view==='buch')buch(
 function leit(){$('#start').hidden=!!G;$('#game').hidden=!G;if(!G){days();return}
  tb();panels();scene()}
 function days(){$('#days').innerHTML=DAYS.concat([FREE]).map(d=>{const lock=d.id>P.unlocked&&!(d.free&&P.unlocked>6);const s=P.best[d.id]||0;
- return `<button class="dc${lock?' lock':''}" data-day="${d.id}" ${lock?'disabled':''}><span class="prog">${d.free?'Ab Tag 6':'Tag '+d.id}</span><h3>${esc(d.title)}</h3><p>${esc(d.sub)}</p>${d.free?`<p>${P.free} Schichten gespielt</p>`:`<span class="st" aria-label="${s} von 3 Sternen">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>`}${lock?'<p>Noch gesperrt</p>':''}</button>`}).join('')}
+ return `<button class="dc${lock?' lock':''}" data-day="${d.id}" ${lock?'disabled':''}><span class="prog">${d.free?'Ab Tag 6':'Tag '+d.id}</span><h3>${esc(d.title)}</h3><p>${esc(d.sub)}</p>${d.free?`<p>Woche ${P.season.week}, Tag ${P.season.day+1} · ${P.free} Schichten gespielt</p>`:`<span class="st" aria-label="${s} von 3 Sternen">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>`}${(P.rank[d.id]||[])[0]?`<p>Bestwert: ${P.rank[d.id][0].s} Punkte</p>`:''}${lock?'<p>Noch gesperrt</p>':''}</button>`}).join('')}
 function tb(){$('#clock').textContent=hm(G.t);$('#dayt').innerHTML=`${G.day<7?'Tag '+G.day+' · ':''}${esc(G.D.title)}<small>${esc(G.D.sub)} · ${G.wx.k}, ${G.wx.temp} °C</small>`;
  document.querySelectorAll('#spd button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===G.speed));
  const te=$('#tele');te.textContent=G.offline?(G.recon?'Verbinde …':'Telematik neu verbinden'):'Telematik ✓';te.classList.toggle('bad',G.offline&&!G.recon);
@@ -620,7 +638,7 @@ function tb(){$('#clock').textContent=hm(G.t);$('#dayt').innerHTML=`${G.day<7?'T
  if(tb._t!==G.t+'|'+G.silo+'|'+G.silo3+'|'+G.offline+'|'+G.logN){tb._t=G.t+'|'+G.silo+'|'+G.silo3+'|'+G.offline+'|'+G.logN;sbar();gantt()}}
 function sbar(){const ld=G.veh.find(v=>v.state==='load'&&v.type!=='kip'),q=G.veh.filter(v=>v.state==='queue').length,act=G.veh.filter(v=>!['off','coming'].includes(v.state)).length;
  const loads=G.orders.flatMap(O=>O.loads),dn=loads.filter(L=>L.st==='done').length,res=G.rev-G.cost;
- $('#sbar').innerHTML=`<span><b>Werk Soest</b></span><span>Mischanlage: <b>${ld?'belädt '+esc(ld.name)+' bis '+hm(ld.t1):'frei'}</b>${q?' · '+q+' wartend':''}</span><span>CEM I <meter min="0" max="${SILO}" low="10" optimum="50" value="${G.silo.toFixed(1)}"></meter> <b>${G.silo.toFixed(1)} t</b>${G.siloAt?' (Zug '+hm(G.siloAt)+')':''}</span><span>CEM III <meter min="0" max="${SILO}" low="10" optimum="50" value="${G.silo3.toFixed(1)}"></meter> <b>${G.silo3.toFixed(1)} t</b>${G.silo3At?' (Zug '+hm(G.silo3At)+')':''}</span><span>Verkehr: <b class="${G.stau&&G.t<G.stau.until?'warn':''}">${trafficTxt()}</b></span><span>Wetter: <b>${G.wx.k}, ${G.wx.temp} °C</b></span><span>Telematik: <b class="${G.offline?'warn':''}">${G.offline?'getrennt':'verbunden'}</b></span><span>Fahrzeuge: <b>${act}/${G.veh.length}</b></span><span>Fuhren: <b>${dn}/${loads.length}</b></span><span>Wartezeit Baustellen: <b>${G.late} min</b></span><span class="r">Ergebnis heute: ${eur(res)}</span>`}
+ $('#sbar').innerHTML=`<span><b>Werk Soest</b>${P.kw2?' + Kieswerk Lippstadt':''}</span><span>Mischanlage: <b>${ld?'belädt '+esc(ld.name)+' bis '+hm(ld.t1):'frei'}</b>${q?' · '+q+' wartend':''}</span><span>CEM I <meter min="0" max="${SILO}" low="10" optimum="50" value="${G.silo.toFixed(1)}"></meter> <b>${G.silo.toFixed(1)} t</b>${G.siloAt?' (Zug '+hm(G.siloAt)+')':''}</span><span>CEM III <meter min="0" max="${SILO}" low="10" optimum="50" value="${G.silo3.toFixed(1)}"></meter> <b>${G.silo3.toFixed(1)} t</b>${G.silo3At?' (Zug '+hm(G.silo3At)+')':''}</span><span>Verkehr: <b class="${G.stau&&G.t<G.stau.until?'warn':''}">${trafficTxt()}</b></span><span>Wetter: <b>${G.wx.k}, ${G.wx.temp} °C</b></span><span>Telematik: <b class="${G.offline?'warn':''}">${G.offline?'getrennt':'verbunden'}</b></span><span>Fahrzeuge: <b>${act}/${G.veh.length}</b></span><span>Fuhren: <b>${dn}/${loads.length}</b></span><span>Wartezeit Baustellen: <b>${G.late} min</b></span><span class="r">Ergebnis heute: ${eur(res)}</span>`}
 function hint(){if(!G||G.ended)return'';const D=G.D;
  if(G.offline)return'<b>Kein Signal:</b> Alle Fahrzeuge zeigen „kein Signal". Klicke oben auf <b>Telematik getrennt – neu verbinden</b> und lass die Zeit laufen.';
  if(G.siloWarn)return'<b>Silo leer:</b> Die Mischanlage kann nicht laden. Bestell einen Silozug.';
@@ -711,7 +729,7 @@ const MW=2400,MH=1640,Y0=-70;
 const NODES={W:[1165,860],SO:[908,711],LS:[1615,219],WE:[335,792],ER:[1597,515],GE:[2114,382],WA:[1630,1316],RU:[2031,1083],BS:[1098,653],KB:[980,1064],DL:[831,1097],EN:[505,1064],AN:[1582,734],WI:[202,1064],WV:[469,491],HZ:[1006,272],LB:[689,267],BL:[1588,1126],
  AW:[-90,860],XKW:[255,873],XWS:[416,882],XS:[891,825],XSO:[1069,782],XEA:[1574,644],XGE:[2108,491],AE:[2490,430],XWN:[312,715],XWZ:[297,787],XWI:[230,1010],AS:[640,1700],
  B1W:[-90,760],B1E:[2490,330],B55N:[1660,-90],B55S:[1560,1620],B229S:[790,1620],B475N:[650,-90],B516S:[2050,1620],B63N:[40,-40]};
-const WK={x:NODES.W[0],y:NODES.W[1]};
+const WK={x:NODES.W[0],y:NODES.W[1]};NODES.KW2=[1336,296];const KW2={x:1336,y:296};
 const EDGES=[
  ['AW','XKW','a',[]],['XKW','XWS','a',[]],['XWS','XS','a',[[650,862]]],['XS','XSO','a',[]],['XSO','XEA','a',[[1320,718]]],['XEA','XGE','a',[[1850,562]]],['XGE','AE','a',[]],
  ['XWN','XWZ','a',[]],['XWZ','XKW','a',[]],['XKW','XWI','a',[]],['XWI','AS','a',[[330,1170],[475,1288],[560,1430]]],
@@ -724,7 +742,7 @@ const EDGES=[
  ['SO','BS','l',[]],['BS','ER','l',[[1350,590]]],['W','XSO','l',[[1110,840]]],['W','KB','l',[[1080,960]]],
  ['SO','WV','l',[[690,600]]],['WV','WE','l',[[400,650]]],['WV','LB','l',[[560,380]]],['LB','HZ','l',[]],['HZ','LS','l',[[1300,250]]],['HZ','BS','l',[[1050,450]]],
  ['LS','GE','l',[[1870,290]]],['AN','RU','l',[[1800,900]]],['RU','GE','l',[[2080,750]]],['RU','BL','l',[[1800,1112]]],['BL','WA','l',[[1612,1222]]],
- ['EN','XWS','l',[[460,960]]],['EN','WI','l',[]],['EN','DL','l',[[680,1078]]],['DL','KB','l',[]],['KB','BS','l',[[1040,860]]]];
+ ['EN','XWS','l',[[460,960]]],['EN','WI','l',[]],['EN','DL','l',[[680,1078]]],['DL','KB','l',[]],['KB','BS','l',[[1040,860]]],['KW2','HZ','l',[[1180,300]]],['KW2','LS','l',[[1480,240]]]];
 const SPD={a:57,b:45,l:38,s:18};
 const TOWNS=[{k:'SO',n:'Soest',r:150,city:1},{k:'LS',n:'Lippstadt',r:140,city:1},{k:'WE',n:'Werl',r:115,city:1},{k:'ER',n:'Erwitte',r:85},{k:'GE',n:'Geseke',r:90},{k:'WA',n:'Warstein',r:95},{k:'RU',n:'Rüthen',r:75},
  {k:'BS',n:'Bad Sassendorf',r:75},{k:'KB',n:'Möhnesee',r:70},{k:'EN',n:'Ense',r:65},{k:'AN',n:'Anröchte',r:70},{k:'WI',n:'Wickede (Ruhr)',r:75},{k:'WV',n:'Welver',r:65},{k:'HZ',n:'Lippetal-Herzfeld',r:60},{k:'LB',n:'Lippetal-Lippborg',r:55},{k:'BL',n:'Warstein-Belecke',r:55}];
@@ -753,11 +771,12 @@ function mkRoute(es,extra){const pts=[es.length?es[0].pts[0]:extra[0]],typ=[];
   const A445=['XWN','XWZ','XWI'];via='über die '+(aus&&A445.includes(aus[0])?'A 445':'A 44')+(ein&&aus&&ein!==aus?', '+ein[1]+' bis '+aus[1]:aus?', Ausfahrt '+aus[1]:'')}
  return {pts,st,T,via}}
 let MAP=null,msel=null,mfollow=false,mpS='';
-function candidates(){const C=[];TOWNS.forEach(tw=>{const [x,y]=NODES[tw.k],r=tw.r;const offs=[[0,0]];
- offs.forEach(([a,b])=>{const ox=a*r,oy=b*r,ex=[[x,y],[x+ox,y],[x+ox,y+oy]];const R=mkRoute(path('W',tw.k),ex);C.push({...R,x:x+ox,y:y+oy,town:tw.n,tk:tw.k,ex})})});return C}
+const kw=O=>!!(P.kw2&&O&&O.kind==='kies');const orgXY=O=>kw(O)?[KW2.x,KW2.y]:[WK.x,WK.y];
+function candidates(org){const C=[];TOWNS.forEach(tw=>{const [x,y]=NODES[tw.k],r=tw.r;const offs=[[0,0]];
+ offs.forEach(([a,b])=>{const ox=a*r,oy=b*r,ex=[[x,y],[x+ox,y],[x+ox,y+oy]];const R=mkRoute(path(org||'W',tw.k),ex);C.push({...R,x:x+ox,y:y+oy,town:tw.n,tk:tw.k,ex})})});return C}
 function buildMap(){const key=G.day+'|'+G.orders.map(o=>o.drive+o.cust).join(',');if(MAP&&MAP.key===key)return;
- const C=candidates(),Tn=Math.min(...C.map(c=>c.T)),Tx=Math.max(...C.map(c=>c.T)),used={},R=[];
- G.orders.forEach(O=>{const want=Math.max(Tn,Math.min(Tx,O.drive));let best=null,bs=1e9;C.forEach((c,i)=>{if(used['c'+i])return;const sc=Math.abs(c.T-want)+(used[c.tk]?6:0);if(sc<bs){bs=sc;best=i}});used['c'+best]=1;used[C[best].tk]=1;R.push(C[best])});
+ const CW=candidates('W'),CK=P.kw2?candidates('KW2'):CW,used={},R=[];
+ G.orders.forEach(O=>{const C=kw(O)?CK:CW,Tn=Math.min(...C.map(c=>c.T)),Tx=Math.max(...C.map(c=>c.T)),want=Math.max(Tn,Math.min(Tx,O.drive));let best=null,bs=1e9;C.forEach((c,i)=>{if(used['c'+i])return;const sc=Math.abs(c.T-want)+(used[c.tk]?6:0);if(sc<bs){bs=sc;best=i}});used['c'+best]=1;used[C[best].tk]=1;R.push(C[best])});
  const come=mkRoute(path('AW','W'),null);
  MAP={key,R,come,geo:false};if(LOK)pickSites()}
 function at(r,f,dir){f=Math.max(0,Math.min(1,f));let d=f*r.T;for(let j=0;j<r.st.length;j++){const l=r.st[j];if(d<=l||j===r.st.length-1){const a=r.pts[j],b=r.pts[j+1],q=l?Math.min(1,d/l):0;
@@ -782,7 +801,7 @@ function siteBody(O,i,sel){const act=O.loads.some(L=>L.st==='run'||L.st==='plan'
  return `<path d="M0 0C-15-17-15-40 0-40S15-17 0 0Z" fill="${col}" stroke="${sel?'var(--acc)':'#fff'}" stroke-width="${sel?4:2.5}"/><text y="-18" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${O.k}</text><g class="mlb" transform="translate(${-w/2} -66)"><rect width="${w}" height="20" rx="5"/><text x="6" y="15">${esc(O.cust)}</text></g>`}
 function werkBody(wsel){return `<rect x="-36" y="-30" width="72" height="56" rx="8" fill="#ff8a33" stroke="${wsel?'var(--ink)':'#fff'}" stroke-width="3"/><rect x="-26" y="-22" width="18" height="40" fill="#fff" opacity=".9"/><rect x="-2" y="-22" width="12" height="40" rx="5" fill="#fff" opacity=".9"/><rect x="0" y="${(16-34*G.silo/SILO).toFixed(1)}" width="8" height="${(34*G.silo/SILO).toFixed(1)}" fill="${G.silo<8?'#d93025':'#6b7075'}"/><path d="M14 18l8-16 9 16z" fill="#b59a6a"/><text class="mtn" y="-38">Werk · Silo ${G.silo.toFixed(0)} t</text>`}
 function vlayout(){const vs=shownVeh().filter(v=>G.veh.some(x=>x.id===v.id)),P={};let lot=0;const site={};
- vs.forEach(v=>{const p=vpos(v);p.ox=0;p.oy=0;if(p.lot){const q=lot++;p.ox=-50+(q%5)*26;p.oy=48+Math.floor(q/5)*26;if(v.state==='load'){p.ox=48;p.oy=-6}}
+ let lot2=0;vs.forEach(v=>{const p=vpos(v);p.ox=0;p.oy=0;if(p.lot&&v.type==='kip'&&P.kw2){p.x=KW2.x;p.y=KW2.y;const q=lot2++;p.ox=-24+q*26;p.oy=44;if(v.state==='load'){p.ox=44;p.oy=-6}}else if(p.lot){const q=lot++;p.ox=-50+(q%5)*26;p.oy=48+Math.floor(q/5)*26;if(v.state==='load'){p.ox=48;p.oy=-6}}
   else if(p.site){const k=site[v.job.o]=(site[v.job.o]||0)+1,a=k*1.25+2.2;p.ox=Math.cos(a)*30;p.oy=Math.sin(a)*30}P[v.id]=p});return {vs,P}}
 function selRoute(){if(!msel||!msel.v||!MAP)return null;const v=G.veh.find(x=>x.id===msel.v);return v&&v.job&&MAP.R[v.job.o]&&['plan','queue','load','out','site','unl','back'].includes(v.state)?MAP.R[v.job.o]:null}
 const vcol=(v,nos)=>nos&&v.state!=='off'?'#8a8f96':ST[v.state][1];
@@ -809,7 +828,8 @@ function lmark(key,ll,html,click,z){let m=LMK[key];
 function lscene(){if($('#game').hidden||$('#v-leit').hidden)return;{const el=$('#lmap'),sz=el.clientWidth+'x'+el.clientHeight;if(LM._sz!==sz){const first=!LM._sz||/^0x|x0$/.test(LM._sz);LM._sz=sz;LM.invalidateSize();if(first&&el.clientWidth)LM.setView(ung(WK.x,WK.y),12)}}const nos=G.offline;Object.values(LMK).forEach(m=>m._seen=0);
  const {vs,P}=vlayout();
  MAP.R.forEach((r,i)=>lmark('s'+i,ung(r.x,r.y),siteBody(G.orders[i],i,msel&&msel.s===i),()=>{msel={s:i};mfollow=false;scene()},100));
- lmark('werk',ung(WK.x,WK.y),werkBody(msel&&msel.w),()=>{msel={w:1};mfollow=false;scene()},200);
+ lmark('werk',ung(WK.x,WK.y),werkBody(msel&&msel.w===1),()=>{msel={w:1};mfollow=false;scene()},200);
+ if(P.kw2)lmark('kw2',ung(KW2.x,KW2.y),`<rect x="-34" y="-24" width="68" height="44" rx="8" fill="#b7791f" stroke="${msel&&msel.w===2?'var(--ink)':'#fff'}" stroke-width="3"/><path d="M-24 14l14-24 14 24zM-2 14l12-18 12 18z" fill="#f3e3c3"/><text class="mtn" y="-32">Kieswerk Lippstadt</text>`,()=>{msel={w:2};mfollow=false;scene()},200);
  vs.forEach(v=>{const p=P[v.id],sel=msel&&msel.v===v.id;lmark('v'+v.id,ung(p.x,p.y),`<g transform="translate(${p.ox.toFixed(0)} ${p.oy.toFixed(0)})" opacity="${v.state==='off'?.55:1}">${mkBody(v,p,vcol(v,nos),sel,nos)}</g>`,()=>{msel={v:v.id};mfollow=false;scene()},sel?2000:1000)});
  Object.keys(LMK).forEach(k=>{if(!LMK[k]._seen){LMK[k].remove();delete LMK[k]}});
  const r=selRoute(),rk=r?r.pts.length+'|'+r.x+'|'+r.y:'';if(rk!==LRK){LRK=rk;if(LRT){LRT.remove();LRT=null}if(r)LRT=L.polyline(r.pts.map(p=>ung(p[0],p[1])),{color:'#d9600b',weight:5,opacity:.9,dashArray:'10 8',interactive:false}).addTo(LM)}
@@ -838,13 +858,13 @@ function placeWerk(pool){if(P.werkGeo)return setWerk(P.werkGeo);const W0=[1165,8
 async function pickSites(){if(!MAP||MAP.picking)return;const M=MAP;M.picking=true;
  try{const pool=await loadPool();placeWerk(pool);if(MAP!==M)return;const need=G.orders.map((O,i)=>i).filter(i=>!G.orders[i].geo);
   if(need.length){const cand=[];
-   need.forEach(i=>{const O=G.orders[i],kinds=kindOf(O),target=O.drive/1.2,seen={};
-    pool.filter(q=>kinds.includes(q[0])).map(q=>{const [x,y]=prj(q[1],q[2]),km=segLen([x,y],[WK.x,WK.y])/42.9;return {q,x,y,d:Math.abs(km*1.3/55*60+2-target)+Math.random()*1.5}}).sort((a,b)=>a.d-b.d)
+   need.forEach(i=>{const O=G.orders[i],kinds=kindOf(O),target=O.drive/1.2,seen={},og=orgXY(O);
+    pool.filter(q=>kinds.includes(q[0])).map(q=>{const [x,y]=prj(q[1],q[2]),km=segLen([x,y],og)/42.9;return {q,x,y,d:Math.abs(km*1.3/55*60+2-target)+Math.random()*1.5}}).sort((a,b)=>a.d-b.d)
      .some(c=>{c.town=townOf(c.x,c.y);if((seen[c.town]||0)>=2)return false;seen[c.town]=(seen[c.town]||0)+1;cand.push({i,c});return cand.filter(o=>o.i===i).length>=12})});
-   const W=ung(WK.x,WK.y),coords=[W].concat(cand.map(o=>[o.c.q[1],o.c.q[2]])).map(([la,lo])=>(+lo).toFixed(5)+','+(+la).toFixed(5)).join(';');
-   let dur=null;try{const r=await fetch(`https://router.project-osrm.org/table/v1/driving/${coords}?sources=0`);if(r.ok){const j=await r.json();dur=j.durations&&j.durations[0]}}catch(e){}
+   const W=ung(WK.x,WK.y),W2=ung(KW2.x,KW2.y),coords=[W,W2].concat(cand.map(o=>[o.c.q[1],o.c.q[2]])).map(([la,lo])=>(+lo).toFixed(5)+','+(+la).toFixed(5)).join(';');
+   let durs=null;try{const r=await fetch(`https://router.project-osrm.org/table/v1/driving/${coords}?sources=0;1`);if(r.ok){const j=await r.json();durs=j.durations}}catch(e){}
    if(MAP!==M)return;const usedT={};
-   need.forEach(i=>{const O=G.orders[i];let best=null,bs=1e9;cand.forEach((o,k)=>{if(o.i!==i)return;const t=dur?dur[k+1]:null,m=t!=null?t/60*1.2:o.c.d+O.drive;
+   need.forEach(i=>{const O=G.orders[i];let best=null,bs=1e9;const dur=durs?durs[kw(O)?1:0]:null;cand.forEach((o,k)=>{if(o.i!==i)return;const t=dur?dur[k+2]:null,m=t!=null?t/60*1.2:o.c.d+O.drive;
      const sc=Math.abs(m-O.drive)+(usedT[o.c.town]?8:0)-(o.c.q[0]==='c'?2:0);if(sc<bs){bs=sc;best=o.c}});
     if(best){usedT[best.town]=1;O.geo={la:best.q[1],lo:best.q[2],street:best.q[0]==='r'?best.q[3]:'',town:best.town,kind:best.q[0]}}})}
  }catch(e){}
@@ -852,7 +872,7 @@ async function pickSites(){if(!MAP||MAP.picking)return;const M=MAP;M.picking=tru
 function applyGeo(){if(!MAP)return;G.orders.forEach((O,i)=>{if(!O.geo||!MAP.R[i])return;const [x,y]=prj(O.geo.la,O.geo.lo);MAP.R[i]=Object.assign({},MAP.R[i],{x,y,ex:[[x,y]],town:O.geo.town,street:O.geo.street,osrm:0})});
  MAP.geo=true;LKEY='';sig='';if(view==='leit')panels();scene()}
 function fetchRoutes(){if(!lonline||!G||!MAP||!MAP.geo||LKEY===MAP.key)return;const key=LKEY=MAP.key;
- MAP.R.forEach((r,i)=>{if(r.osrm)return;const end=r.ex?r.ex[r.ex.length-1]:[r.x,r.y];osrm([WK.x,WK.y],end).then(o=>{if(!MAP||MAP.key!==key)return;const last=o.pts[o.pts.length-1];MAP.R[i]=Object.assign({},r,o,{x:last[0],y:last[1]});LRK='';scene()}).catch(()=>{})});
+ MAP.R.forEach((r,i)=>{if(r.osrm)return;const end=r.ex?r.ex[r.ex.length-1]:[r.x,r.y];osrm(orgXY(G.orders[i]),end).then(o=>{if(!MAP||MAP.key!==key)return;const last=o.pts[o.pts.length-1];MAP.R[i]=Object.assign({},r,o,{x:last[0],y:last[1]});LRK='';scene()}).catch(()=>{})});
  if(!MAP.come.osrm)osrm(NODES.AW,[WK.x,WK.y]).then(o=>{if(MAP&&MAP.key===key)MAP.come=o}).catch(()=>{})}
 function mpanel(vs,P){const pn=$('#mpanel');const sk=JSON.stringify(msel);if(mpanel._k!==sk){mpanel._k=sk;sig='';setTimeout(()=>{if(G){panels();gantt()}},0)}if(!msel){pn.hidden=true;mpS='';return}let t='',b='',c='#888';const nos=G.offline;
  if(msel.v){const v=vs.find(x=>x.id===msel.v)||G.veh.find(x=>x.id===msel.v);if(!v){msel=null;pn.hidden=true;return}
@@ -870,6 +890,7 @@ function mpanel(vs,P){const pn=$('#mpanel');const sk=JSON.stringify(msel);if(mpa
   if(nos&&live&&live.state!=='off')b+=`<p class="warn">Position ist eingefroren, bis die Telematik wieder verbunden ist.</p>`}
  else if(msel.s!=null){const O=G.orders[msel.s],r=MAP.R[msel.s];t=O.k+' · '+O.site;c=O.done?'#1f9d55':'#2563eb';const d=O.loads.filter(L=>L.st==='done').length,nx=O.loads.find(L=>L.st!=='done');
   b=`<p><span>${esc(O.cust)} · ${r.street?esc(r.street)+', ':''}${esc(r.town)}</span></p><p>${esc(O.sorte)} · ${O.qty} ${O.kind==='kies'?'t':'m³'}</p><p><span>Geliefert:</span> ${d} / ${O.loads.length} Fuhren</p>${nx?`<p><span>Nächste Fuhre soll:</span> ${hm(nx.soll)}</p>`:''}<p><span>Fahrzeit vom Werk:</span> ${O.drive} min${r.via?' · '+esc(r.via):''}</p>${r.osrm?`<p><span>Routenplaner:</span> ${r.km.toFixed(1)} km · ca. ${Math.round(r.min)} min</p>`:''}${O.pump?`<p><span>Pumpe:</span> ${O.pumpVid?esc(vById(O.pumpVid).name)+' · '+ST[vById(O.pumpVid).state][0]:'<b class="warn">nicht eingeplant</b>'}</p>`:''}`}
+ else if(msel.w===2){t='Kieswerk Lippstadt';c='#b7791f';const ld=G.veh.find(v=>v.state==='load'&&v.type==='kip');b=`<p><span>Radlader:</span> ${ld?'belädt '+esc(ld.name)+' bis '+hm(ld.t1):'frei'}</p><p><span>Kipper hier:</span> ${G.veh.filter(v=>v.type==='kip'&&['free','plan','queue','load','pause'].includes(v.state)).length}</p><p class="prog">Kies wird an der Lippe gebaggert und hier verladen.</p>`}
  else if(msel.w){t='Werk';c='#ff8a33';const q=G.veh.filter(v=>v.state==='queue').length,ld=G.veh.find(v=>v.state==='load'&&v.type!=='kip');
   b=`<p><span>${CEMN.I}:</span> <b class="${G.silo<8?'warn':''}">${G.silo.toFixed(1)} t</b>${G.siloAt?' · Zug '+hm(G.siloAt):''}</p><p><span>${CEMN.III}:</span> <b class="${G.silo3<8?'warn':''}">${G.silo3.toFixed(1)} t</b>${G.silo3At?' · Zug '+hm(G.silo3At):''}</p><p><span>Mischanlage:</span> ${ld?'belädt '+esc(ld.name)+' bis '+hm(ld.t1):'frei'}</p><p><span>Warten auf Beladung:</span> ${q}</p><p><span>Im Werk:</span> ${G.veh.filter(v=>['free','plan','off','defect'].includes(v.state)).length} Fahrzeuge</p>`}
  const S=t+b+c+mfollow;if(S===mpS)return;mpS=S;pn.hidden=false;pn.style.setProperty('--c',c);$('#mpt').textContent=t;$('#mpb').innerHTML=b;
@@ -882,15 +903,17 @@ document.addEventListener('fullscreenchange',()=>{$('#zfs').textContent=document
 $('#mpx').onclick=()=>{msel=null;mfollow=false;scene()};$('#mpf').onclick=()=>{mfollow=!mfollow;if(mfollow&&LM&&LM.getZoom()<14)LM.setZoom(14);mpS='';scene()};
 
 /* ---------- Auftragsbuch ---------- */
-function buch(){if(!G){$('#lsl').innerHTML='<p class="empty">Starte im Leitstand einen Tag. Dann erscheinen hier die Lieferscheine.</p>';$('#ovl').innerHTML='';return}
+function kunden(){const e=Object.entries(P.kz).sort((a,b)=>b[1]-a[1]);$('#kund').innerHTML=e.length?`<div class="scroll"><table class="stack"><thead><tr><th>Kunde</th><th>Zufriedenheit</th><th>Status</th></tr></thead><tbody>${e.map(([c,v])=>`<tr><td>${esc(c)}</td><td><span style="display:inline-block;width:120px;height:9px;border-radius:5px;background:var(--chip);vertical-align:middle"><i style="display:block;height:100%;border-radius:5px;width:${Math.round(v)}%;background:${v>=85?'#1f9d55':v>=50?'#d99a00':'#d93025'}"></i></span> ${Math.round(v)} %</td><td>${v>=85?'Stammkunde':v<35?'<span class="warn">bestellt woanders</span>':'Kunde'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Noch keine Kunden bewertet. Spiel einen Tag zu Ende.</p>'}
+function buch(){kunden();if(!G){$('#lsl').innerHTML='<p class="empty">Starte im Leitstand einen Tag. Dann erscheinen hier die Lieferscheine.</p>';$('#ovl').innerHTML='';return}
  $('#lsl').innerHTML=G.ls.length?`<div class="scroll"><table class="stack"><thead><tr><th>Nr.</th><th>Beladen</th><th>Fahrzeug</th><th>Kunde · Baustelle</th><th>Sorte</th><th>Menge</th></tr></thead><tbody>${G.ls.slice().reverse().map(l=>`<tr><td>${l.no}</td><td>${hm(l.t)}</td><td>${esc(l.v)}</td><td>${esc(l.cust)} · ${esc(l.site)} (Fuhre ${l.li})</td><td>${esc(l.sorte)}</td><td>${esc(l.amt)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Noch keine Fuhre beladen.</p>';
  $('#ovl').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Auftrag</th><th>Kunde</th><th>Menge</th><th>Beginn</th><th>Geliefert</th><th>Wartezeit</th></tr></thead><tbody>${G.orders.map(O=>{const d=O.loads.filter(L=>L.st==='done').length;return`<tr><td>${O.k} · ${esc(O.site)}</td><td>${esc(O.cust)}</td><td>${O.qty} ${O.kind==='kies'?'t':'m³'}</td><td>${hm(O.start)}</td><td>${d} / ${O.loads.length}</td><td>${O.loads.reduce((a,L)=>a+L.late,0)} min</td></tr>`}).join('')}</tbody></table></div>`}
 
 /* ---------- Fuhrpark ---------- */
-function fuhr(){const list=Object.entries(BASE).map(([id,v])=>({id,...v})).concat(boughtList());const blk=G?G.D.block:{};
- $('#stamm').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Fahrzeug</th><th>Kennzeichen</th><th>Typ</th><th>HU bis</th><th>Sperre</th></tr></thead><tbody>${list.map(v=>`<tr><td><b>${esc(v.name)}</b></td><td>${esc(v.plate)}</td><td>${TYPES[v.type]}</td><td>${esc(v.hu)}</td><td>${blk[v.id]?'<span class="warn">gesperrt: '+esc(blk[v.id])+'</span>':'–'}</td></tr>`).join('')}</tbody></table></div><p class="prog" style="font-size:14px">Im Spiel ist heute der 18.12.2026. Die gekauften Fahrzeuge stehen ab dem freien Spiel bereit, jeweils mit einer Aushilfe als Fahrer.</p>`;
+function fuhr(){const list=Object.entries(BASE).map(([id,v])=>({id,...v})).concat(boughtList());const blk=G?G.D.block:{};const wc=w=>w>=80?'#d93025':w>=60?'#d99a00':'#1f9d55';
+ $('#stamm').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Fahrzeug</th><th>Kennzeichen</th><th>Typ</th><th>HU bis</th><th>Zustand</th><th>Werkstatt</th></tr></thead><tbody>${list.map(v=>{const w=Math.round(P.wear[v.id]||0),hu=P.hu[v.id]||v.hu,due=huDue(v.id,v.hu),wcost=300+w*6;return `<tr><td><b>${esc(v.name)}</b>${blk[v.id]?'<br><span class="warn">gesperrt: '+esc(blk[v.id])+'</span>':''}</td><td>${esc(v.plate)}</td><td>${TYPES[v.type]}</td><td>${due?'<span class="warn">'+esc(hu)+' · fällig</span>':esc(hu)}</td><td><span style="display:inline-block;width:70px;height:8px;border-radius:4px;background:var(--chip);vertical-align:middle"><i style="display:block;height:100%;width:${w}%;border-radius:4px;background:${wc(w)}"></i></span> ${w} % Verschleiß</td><td>${w>=5?`<button class="mini" data-wart="${v.id}" ${P.money<wcost?'disabled':''}>Wartung ${eur(wcost)}</button> `:''}${due?`<button class="mini go" data-hu="${v.id}" ${P.money<180?'disabled':''}>HU-Termin 180 €</button>`:''}</td></tr>`}).join('')}</tbody></table></div><p class="prog" style="font-size:14px">Im Spiel ist heute der 18.12.2026. Je mehr ein Fahrzeug fährt, desto höher der Verschleiß. Ab etwa 65 % fällt es im freien Spiel öfter aus. Ein Fahrzeug mit abgelaufener HU bleibt im freien Spiel gesperrt, bis die HU gemacht ist. Gekaufte Fahrzeuge brauchen eigene Fahrer: Stell unter „Personal“ jemanden ein.</p>`;
+ $('#pers').innerHTML=`<div class="lc"><div class="sh"><h3>Fahrer einstellen</h3><p>Ein zusätzlicher Fahrer kostet 180 € pro Schicht. Er steht ab 06:00 bereit und kann jedes Fahrzeug fahren.</p><p>Eingestellt: <b>${P.hire}</b> · Fahrzeuge gesamt: <b>${list.length}</b></p><div class="acts" style="margin-top:0"><button class="pri" data-hire="1">Einstellen</button>${P.hire?'<button class="sec" data-hire="-1">Einen entlassen</button>':''}</div></div></div>`;
  const ic={fm:'<ellipse cx="60" cy="30" rx="34" ry="18" fill="#ff8a33" transform="rotate(-12 60 30)"/>',kip:'<path d="M26 18h64l-6 24H32z" fill="#e0b000"/>',pump:'<path d="M30 40l80-30" stroke="#c42b1c" stroke-width="7" stroke-linecap="round"/>'};
- $('#shop').innerHTML=SHOP.map(s=>`<div class="sh"><svg viewBox="0 0 160 70" aria-hidden="true">${ic[s.t]}<rect x="18" y="44" width="96" height="10" fill="#4a4f55"/><rect x="112" y="22" width="28" height="32" rx="4" fill="#1f9d55"/><circle cx="40" cy="58" r="8" fill="#1e2124"/><circle cx="124" cy="58" r="8" fill="#1e2124"/></svg><h3>${s.name}</h3><p>${s.txt}</p><p>Im Bestand gekauft: ${P.buy[s.t]}</p><span class="pr">${eur(s.price)}</span><button class="pri" data-buy="${s.t}" ${P.money<s.price?'disabled':''}>Kaufen</button></div>`).join('')}
+ $('#shop').innerHTML=`<div class="sh"><svg viewBox="0 0 160 70" aria-hidden="true"><rect x="4" y="40" width="152" height="26" fill="#9cc7e6"/><path d="M20 40l30-28 30 28zM70 40l24-20 24 20z" fill="#c9b28a"/><rect x="118" y="20" width="34" height="20" fill="#b7791f"/></svg><h3>Kieswerk Lippstadt</h3><p>Eigenes Kieswerk an der Lippe. Kipper laden dann dort und fahren kürzere Wege in den Norden und Osten des Kreises.</p><p>${P.kw2?'<b>In Betrieb</b>':'Noch nicht gekauft'}</p><span class="pr">${eur(20000)}</span><button class="pri" data-kw2="1" ${P.kw2||P.money<20000?'disabled':''}>${P.kw2?'Gekauft':'Kaufen'}</button></div>`+SHOP.map(s=>`<div class="sh"><svg viewBox="0 0 160 70" aria-hidden="true">${ic[s.t]}<rect x="18" y="44" width="96" height="10" fill="#4a4f55"/><rect x="112" y="22" width="28" height="32" rx="4" fill="#1f9d55"/><circle cx="40" cy="58" r="8" fill="#1e2124"/><circle cx="124" cy="58" r="8" fill="#1e2124"/></svg><h3>${s.name}</h3><p>${s.txt}</p><p>Im Bestand gekauft: ${P.buy[s.t]}</p><span class="pr">${eur(s.price)}</span><button class="pri" data-buy="${s.t}" ${P.money<s.price?'disabled':''}>Kaufen</button></div>`).join('')}
 
 /* ---------- Lernecke ---------- */
 function lern(){const sets={t:TROUBLE,k:KNOW};const done=k=>Object.keys(P.quiz).filter(x=>x.startsWith(k)).length;
@@ -932,6 +955,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.as){const[o,v]=d.as.split(',');return assign(+o,v)}
  if(d.un){const[o,l]=d.un.split(',');return unassign(+o,+l)}
  if(d.unp)return unpump(+d.unp);
+ if(d.wart){const w=Math.round(P.wear[d.wart]||0),c=300+w*6;if(P.money>=c){P.money-=c;P.wear[d.wart]=0;save();beep(880,.1);renderAll()}return}
+ if(d.hu){if(P.money>=180){P.money-=180;P.hu[d.hu]='12/2028';save();beep(880,.1);renderAll()}return}
+ if(d.hire){P.hire=Math.max(0,P.hire+(+d.hire));save();renderAll();return}
+ if(d.kw2){if(!P.kw2&&P.money>=20000){P.money-=20000;P.kw2=true;save();beep(880,.1);renderAll()}return}
  if(d.buy){const s=SHOP.find(x=>x.t===d.buy);if(s&&P.money>=s.price){P.money-=s.price;P.buy[s.t]++;save();beep(880,.1);renderAll()}return}
  if(d.quiz){quizState={k:d.quiz,i:0,a:null,ok:0};return renderAll()}
  if(d.ans!=null)return answer(+d.ans);
