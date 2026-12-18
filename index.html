@@ -621,7 +621,7 @@ function endDay(forced){if(!G||G.ended)return;G.ended=true;G.speed=0;
  const kzl=Object.entries(G.kz).map(([c,d])=>`<span>${esc(c)}</span><b class="${d<0?'warn':''}">${d>0?'+':''}${d}</b>`).join('');
  G.report={rep,tips:[...tips],kzl};
  G.veh.forEach(v=>{if(BASE[v.id]||v.id.startsWith('X'))P.wear[v.id]=Math.min(100,(P.wear[v.id]||0)+(v.dt||0)*.08+((v.state!=='off'||v.driver)?2:0))});
- const score=Math.round((G.rev-G.cost)/10+st*150-G.late*3-G.rueck*100),rk=String(G.day),list=(P.rank[rk]=P.rank[rk]||[]);list.push({s:score,st,d:new Date().toLocaleDateString('de-DE')});list.sort((a,b)=>b.s-a.s);list.length=Math.min(list.length,5);G.report.place=list.findIndex(x=>x.s===score&&x.d===new Date().toLocaleDateString('de-DE'))+1;G.report.score=score;
+ const score=Math.round((G.rev-G.cost)/10+st*150-G.late*3-G.rueck*100),rk=String(G.day),list=(P.rank[rk]=P.rank[rk]||[]);if(!G.cheat)list.push({s:score,st,d:new Date().toLocaleDateString('de-DE')});list.sort((a,b)=>b.s-a.s);list.length=Math.min(list.length,5);G.report.place=list.findIndex(x=>x.s===score&&x.d===new Date().toLocaleDateString('de-DE'))+1;G.report.score=score;
  if(G.day===7){const S=P.season;S.day++;S.sum+=G.rev-G.cost;S.stars+=st;if(S.day>=5){S.log.unshift({w:S.week,sum:S.sum,stars:S.stars});S.log.length=Math.min(S.log.length,10);G.report.week={...S};S.week++;S.day=0;S.sum=0;S.stars=0}}
  (P.kz=P.kz||{});Object.entries(G.kz).forEach(([c,d])=>P.kz[c]=Math.max(0,Math.min(100,(P.kz[c]??70)+d*3)));
  save();G.veh.forEach(v=>{if(v.state!=='coming'){v.state='off';v.job=null}});
@@ -630,7 +630,7 @@ function endDay(forced){if(!G||G.ended)return;G.ended=true;G.speed=0;
  ${G.report.rep.length?`<h3>Auswertung</h3><ul>${G.report.rep.slice(0,8).join('')}</ul>`:'<h3>Auswertung</h3><p>Alles pünktlich, kein Rückbeton. Sauber disponiert.</p>'}
  ${G.report.tips.length?`<h3>So hätte es ein erfahrener Disponent gemacht</h3><ul>${G.report.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
  ${G.report.kzl?`<h3>Kundenzufriedenheit heute</h3><div class="kv">${G.report.kzl}</div>`:''}
- <p><b>Punkte: ${G.report.score}</b>${G.report.place?` · Platz ${G.report.place} in deiner Bestenliste für diesen Tag`:''}</p>
+ <p><b>Punkte: ${G.report.score}</b>${G.cheat?' · mit Cheats, nicht in der Bestenliste':''}${G.report.place?` · Platz ${G.report.place} in deiner Bestenliste für diesen Tag`:''}</p>
  ${G.report.week?`<h3>Woche ${G.report.week.week} abgeschlossen</h3><div class="kv"><span>Ergebnis der Woche</span><b>${eur(G.report.week.sum)}</b><span>Sterne</span><b>${G.report.week.stars} von 15</b></div>`:''}
  <p><b>Schau mal in die Fahrzeugleiste:</b> Jetzt sind alle LKW rot. Das ist kein Fehler, die Fahrer haben sich nach Schichtende abgemeldet. Morgen früh meldest du sie wieder an.</p>
  ${st<3?`<p class="prog">Für drei Sterne: alle Fuhren liefern, höchstens 10 Minuten Wartezeit insgesamt, kein Rückbeton.</p>`:''}
@@ -990,6 +990,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.hire){P.hire=Math.max(0,P.hire+(+d.hire));save();renderAll();return}
  if(d.kw2){if(!P.kw2&&P.money>=20000){P.money-=20000;P.kw2=true;save();beep(880,.1);renderAll()}return}
  if(d.buy){const s=SHOP.find(x=>x.t===d.buy);if(s&&P.money>=s.price){P.money-=s.price;P.buy[s.t]++;save();beep(880,.1);renderAll()}return}
+ if(d.cheat){cheat(d.cheat);b.disabled=true;b.style.opacity=.55;return}
  if(d.lsq){lsNew();return renderAll()}
  if(d.lsf){if(quizState&&quizState.a==null){quizState.a=d.lsf;const ok=quizState.pool[quizState.i].bad.includes(d.lsf);if(ok){quizState.ok++;P.xp+=10;P.money+=30;save();beep(880,.1)}else alarm()}return renderAll()}
  if(d.lsn){quizState.i++;quizState.a=null;return renderAll()}
@@ -1003,6 +1004,27 @@ document.addEventListener('change',e=>{const s=e.target.closest('select[data-sel
 $('#tele').onclick=()=>G&&reconnect();$('#silobtn').onclick=()=>G&&siloOrder();$('#rent').onclick=()=>G&&rent();
 $('#endbtn').onclick=()=>G&&canEnd()&&endDay(false);
 $('#snd').onclick=()=>{P.sound=!P.sound;save();hdr()};$('#help').onclick=handbuch;
+/* ---------- Cheats: „profidispo“ tippen ---------- */
+let kbuf='';
+document.addEventListener('keydown',e=>{if(e.key&&e.key.length===1){kbuf=(kbuf+e.key.toLowerCase()).slice(-10);if(kbuf==='profidispo'){kbuf='';cheatMenu()}}});
+function cheatMenu(){if(G)G.speed=0;beep(523,.08);setTimeout(()=>beep(659,.08),90);setTimeout(()=>beep(784,.12),180);
+ const C=[['money','+50.000 €','Sofort mehr Geld für Fahrzeuge, Kieswerk und Wartung.'],['unlock','Alle Tage freischalten','Tag 1 bis 6 und das freie Spiel sind offen.'],['xp','+1.000 Erfahrung','Schneller zum Dispo-Meister.'],['fleet','Fuhrpark neu','Verschleiß auf 0 %, alle HU erneuert.'],['kunden','Alle Kunden zufrieden','Kundenzufriedenheit auf 100 %, Großaufträge sofort möglich.']];
+ const D=G&&!G.ended?[['silo','Silos voll','CEM I und CEM III auf 60 t.'],['fix','Alles repariert','Störungen weg, Telematik verbunden, Stau aufgelöst.'],['rest','Fahrer ausgeruht','Lenkzeit aller Fahrer auf 0, Pausen beendet.'],['rent','Fremd-Fahrmischer auffüllen','Wieder 3 Fremd-Fahrmischer verfügbar.'],['time','Uhr 30 min zurück','Die Uhr springt 30 Minuten zurück. Aufträge und Fahrten bleiben, wie sie sind.']]:[];
+ const btn=([k,l,t])=>`<button class="sec" data-cheat="${k}" style="text-align:left;display:block;width:100%;padding:8px 12px;min-height:52px"><b>${l}</b><br><span style="font-weight:400;color:var(--mut);font-size:14px">${t}</span></button>`;
+ dlg(`<h2>Profi-Dispo</h2><p class="prog">Cheats sind an. Tage, an denen du Cheats benutzt, kommen nicht in die Bestenliste.</p><h3>Allgemein</h3><div style="display:grid;gap:6px">${C.map(btn).join('')}</div>${D.length?`<h3>Heutige Schicht</h3><div style="display:grid;gap:6px">${D.map(btn).join('')}</div>`:''}<div class="acts"><button class="pri" id="cx">Fertig</button></div>`);$('#cx').onclick=()=>{closeD();renderAll()}}
+function cheat(k){if(G&&!G.ended)G.cheat=true;
+ if(k==='money')P.money+=50000;
+ if(k==='unlock')P.unlocked=7;
+ if(k==='xp')P.xp+=1000;
+ if(k==='fleet'){Object.keys(P.wear).forEach(i=>P.wear[i]=0);Object.keys(BASE).concat(boughtList().map(v=>v.id)).forEach(i=>P.hu[i]='12/2028')}
+ if(k==='kunden'){['Bau Hartmann','Wohnbau Kaiser','Gemeinde Talheim','Familie Krüger','Autohaus Meier','Landwirt Böhm','Schule am Park','Firma Stahlbau Kern','Hotel Seeblick','Bäckerei Hof'].concat(Object.keys(P.kz)).forEach(c=>P.kz[c]=100);P.season.week=Math.max(2,P.season.week)}
+ if(G&&!G.ended){
+  if(k==='silo'){G.silo=SILO;G.silo3=SILO;G.siloWarn=0}
+  if(k==='fix'){G.veh.forEach(v=>{if(v.state==='defect'){v.state='free';v.tRep=0}v.pend=null});G.offline=false;G.recon=0;G.snap=null;G.stau=null}
+  if(k==='rest'){G.veh.forEach(v=>{v.drv=0;if(v.state==='pause')v.state='free'});G.drivers.forEach(d=>d.from=Math.min(d.from,G.t-1))}
+  if(k==='rent')G.rented=0;
+  if(k==='time')G.t=Math.max(G.D.start||360,G.t-30)}
+ save();if(G)log('Cheat benutzt: '+({money:'+50.000 €',unlock:'alle Tage frei',xp:'+1.000 Erfahrung',fleet:'Fuhrpark neu',kunden:'Kunden zufrieden',silo:'Silos voll',fix:'alles repariert',rest:'Fahrer ausgeruht',rent:'Fremd-Fahrmischer aufgefüllt',time:'Uhr 30 min zurück'}[k]||k)+'.','ok');beep(880,.08);sig='';hdr();if(G)renderAll()}
 document.addEventListener('keydown',e=>{if(!G||view!=='leit'||dl.open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key===' '){e.preventDefault();G.speed=G.speed?0:1;tb()}});
 new ResizeObserver(()=>{if(G&&view==='leit')scene()}).observe($('#scwrap'));
 
