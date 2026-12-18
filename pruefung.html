@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dispo-Meister – Prüfungssimulator</title>
+<meta name="claude:search" content="Prüfungssimulator zum Lernspiel Dispo-Meister: 25 zufällige Fragen in 45 Minuten zu Disposition im Transportbetonwerk, Betontechnik, Lenk- und Ruhezeiten, Fahrzeugen, Ladung und Lieferschein. Am Ende gibt es Punkte, eine Note nach IHK-Schlüssel und eine Auswertung jeder Frage.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9ebee,#121416);--pan:light-dark(#fff,#1c1f22);--ink:light-dark(#17191b,#eceef0);--mut:light-dark(#5a5f66,#a4aab1);--line:light-dark(#d5d8dc,#31353a);--acc:light-dark(#d9600b,#ff8a33);--ok:#1f9d55;--bad:#d93025;--chip:light-dark(#eef0f2,#2a2e32)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Inter Tight',Inter,sans-serif;line-height:1.1;margin:0}
+button,a{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#1e2124;color:#f1f2f3;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(16px,2vw)}
+header b{font:700 22px 'Inter Tight',sans-serif}header a{color:#ffb27a;margin-left:auto;font-weight:600}
+main{max-width:860px;margin:0 auto;padding:18px 16px 48px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:20px}
+.pri{background:var(--acc);color:#fff;border:0;border-radius:9px;min-height:46px;padding:0 20px;font-weight:700;font-size:17px}
+.sec{background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:9px;min-height:44px;padding:0 16px;font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.facts div{background:var(--chip);border-radius:9px;padding:10px 12px}.facts b{display:block;font-size:24px;font-family:'Inter Tight',sans-serif}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+#timer{font:700 24px 'Inter Tight',sans-serif;font-variant-numeric:tabular-nums}
+.prog{flex:1;height:8px;border-radius:4px;background:var(--chip);overflow:hidden;min-width:120px}.prog i{display:block;height:100%;background:var(--acc)}
+.q{font-size:19px;font-weight:600;margin:6px 0 14px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;min-height:50px;padding:10px 14px;border:1px solid var(--line);background:var(--pan);color:var(--ink);border-radius:10px;font-weight:500}
+.opts button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.dots{display:flex;flex-wrap:wrap;gap:4px;margin-top:14px}.dots button{width:34px;height:34px;border-radius:7px;border:1px solid var(--line);background:var(--pan);color:var(--ink);font-size:13px;font-weight:600}
+.dots button.a{background:var(--chip)}.dots button.c{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.grade{font:700 64px/1 'Inter Tight',sans-serif;color:var(--acc)}
+.rev{margin-top:18px;display:grid;gap:10px}.rev div{border-left:5px solid var(--c);background:var(--pan);border-radius:8px;padding:10px 12px}
+.rev p{margin:4px 0}.rev small{color:var(--mut)}
+.scale{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;font-size:13px;margin-top:10px}.scale span{background:var(--chip);border-radius:6px;padding:4px;text-align:center}.scale span.on{background:var(--acc);color:#fff;font-weight:700}
+</style>
+<header><b>Dispo-Meister · Prüfungssimulator</b><a href="./">Zum Spiel</a></header>
+<main>
+ <section class="card" id="intro">
+  <h1>Prüfung Disposition und Transportbeton</h1>
+  <p>Wie in der Abschlussprüfung: Du bekommst 25 zufällige Fragen aus dem Fragenpool und hast 45 Minuten Zeit. Jede Frage hat genau eine richtige Antwort. Du kannst vor- und zurückspringen und Antworten ändern. Am Ende gibt es Punkte, eine Note nach dem Notenschlüssel der IHK und zu jeder Frage die Lösung mit Erklärung.</p>
+  <div class="facts"><div><b>25</b>Fragen</div><div><b>45 min</b>Zeit</div><div><b>4</b>Punkte je Frage</div><div><b>50 %</b>zum Bestehen</div></div>
+  <p style="color:var(--mut);font-size:14px">Themen: Disposition und Takt, Beton (Festigkeit, Exposition, Konsistenz, Zement, Verarbeitungszeit), Lieferschein und Wiegeschein, Lenk- und Ruhezeiten, Fahrzeuge und Ladung sowie Störungen im Leitstand. Die Fragen sind für die Übung vereinfacht. Im Zweifel gelten die Normen und die Vorgaben deines Betriebs.</p>
+  <button class="pri" id="go">Prüfung starten</button>
+  <p id="last" style="color:var(--mut);font-size:14px"></p>
+ </section>
+ <section class="card" id="exam" hidden>
+  <div class="bar"><span id="timer">45:00</span><div class="prog"><i id="pbar"></i></div><span id="cnt"></span></div>
+  <p id="qn" style="color:var(--mut);margin:0;font-size:14px"></p>
+  <p class="q" id="qt"></p>
+  <div class="opts" id="qo"></div>
+  <div class="nav"><button class="sec" id="prev">Zurück</button><button class="pri" id="next">Weiter</button><button class="sec" id="fin" style="margin-left:auto">Abgeben</button></div>
+  <div class="dots" id="dots" aria-label="Fragenübersicht"></div>
+ </section>
+ <section id="res" hidden>
+  <div class="card"><p style="margin:0;color:var(--mut)" id="rsub"></p><h1 id="rtit" style="margin:6px 0 10px"></h1><div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap"><div class="grade" id="rnote"></div><div><b id="rpts" style="font-size:22px"></b><br><span id="rtxt"></span></div></div>
+  <div class="scale" id="rscale"></div>
+  <div class="nav"><button class="pri" id="again">Neue Prüfung</button><a class="sec" href="./" style="display:grid;place-items:center;text-decoration:none">Zum Spiel</a></div></div>
+  <h2 style="margin:22px 0 4px">Auswertung</h2>
+  <div class="rev" id="rev"></div>
+ </section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const Q=[
+ ['Ein Fahrmischer soll um 09:00 Uhr an der Baustelle sein. Die Fahrzeit beträgt 20 Minuten, das Beladen dauert 6 Minuten. Wann muss das Beladen spätestens beginnen?',['08:34 Uhr','08:40 Uhr','08:54 Uhr','08:26 Uhr'],0,'09:00 − 20 min Fahrt = 08:40 Abfahrt, minus 6 min Beladen = 08:34 Uhr.'],
+ ['Eine Baustelle bekommt alle 10 Minuten einen Fahrmischer. Ein Umlauf dauert 50 Minuten. Wie viele Fahrmischer sind mindestens nötig?',['3','5','10','50'],1,'Fahrzeuge = Umlaufzeit ÷ Takt = 50 ÷ 10 = 5.'],
+ ['Woraus besteht ein Umlauf eines Fahrmischers?',['Nur aus der Hinfahrt','Laden, Hinfahrt, Warten und Entladen, Rückfahrt','Aus der Zeit, die der Kunde bestellt','Aus Hin- und Rückfahrt ohne Laden'],1,'Zum Umlauf gehört alles, bis das Fahrzeug wieder ladebereit im Werk steht.'],
+ ['Wie lange darf Transportbeton im Fahrmischer in der Regel unterwegs sein, bis er entladen ist (ohne Verzögerer)?',['45 Minuten','60 Minuten','90 Minuten','3 Stunden'],2,'Faustregel nach DIN 1045-3: Entladen spätestens 90 Minuten nach der ersten Wasserzugabe. Mit Verzögerer kann mehr vereinbart werden.'],
+ ['Ab welchem Zeitpunkt wird die Verarbeitungszeit des Transportbetons gerechnet?',['Ab der Ankunft auf der Baustelle','Ab der Bestellung','Ab dem Beladen, also der ersten Wasserzugabe','Ab dem Entladebeginn'],2,'Deshalb steht die Beladezeit auf jedem Lieferschein.'],
+ ['Wofür stehen die beiden Zahlen in der Festigkeitsklasse C30/37?',['Zement- und Wassergehalt','Mindestdruckfestigkeit am Zylinder und am Würfel in N/mm²','Größtkorn und Ausbreitmaß','Alter in Tagen und Temperatur'],1,'C30/37: charakteristische Druckfestigkeit 30 N/mm² am Zylinder und 37 N/mm² am Würfel nach 28 Tagen.'],
+ ['Welche dieser Festigkeitsklassen gibt es NICHT?',['C20/25','C25/30','C25/35','C35/45'],2,'Die Klassen sind feste Paare. Nach C25/30 kommt C30/37, eine C25/35 gibt es nicht.'],
+ ['Was beschreibt die Expositionsklasse XC?',['Angriff durch Chloride aus Meerwasser','Bewehrungskorrosion durch Karbonatisierung','Frostangriff','Verschleiß der Oberfläche'],1,'XC = Karbonatisierung. XD/XS = Chloride, XF = Frost, XA = chemischer Angriff, XM = Verschleiß.'],
+ ['Eine Außentreppe wird im Winter mit Tausalz gestreut. Welche Expositionsklasse muss der Beton zusätzlich erfüllen?',['XC1','XF2 oder XF4','X0','XM1'],1,'Frost mit Taumittel: XF2 (mäßige Wassersättigung) oder XF4 (hohe Wassersättigung).'],
+ ['Was bedeutet die Expositionsklasse XA?',['Angriff durch Frost','Chemischer Angriff, z. B. durch Grundwasser oder Gülle','Austrocknung','Abrieb'],1,'XA steht für chemischen Angriff, etwa im Boden, Grundwasser oder in Gülle- und Siloanlagen.'],
+ ['Was gibt die Konsistenzklasse F3 an?',['Festigkeit 3 N/mm²','Ausbreitmaß 420 bis 480 mm (weich)','Frostklasse 3','Fließmittelanteil 3 %'],1,'F steht für Ausbreitmaß. F3 = 420 bis 480 mm, F4 = 490 bis 550 mm.'],
+ ['Welche Ausbreitmaßklassen gibt es?',['F1 bis F6','F1 bis F10','F0 bis F3','Nur F3 und F4'],0,'Die Klassen gehen von F1 (steif) bis F6 (sehr fließfähig).'],
+ ['Wann nimmt man eher CEM III (Hochofenzement) statt CEM I?',['Für alles, was schnell ausgeschalt werden muss','Für massige Bauteile und bei chemischem Angriff','Nur im Sommer','Nie für Transportbeton'],1,'CEM III entwickelt weniger Hydratationswärme und widersteht chemischem Angriff besser. Dafür erhärtet er langsamer.'],
+ ['Welcher Chloridgehalt ist für Stahlbeton zulässig?',['Cl 1,0','Cl 0,40','Cl 2,0','Es gibt keine Grenze'],1,'Cl 0,40 für Stahlbeton, Cl 0,20 für Spannbeton. Cl 1,0 nur für unbewehrten Beton.'],
+ ['Welches Größtkorn ist für Pumpbeton üblich?',['Bis 32 mm','Bis 63 mm','Bis 125 mm','Das ist egal'],0,'Grobes Korn verstopft die Pumpleitung. Üblich sind höchstens 32 mm.'],
+ ['Welche Rohdichte hat Normalbeton ungefähr?',['1,0 t/m³','1,6 t/m³','2,4 t/m³','3,5 t/m³'],2,'Normalbeton wiegt etwa 2,3 bis 2,5 t/m³, frisch eher etwas mehr.'],
+ ['Wie schwer sind 8 m³ Frischbeton ungefähr?',['8 t','12 t','19 t','30 t'],2,'8 m³ × rund 2,4 t/m³ ≈ 19 t.'],
+ ['Was muss auf dem Lieferschein für Transportbeton auf jeden Fall stehen?',['Der Name des Fahrers','Beladezeit, Menge, Sorte mit Festigkeits-, Expositions- und Konsistenzklasse','Der Preis pro m³','Die Telefonnummer des Bauleiters'],1,'Der Lieferschein belegt, was wann geliefert wurde. Dazu gehören Werk, Nummer, Datum, Beladezeit, Fahrzeug, Kunde, Baustelle, Menge und alle Betoneigenschaften.'],
+ ['Kies wird nach Gewicht abgerechnet. Was ist dafür nötig?',['Eine Schätzung des Fahrers','Eine geeichte Waage und ein Wiegeschein','Ein Foto der Ladung','Das Volumen der Mulde'],1,'Für die Abrechnung nach Gewicht schreibt das Eichrecht eine geeichte Waage vor. Der Wiegeschein ist der Beleg.'],
+ ['Nach wie vielen Stunden Lenkzeit muss ein LKW-Fahrer spätestens eine Fahrtunterbrechung machen?',['Nach 2 Stunden','Nach 4,5 Stunden','Nach 6 Stunden','Nach 9 Stunden'],1,'Nach 4,5 Stunden Lenkzeit sind mindestens 45 Minuten Unterbrechung Pflicht (EU-Verordnung 561/2006).'],
+ ['Wie lang muss die Fahrtunterbrechung nach 4,5 Stunden Lenkzeit insgesamt sein?',['15 Minuten','30 Minuten','45 Minuten','60 Minuten'],2,'45 Minuten. Sie darf geteilt werden: erst mindestens 15, dann mindestens 30 Minuten.'],
+ ['Wie viele Stunden darf ein LKW-Fahrer normalerweise pro Tag lenken?',['6 Stunden','9 Stunden, zweimal pro Woche 10 Stunden','12 Stunden','Unbegrenzt bei Werksverkehr'],1,'Tageslenkzeit 9 Stunden, höchstens zweimal pro Woche 10 Stunden.'],
+ ['Wie lang muss die tägliche Ruhezeit eines LKW-Fahrers regulär sein?',['6 Stunden','8 Stunden','11 Stunden','14 Stunden'],2,'Regulär 11 Stunden. Sie darf höchstens dreimal zwischen zwei Wochenruhezeiten auf 9 Stunden verkürzt werden.'],
+ ['Wie hoch ist die maximale Lenkzeit in einer Woche?',['40 Stunden','48 Stunden','56 Stunden','70 Stunden'],2,'56 Stunden pro Woche, in zwei aufeinanderfolgenden Wochen zusammen höchstens 90 Stunden.'],
+ ['Welches zulässige Gesamtgewicht hat ein vierachsiger Fahrmischer in der Regel?',['18 t','26 t','32 t','40 t'],2,'Ein vierachsiges Einzelfahrzeug darf in Deutschland 32 t wiegen.'],
+ ['Wer ist für die Ladungssicherung verantwortlich?',['Nur der Kunde','Nur der Fahrer','Der Fahrer und auch der Verlader bzw. Halter','Niemand, wenn es nur Schüttgut ist'],2,'Nach StVO trägt der Fahrer Verantwortung, daneben auch Verlader und Fahrzeughalter.'],
+ ['Ein Kipper wiegt 1,5 t mehr als erlaubt. Was ist richtig?',['Losfahren, ist nur wenig','Ladung abnehmen und neu wiegen','Langsamer fahren','Den Wiegeschein ändern'],1,'Überladen ist eine Ordnungswidrigkeit und gefährlich. Also abladen, bis das Gewicht stimmt, und neu wiegen.'],
+ ['Wann muss die Autobetonpumpe an der Baustelle sein?',['Mit dem ersten Fahrmischer','Rechtzeitig vor dem ersten Fahrmischer, mit Zeit zum Aufbauen','Nach dem ersten Fahrmischer','Erst wenn der Kunde anruft'],1,'Ohne aufgebaute und abgestützte Pumpe kann kein Fahrmischer entladen. Der Beton altert derweil.'],
+ ['Der Verkehrsfunk meldet 20 Minuten Stau auf der A 44. Zwei Fahrmischer sollen gleich laden. Was ist sinnvoll?',['Nichts ändern','Früher laden oder eine Ausweichroute wählen und den Kunden informieren','Die Fuhren absagen','Die Fahrer schneller fahren lassen'],1,'Bekannte Störungen in die Planung einrechnen und den Kunden früh informieren. Das verhindert Wartezeiten und Rückbeton.'],
+ ['Eine Baustelle verschiebt um 30 Minuten. Ein Fahrmischer ist schon beladen unterwegs. Was ist das Risiko?',['Keines','Der Beton altert und erreicht vielleicht die Verarbeitungsgrenze','Der Fahrmischer wird schneller','Der Beton wird fester'],1,'Wartezeit zählt zur Verarbeitungszeit. Wird es zu knapp, wird die Fuhre zu Rückbeton.'],
+ ['Was ist „Rückbeton“?',['Beton, der zurück ins Werk muss, weil er nicht verbaut werden kann','Beton für Rückwände','Recycling-Beton','Beton aus dem Rückhaltebecken'],0,'Restbeton oder abgelehnter Beton, der zurückgefahren und entsorgt bzw. aufbereitet werden muss. Er kostet Geld.'],
+ ['Ein Kunde ruft an und will den Takt verkürzen. Was prüfst du zuerst?',['Ob genug Fahrzeuge und Ladekapazität da sind','Ob das Wetter gut ist','Wer am Telefon ist','Nichts, einfach zusagen'],0,'Ein kürzerer Takt braucht mehr Fahrzeuge (Umlauf ÷ Takt) und eine Mischanlage, die schnell genug lädt.'],
+ ['Morgens um 06:05 Uhr sind in der Dispo alle LKW rot, die Fahrer sind auf dem Hof. Was ist die wahrscheinlichste Ursache?',['Alle LKW sind defekt','Die Fahrzeuge sind für heute noch nicht angemeldet','Das Silo ist leer','Die Kunden haben storniert'],1,'Jeder Tag beginnt mit der Anmeldung von Fahrer und Fahrzeug. Vorher gilt ein Fahrzeug als nicht einsatzbereit.'],
+ ['An allen Arbeitsplätzen stehen seit 09:12 Uhr keine neuen Positionen der LKW. Was tust du?',['Programm neu installieren','Schnittstelle bzw. Telematik-Dienst melden und bis dahin per Funk disponieren','Alle Fahrer zurückrufen','Nichts'],1,'Wenn alle Meldungen zur selben Minute stehen bleiben, liegt die Ursache zentral. Bis zur Lösung per Funk oder Telefon arbeiten.'],
+ ['Ein Fahrzeug lässt sich nicht anmelden: „gesperrt – HU abgelaufen“. Was ist richtig?',['Sperre selbst aufheben','Fahrzeug nicht einsetzen und einen HU-Termin veranlassen','Mit einem anderen Fahrer versuchen','Ohne Anmeldung losschicken'],1,'Ein Fahrzeug ohne gültige Hauptuntersuchung darf nicht fahren. Die Sperre schützt Fahrer und Betrieb.'],
+ ['Warum soll man Fahrzeuge, die länger nichts zu tun haben, abmelden?',['Weil das Programm sonst abstürzt','Weil angemeldete Fahrzeuge Lohn- und Fahrzeugkosten verursachen','Weil der Kunde es verlangt','Das soll man nicht'],1,'Wer lange ungenutzt angemeldet ist, kostet Geld. Gute Disposition bucht nur, was gebraucht wird.'],
+ ['Bei Hitze steift Beton schneller an. Was hilft der Baustelle?',['Mehr Wasser auf der Baustelle zugeben','Kürzere Wartezeiten, eventuell Verzögerer nach Absprache mit dem Werk','Den Fahrmischer in die Sonne stellen','Langsamer entladen'],1,'Wasser auf der Baustelle zuzugeben ist grundsätzlich nicht erlaubt, es verschlechtert den Beton. Besser: kurze Wege und Wartezeiten, eventuell Verzögerer ab Werk.'],
+ ['Darf der Fahrer auf der Baustelle Wasser in den Fahrmischer geben, damit der Beton weicher wird?',['Ja, immer','Nein, nachträgliche Wasserzugabe verändert die Betoneigenschaften','Nur bei Frost','Nur wenn der Kunde zahlt'],1,'Zusätzliches Wasser erhöht den Wasserzementwert und senkt die Festigkeit. Zur Konsistenzänderung ist nur Fließmittel nach Vorgabe erlaubt.'],
+ ['Wofür steht im Leitstand die Plantafel?',['Eine Liste der Kunden','Eine Zeitachse, auf der man sieht, welches Fahrzeug wann was macht','Den Lageplan des Werks','Die Preisliste'],1,'Auf der Plantafel sieht der Disponent Laden, Fahrten und Entladen jedes Fahrzeugs über die Zeit und erkennt Engpässe.'],
+ ['Eine Fuhre kommt 3 Minuten nach der Sollzeit an. Wie ist das meist zu bewerten?',['Als schwere Verspätung','Als normal, kleine Abweichungen sind üblich','Als Grund zum Abbruch','Als Rückbeton'],1,'Wenige Minuten sind im Baustellenalltag normal. Kritisch wird es, wenn die Kolonne wartet oder der Beton altert.']
+];
+const N=25,SEC=45*60,SC=[[92,'1','sehr gut'],[81,'2','gut'],[67,'3','befriedigend'],[50,'4','ausreichend'],[30,'5','mangelhaft'],[0,'6','ungenügend']];
+let E=null,tm=null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(){const qs=shuffle(Q).slice(0,N).map(q=>{const ord=shuffle(q[1].map((t,i)=>i));return {t:q[0],o:ord.map(i=>q[1][i]),r:ord.indexOf(q[2]),e:q[3]}});
+ E={qs,a:Array(N).fill(null),i:0,end:Date.now()+SEC*1000};$('#intro').hidden=true;$('#res').hidden=true;$('#exam').hidden=false;show();clearInterval(tm);tm=setInterval(tick,500);tick()}
+function tick(){const left=Math.max(0,Math.round((E.end-Date.now())/1000));$('#timer').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');$('#timer').style.color=left<300?'var(--bad)':'';if(!left)finish()}
+function show(){const q=E.qs[E.i];$('#qn').textContent='Frage '+(E.i+1)+' von '+N;$('#qt').textContent=q.t;
+ $('#qo').innerHTML=q.o.map((o,j)=>`<button data-o="${j}" aria-pressed="${E.a[E.i]===j}">${esc(o)}</button>`).join('');
+ const n=E.a.filter(x=>x!=null).length;$('#cnt').textContent=n+' / '+N+' beantwortet';$('#pbar').style.width=n/N*100+'%';
+ $('#prev').disabled=E.i===0;$('#next').textContent=E.i===N-1?'Zur ersten Frage':'Weiter';
+ $('#dots').innerHTML=E.qs.map((_,k)=>`<button data-d="${k}" class="${E.a[k]!=null?'a':''}${k===E.i?' c':''}" aria-label="Frage ${k+1}">${k+1}</button>`).join('')}
+function finish(){if(!E||E.done)return;E.done=true;clearInterval(tm);const ok=E.qs.filter((q,k)=>E.a[k]===q.r).length,pts=ok*4,g=SC.find(x=>pts>=x[0]);
+ try{localStorage.setItem('dm-pruefung',JSON.stringify({pts,note:g[1],d:new Date().toLocaleDateString('de-DE')}))}catch(e){}
+ $('#exam').hidden=true;$('#res').hidden=false;$('#rsub').textContent=new Date().toLocaleDateString('de-DE')+' · '+ok+' von '+N+' richtig';
+ $('#rtit').textContent=pts>=50?'Bestanden':'Nicht bestanden';$('#rnote').textContent=g[1];$('#rpts').textContent=pts+' von 100 Punkten';$('#rtxt').textContent='Note '+g[1]+' – '+g[2];
+ $('#rscale').innerHTML=SC.map((x,k)=>`<span class="${x===g?'on':''}">${x[1]}: ab ${x[0]}</span>`).join('');
+ $('#rev').innerHTML=E.qs.map((q,k)=>{const a=E.a[k],r=a===q.r;return `<div style="--c:${r?'var(--ok)':'var(--bad)'}"><small>Frage ${k+1} · ${r?'richtig':a==null?'nicht beantwortet':'falsch'}</small><p><b>${esc(q.t)}</b></p>${!r&&a!=null?`<p>Deine Antwort: ${esc(q.o[a])}</p>`:''}<p>Richtig: <b>${esc(q.o[q.r])}</b></p><p style="color:var(--mut)">${esc(q.e)}</p></div>`}).join('');window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='go'||b.id==='again')return start();
+ if(!E||E.done)return;
+ if(b.dataset.o!=null){E.a[E.i]=+b.dataset.o;show()}
+ if(b.dataset.d!=null){E.i=+b.dataset.d;show()}
+ if(b.id==='prev'&&E.i>0){E.i--;show()}
+ if(b.id==='next'){E.i=(E.i+1)%N;show()}
+ if(b.id==='fin'){const open=E.a.filter(x=>x==null).length;if(open&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich abgeben? ('+open+' offen)';return}finish()}});
+try{const l=JSON.parse(localStorage.getItem('dm-pruefung')||'null');if(l)$('#last').textContent='Letzte Prüfung am '+l.d+': '+l.pts+' Punkte, Note '+l.note+'.'}catch(e){}
+}
+</script>
+</body>
+</html>

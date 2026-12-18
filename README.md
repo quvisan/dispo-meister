@@ -7,11 +7,16 @@ Lernspiel zur Disposition im Transportbeton- und Kieswerk.
 ## Worum es geht
 
 - Fahrmischer, Kipper und Betonpumpe anmelden, Fuhren im Takt auf die Baustellen verteilen
-- „Beladen ab" rückwärts rechnen, Pumpe rechtzeitig schicken, Zementsilo im Blick behalten
-- 90-Minuten-Regel: Wartet ein Fahrmischer zu lange, wird die Fuhre zu Rückbeton
-- Störungen: kranker Fahrer, Hydraulikschaden, Ausfall der Telematik, verschobene Baustelle
-- Sechs Arbeitstage und ein freies Spiel, Lieferscheine, Fuhrpark-Shop, Handbuch
-- Lernecke mit Störungssuche „Warum ist mein LKW rot?" und Quiz zum Dispo-Wissen
+- Leitstand wie in einer Dispo-Software: Fahrzeugtabelle, Ortungskarte, Plantafel, Auftragsliste, Meldungen und Statuszeile
+- „Beladen ab“ rückwärts rechnen, Pumpe rechtzeitig schicken, Zementsilos (CEM I und CEM III) im Blick behalten
+- 90-Minuten-Regel (bei Hitze 70): Wartet ein Fahrmischer zu lange, wird die Fuhre zu Rückbeton
+- Dispo-Alltag: Kundenanrufe (Nachbestellung, kürzerer Takt, früher anfangen), Berufsverkehr und Stau, Wetter, Lenk- und Ruhezeiten, Waage mit Wiegeschein
+- Störungen: kranker Fahrer, Defekte, Ausfall der Telematik, verschobene Baustelle
+- Tagesauswertung mit Ursachen und Tipps, Bestenliste pro Tag
+- Sechs Arbeitstage und eine Saison im freien Spiel mit Kundenzufriedenheit, Stammkunden und Großaufträgen
+- Fuhrpark: Verschleiß und Wartung, HU-Termine, Fahrer einstellen, Fahrzeuge kaufen, eigenes Kieswerk in Lippstadt
+- Lernecke: Störungssuche „Warum ist mein LKW rot?“, Dispo-Wissen, Lieferschein prüfen
+- Prüfungssimulator: 25 Fragen in 45 Minuten mit Note nach IHK-Schlüssel (`pruefung.html`)
 
 ## Ortungskarte
 

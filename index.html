@@ -320,10 +320,10 @@ th{font-size:14px;color:var(--mut)}
 </style>
 <section class="view pg" id="v-lern" hidden>
   <h1>Lernecke</h1>
-  <p>Zwei Übungen ohne Zeitdruck. Für jede Antwort, die beim ersten Versuch stimmt, gibt es Erfahrung und ein kleines Trinkgeld.</p>
+  <p>Übungen ohne Zeitdruck und ein Prüfungssimulator. Für jede Antwort, die beim ersten Versuch stimmt, gibt es Erfahrung und ein kleines Trinkgeld.</p>
   <div class="lc" id="lcards"></div>
   <div id="quiz"></div>
-  <p class="prog" style="font-size:14px;margin-top:14px">Die Störungssuche zeigt die allgemeine Logik von Dispo-Systemen. Sie stammt nicht aus dem Handbuch eines bestimmten Herstellers. Was die Farben in eurem Programm genau bedeuten, steht in dessen Legende.</p>
+  <p class="prog" style="font-size:14px;margin-top:14px">Störungssuche und Lieferschein-Prüfung zeigen die allgemeine Logik von Dispo-Systemen. Sie stammt nicht aus dem Handbuch eines bestimmten Herstellers. Was die Farben in eurem Programm genau bedeuten, steht in dessen Legende.</p>
 </section>
 </main>
 
@@ -404,6 +404,27 @@ const TROUBLE=[
  {s:'Nur FM 4 ist rot. Beim Anmelden erscheint „Fahrzeug gesperrt".',o:['Einfach einen anderen Fahrer nehmen.','In den Stammdaten nachsehen, warum er gesperrt ist, z. B. weil die HU abgelaufen ist. Nicht selbst entsperren.','Das Programm neu installieren.'],r:1,e:'Eine Sperre in den Stammdaten hat meist einen Grund: Prüftermin überfällig, Werkstatt, Unfall. Wer entsperren darf, regelt euer Betrieb.'},
  {s:'FM 2 steht rot mit Warnzeichen. Der Fahrer meldet einen Hydraulikschaden.',o:['Weiter einplanen, das wird schon.','Fahrzeug aus der Planung nehmen, seine Fuhren auf andere LKW verteilen und die Werkstatt informieren.','Den Kunden absagen.'],r:1,e:'Eine Störung ist eine echte Rotmeldung. Jetzt zählt das Umplanen: Wer ist frei, wer kommt als Nächstes zurück, braucht es einen Fremd-Fahrmischer?'}
 ];
+TROUBLE.push(
+ {s:'Der Fahrer steht beladen an der Ausfahrt, aber der Lieferschein druckt nicht.',o:['Ohne Lieferschein losfahren, wird schon passen.','Drucker prüfen (Papier, Verbindung) und den Lieferschein aus dem Auftrag erneut drucken. Ohne Lieferschein fährt niemand los.','Den Auftrag löschen und neu anlegen.'],r:1,e:'Der Lieferschein ist Pflicht: Er belegt Sorte, Menge und Beladezeit. Erst das Naheliegende prüfen, dann neu drucken. Hilft das nicht, den Ersatzweg eures Werks nutzen.'},
+ {s:'Der Vertrieb hat einen Auftrag angelegt, in der Dispo taucht er aber nicht auf.',o:['Im Vertriebs- bzw. ERP-System prüfen, ob der Auftrag freigegeben und übertragen wurde. Sonst Schnittstelle melden.','Den Auftrag einfach selbst noch einmal in der Dispo anlegen.','Warten, bis der Kunde anruft.'],r:0,e:'Aufträge kommen meist über eine Schnittstelle aus dem ERP. Fehlt die Freigabe oder hängt die Übertragung, kommt nichts an. Doppelt anlegen führt zu doppelten Lieferungen und Rechnungen.'},
+ {s:'Die Waage zeigt kein Gewicht an, ein Kipper wartet auf den Wiegeschein.',o:['Gewicht schätzen und von Hand eintragen.','Waage bzw. Waagenterminal prüfen und den Fehler melden. Ohne geeichtes Wiegen kein Wiegeschein.','Den Kipper ohne Wiegeschein losschicken.'],r:1,e:'Wird nach Gewicht abgerechnet, muss die Waage geeicht sein und das Gewicht wirklich messen. Geschätzte Gewichte sind kein Wiegeschein.'},
+ {s:'FM 3 steht seit 40 Minuten auf „entlädt“, obwohl der Fahrer schon wieder auf dem Hof ist.',o:['Das Fahrzeug hat eine Störung.','Der Fahrer hat den Status am Bordgerät nicht weitergeschaltet. Status nachtragen und den Fahrer daran erinnern.','Die Baustelle hat zu viel Beton bekommen.'],r:1,e:'Viele Status setzt der Fahrer selbst per Knopfdruck. Vergisst er das, stimmt die Plantafel nicht mehr und die nächste Tour wird falsch geplant.'},
+ {s:'Auf einem LKW sind zwei Fahrer angemeldet.',o:['Der Fahrer der Frühschicht hat sich nicht abgemeldet. Die alte Anmeldung beenden.','Zwei Fahrer auf einem LKW sind normal.','Den LKW sperren.'],r:0,e:'Typisch beim Schichtwechsel: Die alte Anmeldung bleibt hängen. Dann stimmen Lenkzeiten und Zuordnung nicht mehr.'},
+ {s:'Nach der Zeitumstellung stehen auf allen Lieferscheinen die Uhrzeiten eine Stunde falsch.',o:['Egal, merkt keiner.','Die Uhrzeit von Server oder Arbeitsplatz ist falsch. Sofort die IT informieren, denn die Beladezeit auf dem Lieferschein muss stimmen.','Die Lieferscheine von Hand korrigieren und weitermachen.'],r:1,e:'Ab der Beladezeit wird die Verarbeitungszeit gerechnet. Eine falsche Uhrzeit kann zu falschen Entscheidungen auf der Baustelle führen.'});
+const LSB={no:'4815',dat:'18.12.2026',t:'07:12',arr:'07:38',fz:'FM 2 · KW-B 102',cust:'Wohnbau Kaiser',site:'Bodenplatte Haus 4, Lippstadt',amt:'8,0 m³',fk:'C25/30',xk:'XC2',ks:'F3',gk:'16 mm',cem:'CEM I 42,5 R',cl:'Cl 0,40',pump:'Fahrmischer, Schurre'};
+const LSF=[['no','Lieferschein-Nr.'],['dat','Datum'],['t','Beladen (Wasserzugabe)'],['arr','Ankunft Baustelle'],['fz','Fahrzeug'],['cust','Kunde'],['site','Bauteil / Baustelle'],['amt','Menge'],['fk','Festigkeitsklasse'],['xk','Expositionsklassen'],['ks','Konsistenz'],['gk','Größtkorn'],['cem','Zement'],['cl','Chloridgehalt'],['pump','Förderung']];
+const LSX=[
+ {set:{amt:'9,5 m³'},bad:['amt'],e:'Ein Fahrmischer mit 8-m³-Trommel kann keine 9,5 m³ laden.'},
+ {set:{fk:'C25/35'},bad:['fk'],e:'Festigkeitsklassen gibt es nur als feste Paare (Zylinder/Würfel): C20/25, C25/30, C30/37 … Eine Klasse C25/35 gibt es nicht.'},
+ {set:{ks:'F8'},bad:['ks'],e:'Die Ausbreitmaßklassen reichen nur von F1 bis F6.'},
+ {set:{t:'07:45'},bad:['t','arr'],e:'Die Beladung kann nicht nach der Ankunft auf der Baustelle liegen.'},
+ {set:{fz:'Kipper 1 · KW-K 201'},bad:['fz'],e:'Transportbeton kommt im Fahrmischer, nicht im Kipper. Im Kipper würde er sich entmischen.'},
+ {set:{site:'Außentreppe mit Tausalz, Soest',xk:'XC1'},bad:['xk'],e:'Eine Außentreppe mit Frost und Tausalz braucht eine Frost-Tausalz-Klasse (XF2 oder XF4). XC1 passt nur zu trockenen Innenbauteilen oder ständig nassen.'},
+ {set:{site:'Stahlbetondecke, Werl',cl:'Cl 1,0'},bad:['cl'],e:'Cl 1,0 ist nur für unbewehrten Beton zugelassen. Stahlbeton braucht Cl 0,40, Spannbeton Cl 0,20.'},
+ {set:{no:'—'},bad:['no'],e:'Jeder Lieferschein braucht eine eindeutige Nummer, sonst lässt er sich nicht zuordnen und nicht abrechnen.'},
+ {set:{gk:'63 mm',pump:'Autobetonpumpe 36 m'},bad:['gk'],e:'Für Pumpbeton ist ein Größtkorn von 63 mm viel zu grob, üblich sind höchstens 32 mm. Grobes Korn verstopft die Leitung.'},
+ {set:{t:'07:05',arr:'08:50'},bad:['t','arr'],e:'Zwischen Beladung (07:05) und Ankunft (08:50) liegen 105 Minuten. Das ist mehr als die üblichen 90 Minuten bis zum Entladen.'},
+ {set:{dat:'31.12.2025'},bad:['dat'],e:'Das Datum passt nicht zum Liefertag. Ein falsches Datum macht den Lieferschein als Nachweis wertlos.'}];
 const KNOW=[
  {s:'Der Fahrmischer soll um 08:00 Uhr an der Baustelle sein. Die Fahrzeit beträgt 25 Minuten, das Beladen dauert 6 Minuten. Wann muss das Beladen spätestens beginnen?',o:['07:35 Uhr','07:29 Uhr','07:54 Uhr'],r:1,e:'Rückwärts rechnen: 08:00 − 25 min Fahrt = 07:35 Abfahrt, minus 6 min Beladen = 07:29 Uhr.'},
  {s:'Wie lange darf Transportbeton im Fahrmischer in der Regel unterwegs sein, bis er entladen ist (ohne Verzögerer)?',o:['30 Minuten','90 Minuten','4 Stunden'],r:1,e:'Faustregel nach DIN 1045-3: spätestens 90 Minuten nach der ersten Wasserzugabe entladen. Mit Verzögerer kann eine längere Zeit vereinbart werden.'},
@@ -917,13 +938,22 @@ function fuhr(){const list=Object.entries(BASE).map(([id,v])=>({id,...v})).conca
 
 /* ---------- Lernecke ---------- */
 function lern(){const sets={t:TROUBLE,k:KNOW};const done=k=>Object.keys(P.quiz).filter(x=>x.startsWith(k)).length;
- $('#lcards').innerHTML=`<div class="sh"><h3>Störungssuche: Warum ist mein LKW rot?</h3><p>Sechs Situationen aus dem Leitstand. Finde die wahrscheinlichste Ursache.</p><p class="prog">${done('t')} / ${TROUBLE.length} richtig gelöst</p><button class="pri" data-quiz="t">Starten</button></div>
- <div class="sh"><h3>Dispo-Wissen</h3><p>Beladezeit rückwärts rechnen, Takt, 90-Minuten-Regel, Lieferschein, Pumpe, Silo.</p><p class="prog">${done('k')} / ${KNOW.length} richtig gelöst</p><button class="pri" data-quiz="k">Starten</button></div>`;
+ $('#lcards').innerHTML=`<div class="sh"><h3>Störungssuche: Warum ist mein LKW rot?</h3><p>Zwölf Situationen aus dem Leitstand. Finde die wahrscheinlichste Ursache.</p><p class="prog">${done('t')} / ${TROUBLE.length} richtig gelöst</p><button class="pri" data-quiz="t">Starten</button></div>
+ <div class="sh"><h3>Dispo-Wissen</h3><p>Beladezeit rückwärts rechnen, Takt, 90-Minuten-Regel, Lieferschein, Pumpe, Silo.</p><p class="prog">${done('k')} / ${KNOW.length} richtig gelöst</p><button class="pri" data-quiz="k">Starten</button></div>
+ <div class="sh"><h3>Lieferschein prüfen</h3><p>Acht Lieferscheine, in jedem steckt ein Fehler. Klick auf das falsche Feld.</p><p class="prog">Bestwert: ${P.lsBest||0} / 8</p><button class="pri" data-lsq="1">Starten</button></div>
+ <div class="sh"><h3>Prüfungssimulator</h3><p>25 Fragen in 45 Minuten zu Disposition, Beton, Lenkzeiten, Ladung und Lieferschein, mit Note nach IHK-Schlüssel.</p><p class="prog">Läuft als eigene Seite.</p><a class="pri" style="display:grid;place-items:center;text-decoration:none" href="https://quvisan.github.io/dispo-meister/pruefung.html">Prüfung starten</a></div>`;
  const q=$('#quiz');if(!quizState){q.innerHTML='';return}
+ if(quizState.k==='l')return lsRender(q);
  const S=sets[quizState.k],i=quizState.i;if(i>=S.length){q.innerHTML=`<div class="qz"><h3>Geschafft</h3><p>${quizState.ok} von ${S.length} beim ersten Versuch richtig.</p><button class="pri" data-qend>Zurück</button></div>`;return}
  const it=S[i],a=quizState.a;
  q.innerHTML=`<div class="qz"><span class="prog">${quizState.k==='t'?'Störungssuche':'Dispo-Wissen'} · ${i+1} von ${S.length}</span><p class="sit">${esc(it.s)}</p><div class="opts">${it.o.map((o,j)=>`<button data-ans="${j}" class="${a!=null?(j===it.r?'r':j===a?'f':''):''}" ${a!=null?'disabled':''}>${esc(o)}</button>`).join('')}</div>
  ${a!=null?`<div class="ex"><b>${a===it.r?'Richtig.':'Nicht ganz.'}</b> ${esc(it.e)}</div><div class="acts" style="margin-top:10px"><button class="pri" data-qnext>Weiter</button></div>`:''}</div>`}
+function lsNew(){const pool=LSX.slice().sort(()=>Math.random()-.5).slice(0,8);quizState={k:'l',i:0,a:null,ok:0,pool}}
+function lsRender(q){const S=quizState,i=S.i;if(i>=S.pool.length){if(S.ok>(P.lsBest||0)){P.lsBest=S.ok;save()}q.innerHTML=`<div class="qz"><h3>Geschafft</h3><p>${S.ok} von ${S.pool.length} Fehlern beim ersten Klick gefunden.</p><button class="pri" data-qend>Zurück</button></div>`;return}
+ const x=S.pool[i],L=Object.assign({},LSB,x.set),a=S.a;
+ q.innerHTML=`<div class="qz"><span class="prog">Lieferschein prüfen · ${i+1} von ${S.pool.length}</span><h3 style="margin-top:6px">Lieferschein Transportbeton</h3><p class="prog" style="margin:0 0 8px">Werk Soest · Klick auf das Feld mit dem Fehler.</p>
+ <div class="opts" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${LSF.map(([k,lab])=>`<button data-lsf="${k}" class="${a!=null?(x.bad.includes(k)?'r':k===a?'f':''):''}" ${a!=null?'disabled':''}><span style="display:block;font-size:13px;color:var(--mut);font-weight:500">${lab}</span>${esc(L[k])}</button>`).join('')}</div>
+ ${a!=null?`<div class="ex"><b>${x.bad.includes(a)?'Gefunden.':'Nicht ganz.'}</b> ${esc(x.e)}</div><div class="acts" style="margin-top:10px"><button class="pri" data-lsn="1">Weiter</button></div>`:''}</div>`}
 function answer(j){const S=quizState.k==='t'?TROUBLE:KNOW,it=S[quizState.i];if(quizState.a!=null)return;quizState.a=j;
  if(j===it.r){quizState.ok++;const key=quizState.k+quizState.i;if(!P.quiz[key]){P.quiz[key]=1;P.xp+=15;P.money+=50;save()}beep(880,.1)}else alarm();renderAll()}
 
@@ -960,6 +990,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.hire){P.hire=Math.max(0,P.hire+(+d.hire));save();renderAll();return}
  if(d.kw2){if(!P.kw2&&P.money>=20000){P.money-=20000;P.kw2=true;save();beep(880,.1);renderAll()}return}
  if(d.buy){const s=SHOP.find(x=>x.t===d.buy);if(s&&P.money>=s.price){P.money-=s.price;P.buy[s.t]++;save();beep(880,.1);renderAll()}return}
+ if(d.lsq){lsNew();return renderAll()}
+ if(d.lsf){if(quizState&&quizState.a==null){quizState.a=d.lsf;const ok=quizState.pool[quizState.i].bad.includes(d.lsf);if(ok){quizState.ok++;P.xp+=10;P.money+=30;save();beep(880,.1)}else alarm()}return renderAll()}
+ if(d.lsn){quizState.i++;quizState.a=null;return renderAll()}
  if(d.quiz){quizState={k:d.quiz,i:0,a:null,ok:0};return renderAll()}
  if(d.ans!=null)return answer(+d.ans);
  if(d.qnext!=null){quizState.i++;quizState.a=null;return renderAll()}
