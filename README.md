@@ -15,12 +15,13 @@ Lernspiel zur Disposition im Transportbeton- und Kieswerk.
 
 ## Ortungskarte
 
-Die Karte zeigt den Kreis Soest mit Werk, Baustellen und den fahrenden Fahrzeugen in ihrer Statusfarbe.
+Die Karte zeigt den Kreis Soest live von OpenStreetMap, mit Werk, Baustellen und den fahrenden Fahrzeugen in ihrer Statusfarbe.
 
-- Auf GitHub Pages lädt das Spiel die echte Karte von OpenStreetMap und berechnet die Routen mit dem Routenplaner OSRM über die echten Straßen.
-- Ohne Internet oder in Umgebungen, die das blockieren, zeigt es eine selbst gezeichnete Spielkarte. Mit dem Knopf „Spielkarte"/„Online-Karte" wechselst du zwischen beiden.
+- Die Baustellen liegen an echten Orten aus OpenStreetMap (über die Overpass API): an Wohnstraßen, in Gewerbegebieten oder auf Bauflächen. Hallen und Gewerbe kommen ins Gewerbegebiet, Häuser an Wohnstraßen. Das Werk steht in einem Gewerbegebiet bei Soest.
+- Der Routenplaner OSRM wählt die Baustellen passend zur Fahrzeit aus und berechnet jede Fahrt über die echten Straßen.
+- Die Karte braucht Internet. In Umgebungen, die OpenStreetMap blockieren, läuft das Spiel ohne Karte weiter.
 
-Daten: Karte © OpenStreetMap-Mitwirkende, Routen: OSRM, Kreisgrenzen: DIVA-GIS/GADM, Lippe und Ruhr: Natural Earth.
+Daten: Karte und Orte © OpenStreetMap-Mitwirkende (über die Overpass API), Routen: OSRM, Kreisgrenze: DIVA-GIS/GADM.
 Alle Firmen, Aufträge und Preise im Spiel sind ausgedacht, das Werk ebenso.
 
 ## Technik
